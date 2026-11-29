@@ -1,0 +1,29 @@
+{
+  "schema": "safeflight.integrated-runtime-validation/1",
+  "runtime_reference": "2a0c27d3d75fb6c40cd329f785d8d5032ab20d7e",
+  "app_sha256": "fae9d4cccaf5487c4c6f6e2932e43ed1d5eb5ccc3e879bb7a809fcc308ede0bf",
+  "platform": "Windows 11, CPython 3.12.1",
+  "tests": {
+    "tests": 385,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 384
+  },
+  "single_view_completed": true,
+  "single_view_steps": [
+    "three named icon buttons render without errors",
+    "CONNECT, blocked monitor state, trajectory, LAND and RTL present",
+    "sidebar hides and restores independently",
+    "telemetry panel opens and closes independently",
+    "map and video swap in both directions"
+  ],
+  "fleet_view_completed": true,
+  "fleet_two_simulated_videos_changing": true,
+  "fleet_disconnected_monitor_only": true,
+  "hardware": false,
+  "new_sitl_flight": false,
+  "manual_packaged_exe_gui": "PENDING",
+  "source_gui_provenance": "Single-view runner started on runtime b369dce while documentation was being incorporated; App_flet.py, models and UI are identical in b369dce and 2a0c27d. Fleet runner used 2a0c27d. These are source GUI checks, not manual EXE validation.",
+  "initial_intermediate_failures": "382 passed, 2 missing compatibility-document failures, 1 skipped on b369dce; resolved by incorporating the required document, without changing validators."
+}

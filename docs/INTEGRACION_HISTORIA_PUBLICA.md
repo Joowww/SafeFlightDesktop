@@ -22,7 +22,7 @@ Fecha: 29/11/2026. La base pública es `4470f0d5df621389ce35d35be24239b7eaaaaf3c
 
 ## Contratos e incompatibilidades resueltas
 
-- Las dos historias contienen todos los mismos archivos públicos de partida: 154 se conservan sin cambios en sus blobs Git; hay 17 extensiones compartidas y 201 incorporaciones. No se elimina ningún archivo remoto. `android/gradlew.bat` mantiene la normalización CRLF definida por atributos; se comparan blobs canónicos, no una conversión de checkout como si fuese una pérdida.
+- Las dos historias contienen todos los mismos archivos públicos de partida: la comparación inicial conserva 154 blobs públicos, con 17 extensiones compartidas y 201 incorporaciones. El ajuste adicional del disparador CI de flota deja 153 archivos públicos sin modificar en la versión integrada. No se elimina ningún archivo remoto. `android/gradlew.bat` mantiene la normalización CRLF definida por atributos; se comparan blobs canónicos, no una conversión de checkout como si fuese una pérdida.
 - La vista individual conserva la autorización física ya existente. La flota solo permite sesiones explícitas con procedencia SITL verificada y destino único; no convierte la checklist de simulación en permiso físico.
 - Importar un .plan o un resultado no autoriza vuelo ni acredita por sí solo su finalización. La interfaz conserva separados mapa de misión y trayectoria ejecutable GUIDED.
 - Las correcciones de iconos se portan como código, sin exigir que los commits locales sean ancestros del historial público.
@@ -271,3 +271,7 @@ No se ejecuta hardware ni se repite SITL para consolidar. La cámara virtual es 
 ## Comprobación del checkout intermedio
 
 El commit de runtime b369dce produjo 382 tests correctos, 2 fallidos y 1 RTSP omitido. Ambos fallos eran FileNotFoundError de docs/integration/qgc-plan-compatibility.md: la tabla documental se incorpora en el commit siguiente y es una dependencia real de los tests de compatibilidad. Se conserva el JUnit fallido fuera de Git y se repite la batería con el checkout completo; no se cambia el validador ni se relajan los tests para resolverlos.
+
+## Resultado de la validación desde fuente
+
+En Windows se obtuvieron **384 tests correctos, cero fallos y un RTSP omitido** en el checkout completo 2a0c27d. La vista individual pasó cinco comprobaciones gráficas y la flota pasó selección independiente, dos vídeos SIMULADO cambiantes, configuración preservada y sesiones desconectadas/MONITOR. [Informe y límites](evaluation/public-integration-20261129/runtime-validation.json). No hubo conexión MAVLink ni vuelo nuevo. Estas pruebas no se presentan como validación manual del EXE; la compilación entregada identifica su propio commit en el build-report.
