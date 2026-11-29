@@ -1,0 +1,4 @@
+SYNTHETIC TEST FIXTURE - this is not the output of a Gazebo/SITL run.
+plan arducopter_agent_export.plan sha256 a1464d923c07d8f773f75eb3eb9e62c6e485258029e72ff06a8f390922dcc70c
+vehicle ArduCopter drone_01
+verdict pass

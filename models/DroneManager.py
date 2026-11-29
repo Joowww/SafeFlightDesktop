@@ -1,10 +1,14 @@
 import time
 import os
+import math
+import threading
+from . import FlightConditions as fc
 from .DroneConnection import DroneConnection
 from .HeartbeatMonitor import HeartbeatMonitor
 from .KeyboardController import KeyboardController
 from .TrajectoryController import TrajectoryController
 from . import CommandGuard as cg
+from . import SimulationProvenance as sp
 from dronekit import VehicleMode
 from dotenv import load_dotenv
 
@@ -30,7 +34,8 @@ class DroneManager:
     ARMABLE_TIMEOUT_S = 60.0
     ARM_TIMEOUT_S = 8.0
 
-    def __init__(self):
+    def __init__(self, connection_factory=None):
+        self.connection_factory = connection_factory
         self.link = None
         self.health = None
         self.kb_controller = None
@@ -40,9 +45,22 @@ class DroneManager:
         self.home_location = None
         self.guard = cg.CommandGuard()
         self.guard.set_snapshot_source(self.snapshot)
+        self.observed_parameters = {}
+        self.requested_speed_mps = 1.0
+        self._applied_speed_mps = None
+        self.speed_request_state = "NOT_REQUESTED"
+        self.speed_monitor = fc.SpeedMonitor(time.monotonic)
+        self._velocity = None
+        self._velocity_at = None
+        self._speed_ack = threading.Event()
+        self._speed_ack_result = None
+        self.home_observed = None
+        self._landed_state = None
         self.identity = None  # (sysid, compid, type) of the autopilot heartbeat
         self.last_error = ""
         self._position_rx = {}  # message type -> monotonic reception time
+        self.sim_evidence = sp.SimEvidence()  # SITL provenance, collected read-only from the link
+        self.guard.set_provenance_source(self.provenance)
 
     # ------------------------------------------------------------------ link
     def setup_drone(self, mode="SIM", connection_string=None, baud_rate=57600,
@@ -66,7 +84,18 @@ class DroneManager:
         self.guard.revoke("Nueva conexión")
         self.identity = None
         self._position_rx = {}
-        self.link = DroneConnection(
+        self.observed_parameters = {}
+        self.home_observed = None
+        self._landed_state = None
+        self._velocity = None
+        self._velocity_at = None
+        self._applied_speed_mps = None
+        self.speed_request_state = "NOT_REQUESTED"
+        self._speed_ack.clear()
+        self._speed_ack_result = None
+        self.speed_monitor = fc.SpeedMonitor(time.monotonic)
+        self.sim_evidence = sp.SimEvidence()
+        self.link = (self.connection_factory or DroneConnection)(
             conn_str,
             baud_rate=baud_rate,
             heartbeat_timeout=heartbeat_timeout,
@@ -81,6 +110,13 @@ class DroneManager:
             vehicle.add_message_listener("COMMAND_ACK", self._on_command_ack)
             vehicle.add_message_listener("GLOBAL_POSITION_INT", self._on_position_message)
             vehicle.add_message_listener("GPS_RAW_INT", self._on_position_message)
+            vehicle.add_message_listener("AUTOPILOT_VERSION", self._on_autopilot_version)
+            vehicle.add_message_listener("PARAM_VALUE", self._on_param_value)
+            vehicle.add_message_listener("SYS_STATUS", self._on_sys_status)
+            vehicle.add_message_listener("HOME_POSITION", self._on_home)
+            vehicle.add_message_listener("EXTENDED_SYS_STATE", self._on_landed_state)
+            vehicle.add_message_listener("*", self._on_any_message)
+            self.request_provenance()
             self.health = HeartbeatMonitor(self.link)
             self.health.start(on_loss_callback=self._handle_link_loss)
             self.kb_controller = KeyboardController(vehicle, guard=self.guard)
@@ -100,8 +136,69 @@ class DroneManager:
             print(f"[LINK] Heartbeat de otro autopiloto: SYSID {identity[0]} (sesión: {self.identity[0]})")
             self.identity = identity
 
+    # ------------------------------------------------------- SITL provenance
+    def _on_any_message(self, vehicle, _name, msg):
+        # udpin keeps EVERY sender (DroneKit mavudpin_multi.addresses, pymavlink mavudp.clients) and writes
+        # (commands included) to all of them, never forgetting one: every sender must be local for a SITL session.
+        master = getattr(vehicle, "_master", None)
+        senders = list(getattr(master, "addresses", None) or ()) + list(getattr(master, "clients", None) or ())
+        for address in senders + [getattr(master, "last_address", None)]:
+            if isinstance(address, tuple) and address:
+                self.sim_evidence.source_hosts.add(str(address[0]))
+        if msg.get_type() == "HEARTBEAT" and msg.autopilot != 8 and int(msg.type) != 6 and msg.get_srcComponent() == 1:
+            self.sim_evidence.autopilots.add((msg.get_srcSystem(), msg.get_srcComponent()))
+
+    def _on_autopilot_version(self, _vehicle, _name, msg):
+        ev = self.sim_evidence
+        ev.board_version, ev.vendor_id, ev.product_id, ev.uid = (int(msg.board_version), int(msg.vendor_id),
+                                                                  int(msg.product_id), int(msg.uid))
+
+    def _on_param_value(self, _vehicle, _name, msg):
+        name = msg.param_id.rstrip("\x00") if isinstance(msg.param_id, str) else msg.param_id
+        if isinstance(name, bytes):
+            name = name.decode("ascii", errors="replace").rstrip("\x00")
+        if name in fc.PARAMETERS:
+            self.observed_parameters[name] = float(msg.param_value)
+        if name == "SIM_SPEEDUP":
+            self.sim_evidence.sim_speedup = float(msg.param_value)
+        elif name == "FS_GCS_ENABLE":
+            self.sim_evidence.fs_gcs_enable = float(msg.param_value)
+
+    def _on_sys_status(self, _vehicle, _name, msg):
+        self.sim_evidence.prearm_ok = bool(msg.onboard_control_sensors_health & sp.MAV_SYS_STATUS_PREARM_CHECK)
+
+    def request_provenance(self):
+        """Read-only requests (MAV_CMD_REQUEST_MESSAGE, PARAM_REQUEST_READ): allowed in MONITOR by CommandGuard."""
+        vehicle = self.link.vehicle if self.link else None
+        if vehicle is None:
+            return
+        try:
+            from pymavlink import mavutil
+            mav = mavutil.mavlink
+            vehicle.send_mavlink(vehicle.message_factory.command_long_encode(
+                0, 0, mav.MAV_CMD_REQUEST_MESSAGE, 0, mav.MAVLINK_MSG_ID_AUTOPILOT_VERSION, 0, 0, 0, 0, 0, 0))
+            vehicle.send_mavlink(vehicle.message_factory.command_long_encode(
+                0, 0, mav.MAV_CMD_REQUEST_MESSAGE, 0, 242, 0, 0, 0, 0, 0, 0))
+            for name in (b"SIM_SPEEDUP", b"FS_GCS_ENABLE", *(n.encode("ascii") for n in fc.PARAMETERS)):
+                vehicle.send_mavlink(vehicle.message_factory.param_request_read_encode(0, 0, name, -1))
+        except Exception as exc:
+            print(f"[SITL] provenance request failed: {exc}")
+
+    def provenance(self):
+        """(Verdict, SimEvidence) for the current link."""
+        return sp.assess(self.sim_evidence), self.sim_evidence
+
+    def _on_home(self, _vehicle, _name, msg):
+        self.home_observed = dict(lat=msg.latitude/1e7, lon=msg.longitude/1e7, absolute_m=msg.altitude/1000.)
+
+    def _on_landed_state(self, _vehicle, _name, msg):
+        self._landed_state = int(msg.landed_state)
+
     def _on_position_message(self, _vehicle, name, _msg):
         self._position_rx[name] = time.monotonic()
+        if name == "GLOBAL_POSITION_INT" and all(hasattr(_msg, field) for field in ("vx", "vy", "vz")):
+            self._velocity = (_msg.vx/100., _msg.vy/100., _msg.vz/100.)
+            self._velocity_at = time.monotonic()
 
     def gps_position_age_s(self):
         """Age of the oldest of GLOBAL_POSITION_INT and GPS_RAW_INT; None until both arrived.
@@ -116,6 +213,9 @@ class DroneManager:
 
     def _on_command_ack(self, _vehicle, _name, msg):
         self.guard.on_command_ack(int(msg.command), int(msg.result))
+        if int(msg.command) == 178:
+            self._speed_ack_result = int(msg.result)
+            self._speed_ack.set()
 
     def snapshot(self) -> cg.Snapshot:
         vehicle = self.link.vehicle if self.link else None
@@ -138,6 +238,57 @@ class DroneManager:
             gps_fix=getattr(gps, "fix_type", None),
             satellites=getattr(gps, "satellites_visible", None),
         )
+
+    def parameter_snapshot(self):
+        values = dict(self.observed_parameters)
+        vehicle = self.link.vehicle if self.link else None
+        if vehicle is not None:
+            for name in fc.PARAMETERS:
+                if name not in values:
+                    try:
+                        value = vehicle.parameters.get(name, wait_ready=False)
+                        if value is not None:
+                            values[name] = float(value)
+                    except Exception:
+                        pass
+        return values
+
+    def return_forecast(self, navigation_m=0, ceiling_m=None):
+        vehicle = self.link.vehicle if self.link else None
+        loc = vehicle.location.global_relative_frame if vehicle else None
+        distance = None
+        if loc and self.home_observed and loc.lat is not None and loc.lon is not None:
+            distance = math.hypot((loc.lat-self.home_observed['lat'])*111319.5,
+                (loc.lon-self.home_observed['lon'])*111319.5*math.cos(math.radians(loc.lat)))
+        return fc.forecast(self.parameter_snapshot(), getattr(loc, 'alt', None), navigation_m, distance, ceiling_m)
+
+    def measured_speed(self):
+        active = bool(self.trajectory_controller and self.trajectory_controller.is_active)
+        fresh = self._velocity_at is not None and time.monotonic()-self._velocity_at <= 2
+        result = self.speed_monitor.observe(self._velocity, self.requested_speed_mps, active, fresh)
+        result.update(applied_mps=self._applied_speed_mps, request_state=self.speed_request_state,
+                      ack_result=self._speed_ack_result)
+        return result
+
+    def apply_navigation_speed(self, speed):
+        self.speed_request_state = "PENDING"
+        decision = self.guard.request(cg.SPEED, speed=float(speed))
+        if not decision:
+            self.speed_request_state = "REJECTED"
+            return self._fail(decision.reason)
+        self._speed_ack.clear()
+        self._speed_ack_result = None
+        vehicle = self.link.vehicle
+        vehicle.send_mavlink(vehicle.message_factory.command_long_encode(
+            vehicle._master.target_system, vehicle._master.target_component,
+            178, 0, 1, float(speed), -1, 0, 0, 0, 0))
+        if not self._speed_ack.wait(3) or self._speed_ack_result != 0:
+            self.speed_request_state = "UNCONFIRMED"
+            return self._fail("Velocidad no confirmada por ACK: no se inicia trayectoria")
+        self.requested_speed_mps = float(speed)
+        self._applied_speed_mps = float(speed)
+        self.speed_request_state = "ACK_ACCEPTED"
+        return True
 
     # -------------------------------------------------------------- commands
     def _fail(self, reason):
@@ -195,19 +346,26 @@ class DroneManager:
         if self.guard.state != cg.AUTHORIZED:
             return self._fail("Sesión de control no autorizada (solo monitorización)")
 
+        if vehicle.armed and (self._landed_state == 2 or self.current_mode in (
+                self.MODE_GUIDED_STATIONARY, self.MODE_FOLLOW_TRAJECTORY)):
+            return self._fail("TAKEOFF repetido bloqueado: vehículo ya en vuelo")
+
         self.home_location = vehicle.location.global_relative_frame
         if vehicle.mode.name != "GUIDED" and not self.set_vehicle_mode("GUIDED", should_stop):
             return False
 
-        if not self._wait(lambda: vehicle.is_armable, self.ARMABLE_TIMEOUT_S, should_stop, 0.5):
-            return self._fail("El autopiloto no está listo para armar (pre-arm, GPS o EKF)")
+        # An explicit ARM button may already have armed this same vehicle.
+        # Keep the authorised TAKEOFF checks; never request a duplicate ARM.
+        if not vehicle.armed:
+            if not self._wait(lambda: vehicle.is_armable, self.ARMABLE_TIMEOUT_S, should_stop, 0.5):
+                return self._fail("El autopiloto no está listo para armar (pre-arm, GPS o EKF)")
 
-        decision = self.guard.request(cg.ARM)
-        if not decision:
-            return self._fail(decision.reason)
-        vehicle.armed = True
-        if not self._wait(lambda: vehicle.armed, self.ARM_TIMEOUT_S, should_stop):
-            return self._fail("El autopiloto no confirmó el armado (revisar mensajes PreArm)")
+            decision = self.guard.request(cg.ARM)
+            if not decision:
+                return self._fail(decision.reason)
+            vehicle.armed = True
+            if not self._wait(lambda: vehicle.armed, self.ARM_TIMEOUT_S, should_stop):
+                return self._fail("El autopiloto no confirmó el armado (revisar mensajes PreArm)")
 
         decision = self.guard.request(cg.TAKEOFF, altitude=float(altitude))
         if not decision:
@@ -280,6 +438,12 @@ class DroneManager:
             print("No hay trayectoria válida para seguir.")
             return False
         self.stop_active_controller()
+        if self.gps_position_age_s() is None or self.gps_position_age_s() > 2:
+            return self._fail("Posición antigua: no se prepara navegación")
+        if not self.trajectory_controller.hold_current_position():
+            return self._fail("No se pudo solicitar posición actual antes de aplicar velocidad")
+        if not self.apply_navigation_speed(self.trajectory_controller.speed):
+            return False
         self.trajectory_controller.load_trajectory(trajectory)
         if not self.trajectory_controller.start():
             return False
@@ -302,6 +466,28 @@ class DroneManager:
 
     # Kept for compatibility with older callers.
     _handle_emergency = _handle_link_loss
+
+    def retain_link_on_ui_close(self, reason: str = "") -> bool:
+        """Called when the UI page closes. True = keep this manager, its link and supervision alive.
+
+        The link is kept when the vehicle reports ARMED or a control session exists: dropping it would leave the
+        vehicle flying with no ground station attached. Controllers stop silently (no command) and an
+        authorised session is suspended (LAND/RTL only). An idle, disarmed, monitor-only link is released.
+        """
+        vehicle = self.link.vehicle if self.link else None
+        if vehicle is None:
+            return False
+        try:
+            armed = bool(vehicle.armed)
+        except Exception:
+            armed = True  # unknown state is treated as flying
+        if not armed and self.guard.state == cg.MONITOR:
+            return False
+        self._stop_controllers_silently()
+        if self.current_mode in (self.MODE_MANUAL_KEYBOARD, self.MODE_FOLLOW_TRAJECTORY):
+            self.current_mode = self.MODE_GUIDED_STATIONARY
+        self.guard.suspend(f"Interfaz cerrada o recargada ({reason}) durante el vuelo")
+        return True
 
     def _stop_controllers_silently(self):
         if self.kb_controller:
@@ -340,7 +526,11 @@ class DroneManager:
         self.current_mode = self.MODE_GUIDED_STATIONARY if guided else self.MODE_IDLE
 
     def set_speed(self, speed):
+        self.requested_speed_mps = float(speed)
         if self.kb_controller:
             self.kb_controller.speed = speed
         if self.trajectory_controller:
             self.trajectory_controller.set_speed(speed)
+            if self.trajectory_controller.is_active and self._applied_speed_mps != float(speed):
+                if not self.apply_navigation_speed(speed):
+                    self.trajectory_controller.stop()

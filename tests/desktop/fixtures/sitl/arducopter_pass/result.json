@@ -1,0 +1,101 @@
+{
+  "schema": "safeflight.sitl-result",
+  "schema_version": 1,
+  "run_id": "synthetic-arducopter_pass",
+  "synthetic": true,
+  "created_at": "2026-11-22T12:00:00Z",
+  "producer": {
+    "name": "safeflight-test-fixture",
+    "version": "0"
+  },
+  "vehicle": {
+    "vehicle_id": "drone_01",
+    "autopilot": "ArduPilot",
+    "vehicle": "ArduCopter",
+    "frame": "synthetic"
+  },
+  "mission": {
+    "source_plan_sha256": "a1464d923c07d8f773f75eb3eb9e62c6e485258029e72ff06a8f390922dcc70c",
+    "executed_plan_sha256": "a1464d923c07d8f773f75eb3eb9e62c6e485258029e72ff06a8f390922dcc70c",
+    "transformed": false,
+    "transformations": []
+  },
+  "environment": {
+    "simulator": "synthetic",
+    "simulator_version": "none",
+    "ardupilot_version": "synthetic",
+    "world": "none",
+    "speedup": 1
+  },
+  "execution": {
+    "status": "completed",
+    "started_at": "2026-11-22T11:50:00Z",
+    "finished_at": "2026-11-22T11:52:10Z"
+  },
+  "verdict": {
+    "result": "pass",
+    "reasons": []
+  },
+  "criteria": [
+    {
+      "id": "mission_readback_match",
+      "result": "pass",
+      "description": "Uploaded mission equals the plan"
+    },
+    {
+      "id": "all_waypoints_reached",
+      "result": "pass",
+      "measured": 3,
+      "threshold": 3,
+      "unit": "wp"
+    },
+    {
+      "id": "max_cross_track_error",
+      "result": "pass",
+      "measured": 0.8,
+      "threshold": 2.0,
+      "unit": "m"
+    },
+    {
+      "id": "mission_end_reached",
+      "result": "pass",
+      "description": "RTL completed and disarmed"
+    },
+    {
+      "id": "no_failsafe",
+      "result": "pass"
+    }
+  ],
+  "metrics": {
+    "duration_s": {
+      "value": 130.0,
+      "unit": "s"
+    },
+    "distance_flown_m": {
+      "value": 14.6,
+      "unit": "m"
+    },
+    "max_cross_track_error_m": {
+      "value": 0.8,
+      "unit": "m"
+    },
+    "battery_used_pct": {
+      "value": 4.0,
+      "unit": "%"
+    }
+  },
+  "evidence": [
+    {
+      "path": "evidence/mission_readback.json",
+      "kind": "mission_readback",
+      "sha256": "d5bad504785f126058dd4bd7c576603bfe2f4bddd4cdefa6098b3abf9aca3cd7",
+      "description": "Mission read back after upload (synthetic)"
+    },
+    {
+      "path": "evidence/executor.log",
+      "kind": "executor_log",
+      "sha256": "159b60ac33621ec594d44665e7d5d593187c6442cff53a879df9e206c0a2a5f3",
+      "description": "Executor log (synthetic)"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+SYNTHETIC TEST FIXTURE - this is not the output of a Gazebo/SITL run.
+plan ardurover_waypoints.plan sha256 fe6c9f817b333adf9faaf087d402ff9a91bcfd41f454b0d30442765e764e2394
+vehicle ArduRover rover_01
+verdict pass

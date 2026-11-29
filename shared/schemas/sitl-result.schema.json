@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Joowww/SafeFlightDesktop/shared/schemas/sitl-result.schema.json",
+  "title": "SafeFlight SITL execution result",
+  "description": "Result of running ONE QGroundControl .plan on ONE simulated ArduPilot vehicle. Written by the SITL executor, read by SafeFlight Desktop. Several vehicles = several result files (optionally sharing group_id). See shared/protocols/sitl-result-contract.md.",
+  "type": "object",
+  "required": ["schema", "schema_version", "run_id", "synthetic", "created_at", "producer", "vehicle",
+               "mission", "environment", "execution", "verdict", "criteria", "metrics", "evidence"],
+  "properties": {
+    "schema": {"const": "safeflight.sitl-result"},
+    "schema_version": {"const": 1},
+    "run_id": {"type": "string", "minLength": 1, "description": "Unique per execution (UUID recommended)."},
+    "group_id": {"type": "string", "minLength": 1,
+                 "description": "Optional: shared by the results of a multi-vehicle exercise."},
+    "synthetic": {"type": "boolean",
+                  "description": "true for test fixtures or dry runs that did not execute a simulator. Must be false only for real SITL runs."},
+    "created_at": {"$ref": "#/$defs/utc_time"},
+    "producer": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "git_commit": {"type": "string"}
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "required": ["vehicle_id", "autopilot", "vehicle"],
+      "properties": {
+        "vehicle_id": {"type": "string", "minLength": 1, "description": "e.g. drone_01, rover_01"},
+        "autopilot": {"const": "ArduPilot"},
+        "vehicle": {"enum": ["ArduCopter", "ArduRover"]},
+        "frame": {"type": "string", "description": "SITL model, e.g. gazebo-iris, rover-skid"},
+        "sysid": {"type": "integer", "minimum": 1, "maximum": 255}
+      }
+    },
+    "mission": {
+      "type": "object",
+      "required": ["source_plan_sha256", "executed_plan_sha256", "transformed", "transformations"],
+      "properties": {
+        "source_plan_sha256": {"$ref": "#/$defs/sha256",
+                               "description": "SHA-256 of the exact bytes of the .plan file received."},
+        "executed_plan_sha256": {"$ref": "#/$defs/sha256",
+                                 "description": "SHA-256 of the exact bytes of the .plan actually uploaded to SITL. Equal to source_plan_sha256 when nothing was changed."},
+        "transformed": {"type": "boolean"},
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "description"],
+            "properties": {"kind": {"type": "string"}, "description": {"type": "string"}}
+          }
+        },
+        "source_plan_name": {"type": "string"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["simulator", "ardupilot_version"],
+      "properties": {
+        "simulator": {"type": "string", "minLength": 1, "description": "gazebo, sitl-only..."},
+        "simulator_version": {"type": "string"},
+        "ardupilot_version": {"type": "string", "minLength": 1},
+        "world": {"type": "string"},
+        "speedup": {"type": "number"},
+        "home": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": ["status", "started_at", "finished_at"],
+      "properties": {
+        "status": {"enum": ["aborted", "completed", "failed", "timeout"]},
+        "started_at": {"$ref": "#/$defs/utc_time"},
+        "finished_at": {"$ref": "#/$defs/utc_time"},
+        "failure_reason": {"type": "string", "minLength": 1,
+                           "description": "Required when status is not completed."}
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["result", "reasons"],
+      "properties": {
+        "result": {"enum": ["fail", "inconclusive", "pass"]},
+        "reasons": {"type": "array", "items": {"type": "string"},
+                    "description": "Required (non-empty) when result is fail or inconclusive."}
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "result"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "result": {"enum": ["fail", "not_evaluated", "pass"]},
+          "description": {"type": "string"},
+          "measured": {"type": "number"},
+          "threshold": {"type": "number"},
+          "unit": {"type": "string"}
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "unit"],
+        "properties": {"value": {"type": "number"}, "unit": {"type": "string"}}
+      }
+    },
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "utc_time": {"type": "string", "pattern": "Z$", "description": "ISO-8601 UTC, e.g. 2026-11-22T12:00:00Z"},
+    "evidence": {
+      "type": "object",
+      "required": ["path", "kind", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1,
+                 "description": "POSIX path relative to the directory of result.json, without '..'."},
+        "kind": {"enum": ["dataflash_log", "executed_plan", "executor_log", "mission_readback", "other",
+                          "screenshot", "simulator_log", "tlog", "video"]},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "description": {"type": "string"}
+      }
+    }
+  }
+}

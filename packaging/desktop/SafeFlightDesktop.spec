@@ -31,7 +31,7 @@ for package in ("av", "flet_desktop"):
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
 datas += collect_data_files("flet")
-hiddenimports += ["flet_map", "flet_charts", "ui.ConnectionProfilesPanel"]
+hiddenimports += ["flet_map", "flet_charts", "ui.ConnectionProfilesPanel", "ui.FleetApp"]
 # pymavlink imports its dialect modules dynamically and switches to the
 # MAVLink 2 dialect when the first 0xFD frame arrives (ArduPilot default).
 # PyInstaller cannot see those imports, so both dialects are listed.

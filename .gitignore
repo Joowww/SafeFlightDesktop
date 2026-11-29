@@ -48,6 +48,8 @@ releases/
 
 # --- Logs, telemetry and mission data ---
 *.log
+# Small synthetic SITL evidence used by the desktop tests (hashed byte for byte, see .gitattributes)
+!tests/desktop/fixtures/sitl/*/evidence/executor.log
 *.tlog
 *.rlog
 telemetry_data/

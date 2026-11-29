@@ -1,0 +1,80 @@
+{
+  "schema": "safeflight.sitl-result",
+  "schema_version": 1,
+  "run_id": "synthetic-ardurover_pass",
+  "synthetic": true,
+  "created_at": "2026-11-22T12:00:00Z",
+  "producer": {
+    "name": "safeflight-test-fixture",
+    "version": "0"
+  },
+  "vehicle": {
+    "vehicle_id": "rover_01",
+    "autopilot": "ArduPilot",
+    "vehicle": "ArduRover",
+    "frame": "synthetic"
+  },
+  "mission": {
+    "source_plan_sha256": "fe6c9f817b333adf9faaf087d402ff9a91bcfd41f454b0d30442765e764e2394",
+    "executed_plan_sha256": "fe6c9f817b333adf9faaf087d402ff9a91bcfd41f454b0d30442765e764e2394",
+    "transformed": false,
+    "transformations": []
+  },
+  "environment": {
+    "simulator": "synthetic",
+    "simulator_version": "none",
+    "ardupilot_version": "synthetic",
+    "world": "none",
+    "speedup": 1
+  },
+  "execution": {
+    "status": "completed",
+    "started_at": "2026-11-22T11:50:00Z",
+    "finished_at": "2026-11-22T11:52:10Z"
+  },
+  "verdict": {
+    "result": "pass",
+    "reasons": []
+  },
+  "criteria": [
+    {
+      "id": "mission_readback_match",
+      "result": "pass"
+    },
+    {
+      "id": "all_waypoints_reached",
+      "result": "pass",
+      "measured": 3,
+      "threshold": 3,
+      "unit": "wp"
+    },
+    {
+      "id": "mission_end_reached",
+      "result": "pass"
+    }
+  ],
+  "metrics": {
+    "duration_s": {
+      "value": 88.0,
+      "unit": "s"
+    },
+    "distance_driven_m": {
+      "value": 151.2,
+      "unit": "m"
+    }
+  },
+  "evidence": [
+    {
+      "path": "evidence/mission_readback.json",
+      "kind": "mission_readback",
+      "sha256": "b892c1305214379bcd0fb2742a112135dc252548dbff483db359204f777f818c",
+      "description": "Mission read back after upload (synthetic)"
+    },
+    {
+      "path": "evidence/executor.log",
+      "kind": "executor_log",
+      "sha256": "f669bc1363559b90c26a505e0fd2f1aae0585dcd1962600788c5ccd0b18585c1",
+      "description": "Executor log (synthetic)"
+    }
+  ]
+}

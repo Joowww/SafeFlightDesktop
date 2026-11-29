@@ -20,6 +20,7 @@ pillow==13.0.0
 
 # MAV / drones
 dronekit==2.9.2
+future==1.0.0
 pymavlink==2.4.49
 
 # Utilities

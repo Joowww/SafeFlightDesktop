@@ -1,0 +1,9 @@
+{
+  "schema": "safeflight.sitl-receipt",
+  "schema_version": 1,
+  "algorithm": "HMAC-SHA256",
+  "key_id": "ee3161df0be41117",
+  "run_id": "synthetic-arducopter_pass",
+  "result_sha256": "917ff2f233ac8372cc9447c1bab47a65818a5e89c931c9108d29a0f865883764",
+  "hmac_sha256": "f64855fdbf1100b1bbc9a3ac464d69dda80386e65eaf3090668918859ebd9d51"
+}

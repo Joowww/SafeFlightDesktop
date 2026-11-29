@@ -50,6 +50,7 @@ RTL = "RTL"
 VELOCITY = "VELOCITY"
 POSITION = "POSITION"
 YAW = "YAW"
+SPEED = "SPEED"
 
 EMERGENCY_KINDS = {LAND, RTL}
 MOVEMENT_KINDS = {VELOCITY, POSITION, YAW}
@@ -134,6 +135,9 @@ class Session:
     vehicle_type: Optional[str]
     started_at: float
     expires_at: float
+    simulation: bool = False   # SITL session: physical checklist replaced, provenance re-checked on every tick
+    route_token: Optional[str] = None
+    recovery_only: bool = False
 
 
 def classify(msg) -> str:
@@ -179,7 +183,34 @@ class CommandGuard:
         self._parser = mavlink2.MAVLink(None)
         self._parser.robust_parsing = True
         self._snapshot_fn: Callable[[], Snapshot] = Snapshot
+        self._provenance_fn = None   # () -> (SimulationProvenance.Verdict, SimEvidence); SITL sessions only
         self.sent_control: List[str] = []
+        self._route_token = None
+        self._route_check = None
+        self._route_system = None
+        self.heartbeat_allowed = lambda: True
+        self._transport_check = lambda: ""
+        self.flight_check = lambda kind, mode: ""
+        self.validated_altitude_limit_m = None
+
+    def bind_route(self, token, system, check):
+        """Opt-in fleet isolation. A connection generation owns its authorisation."""
+        self.revoke("Cambio de conexión de vehículo")
+        self._route_token, self._route_system, self._route_check = token, system, check
+
+    def _route_error(self):
+        if self._route_check is None:
+            return ""
+        try:
+            return self._route_check() or ""
+        except Exception as exc:
+            return f"No se pudo verificar la conexión: {exc}"
+
+    def _transport_error(self):
+        try:
+            return self._transport_check()
+        except Exception:
+            return "No se puede comprobar el destino UDP"
 
     # ------------------------------------------------------------------ audit
     def _record(self, event: str, detail: str) -> None:
@@ -206,6 +237,12 @@ class CommandGuard:
                   duration_s: float = SESSION_DURATION_S) -> Decision:
         """Operator-initiated control session (never automatic)."""
         snap = self.snapshot()
+        if self._transport_error():
+            return self._deny("SESSION", self._transport_error())
+        if self._route_check is not None:
+            return self._deny("SESSION", "La flota requiere autorización SITL, nunca autorización física")
+        if self._route_error():
+            return self._deny("SESSION", self._route_error())
         if not confirmations or not all(confirmations):
             return self._deny("SESSION", "Faltan confirmaciones de la lista previa")
         if not snap.connected or snap.system_id is None:
@@ -219,12 +256,64 @@ class CommandGuard:
             self.session = Session(snap.system_id, snap.component_id or 0, snap.vehicle_type,
                                    now, now + duration_s)
             self.state = AUTHORIZED
+            self.session.route_token = self._route_token
             self.suspend_reason = ""
             self._permits.clear()
         self._record("SESIÓN AUTORIZADA",
                      f"SYSID {snap.system_id} COMPID {snap.component_id} tipo {snap.vehicle_type} "
                      f"durante {int(duration_s // 60)} min")
         return Decision(True, "Sesión de control autorizada", "SESSION")
+
+    def set_provenance_source(self, fn) -> None:
+        self._provenance_fn = fn
+
+    def authorize_simulation(self, confirmations: List[bool], typed_system_id: str,
+                             duration_s: float = SESSION_DURATION_S, *, recovery_only=False) -> Decision:
+        """Operator-initiated session for a VERIFIED ArduPilot SITL only (never automatic, never for hardware).
+
+        Same requirements as :meth:`authorize` (all confirmations, identified vehicle, fresh telemetry, typed SYSID)
+        plus: simulation provenance verified for this exact SYSID/COMPID, the simulated autopilot disarmed, its
+        pre-arm healthy and its GCS failsafe enabled. Only the physical checklist items differ (see the dialog).
+        """
+        from models import SimulationProvenance as sp
+        snap = self.snapshot()
+        if self._transport_error():
+            return self._deny("SESSION", self._transport_error())
+        if self._route_error():
+            return self._deny("SESSION", self._route_error())
+        if not confirmations or not all(confirmations):
+            return self._deny("SESSION", "Faltan confirmaciones de la lista SITL")
+        if self._provenance_fn is None:
+            return self._deny("SESSION", "Procedencia de simulación no disponible")
+        verdict, evidence = self._provenance_fn()
+        if not verdict.verified:
+            return self._deny("SESSION", "No es un simulador verificado: " + "; ".join(verdict.reasons))
+        if not snap.connected or snap.system_id is None:
+            return self._deny("SESSION", "Sin vehículo identificado")
+        if verdict.system != (snap.system_id, snap.component_id or 0):
+            return self._deny("SESSION", "La procedencia verificada no corresponde al vehículo conectado")
+        if snap.heartbeat_age_s is None or snap.heartbeat_age_s > HEARTBEAT_MAX_AGE_S:
+            return self._deny("SESSION", "Telemetría no vigente")
+        if str(typed_system_id).strip() != str(snap.system_id):
+            return self._deny("SESSION", "El SYSID escrito no coincide con el vehículo conectado")
+        if recovery_only and self._route_check is None:
+            return self._deny("SESSION", "Recuperación solo disponible en la flota aislada")
+        reasons = sp.session_preconditions(evidence, armed=False if recovery_only else snap.armed)
+        if reasons:
+            return self._deny("SESSION", "; ".join(reasons))
+        now = self._clock()
+        with self._lock:
+            self.session = Session(snap.system_id, snap.component_id or 0, snap.vehicle_type,
+                                   now, now + duration_s, simulation=True)
+            self.state = AUTHORIZED
+            self.session.route_token = self._route_token
+            self.session.recovery_only = recovery_only
+            self.suspend_reason = ""
+            self._permits.clear()
+        self._record("SESIÓN SITL AUTORIZADA",
+                     f"SIMULACIÓN verificada · SYSID {snap.system_id} COMPID {snap.component_id} durante "
+                     f"{int(duration_s // 60)} min")
+        return Decision(True, "Sesión de control SITL autorizada (simulación verificada)", "SESSION")
 
     def revoke(self, reason: str = "Revocada por el operador") -> None:
         with self._lock:
@@ -251,6 +340,13 @@ class CommandGuard:
         snap = self.snapshot()
         now = self._clock()
         session = self.session
+        if self._transport_error():
+            self.revoke(self._transport_error())
+            return
+        route_error = self._route_error()
+        if session and (route_error or session.route_token != self._route_token):
+            self.revoke(route_error or "Conexión distinta de la autorizada")
+            return
         if session and now > session.expires_at:
             self.revoke("Sesión expirada")
             return
@@ -258,6 +354,13 @@ class CommandGuard:
                 snap.system_id != session.system_id or (snap.component_id or 0) != session.component_id):
             self.revoke(f"Cambio de vehículo (SYSID {snap.system_id})")
             return
+        if session and session.simulation:
+            # A SITL session lives only while the link still proves simulation (e.g. a non-loopback source or a
+            # second autopilot appearing ends it at once). Never downgraded to a hardware session.
+            verdict = self._provenance_fn()[0] if self._provenance_fn else None
+            if verdict is None or not verdict.verified or verdict.system != (session.system_id, session.component_id):
+                self.revoke("Procedencia de simulación perdida: " + ("; ".join(verdict.reasons) if verdict else "sin datos"))
+                return
         if self.state == AUTHORIZED and (
                 not snap.connected or snap.heartbeat_age_s is None or snap.heartbeat_age_s > HEARTBEAT_MAX_AGE_S):
             self.suspend("Pérdida o retraso de heartbeat")
@@ -265,7 +368,10 @@ class CommandGuard:
     def status_text(self) -> str:
         if self.state == AUTHORIZED and self.session:
             remaining = max(0, int(self.session.expires_at - self._clock()))
-            return f"CONTROL AUTORIZADO · SYSID {self.session.system_id} · {remaining // 60:02d}:{remaining % 60:02d}"
+            sim = "SIMULACIÓN SITL · " if self.session.simulation else ""
+            if self.session.recovery_only:
+                sim += "RECUPERACIÓN SOLO LAND/RTL · "
+            return f"{sim}CONTROL AUTORIZADO · SYSID {self.session.system_id} · {remaining // 60:02d}:{remaining % 60:02d}"
         if self.state == SUSPENDED:
             return f"CONTROL SUSPENDIDO · {self.suspend_reason} · solo LAND/RTL"
         return "SOLO MONITORIZACIÓN · comandos bloqueados"
@@ -281,7 +387,7 @@ class CommandGuard:
         self._record("RECHAZADO", f"{kind}: {reason}")
         return Decision(False, reason, kind)
 
-    def request(self, kind: str, mode: Optional[str] = None, altitude: Optional[float] = None) -> Decision:
+    def request(self, kind: str, mode: Optional[str] = None, altitude: Optional[float] = None, speed: Optional[float] = None) -> Decision:
         """Validates a command and, if allowed, issues a one-shot permit."""
         label = f"{kind}{':' + mode if mode else ''}"
         self.tick()
@@ -294,6 +400,8 @@ class CommandGuard:
         session = self.session
         if session is None or snap.system_id != session.system_id:
             return self._deny(label, "Vehículo no coincide con la sesión autorizada")
+        if session.recovery_only and kind not in EMERGENCY_KINDS:
+            return self._deny(label, "Sesión de recuperación: solo LAND/RTL")
         if self.state == AUTHORIZED and (snap.heartbeat_age_s is None or snap.heartbeat_age_s > HEARTBEAT_MAX_AGE_S):
             return self._deny(label, "Telemetría no vigente")
         if kind in EMERGENCY_KINDS:
@@ -306,7 +414,10 @@ class CommandGuard:
             if last is not None and now - last < DUPLICATE_WINDOW_S:
                 return self._deny(label, "Comando duplicado")
 
-        predicate, reason = self._build_predicate(kind, mode, altitude, snap)
+        condition = self.flight_check(kind, mode)
+        if condition:
+            return self._deny(label, condition)
+        predicate, reason = self._build_predicate(kind, mode, altitude, snap, speed)
         if predicate is None:
             return self._deny(label, reason)
 
@@ -318,7 +429,13 @@ class CommandGuard:
             self._record("AUTORIZADO", label + (f" {altitude:.1f} m" if altitude is not None else ""))
         return Decision(True, "Autorizado", label)
 
-    def _build_predicate(self, kind, mode, altitude, snap: Snapshot):
+    def _build_predicate(self, kind, mode, altitude, snap: Snapshot, speed=None):
+        if kind == SPEED:
+            if speed is None or not 0.1 <= speed <= 5 or snap.mode != "GUIDED" or not snap.armed:
+                return None, "Velocidad requiere GUIDED armado y consigna 0.1–5 m/s"
+            return (lambda m: _is_command(m, mavlink2.MAV_CMD_DO_CHANGE_SPEED)
+                    and m.param1 == 1 and abs(m.param2-speed)<.001
+                    and m.param3 == -1 and m.param4 == 0), ""
         gps_ok = snap.gps_fix is not None and snap.gps_fix >= MIN_GPS_FIX
         if kind == ARM:
             if snap.armed:
@@ -339,6 +456,8 @@ class CommandGuard:
             mode_id = _mode_id(name)
             return (lambda m: _matches_mode(m, mode_id)), ""
         if kind == TAKEOFF:
+            if altitude is not None and self.validated_altitude_limit_m is not None and altitude>self.validated_altitude_limit_m:
+                return None, "TAKEOFF supera techo relativo validado"
             if altitude is None or not MIN_TAKEOFF_ALT_M <= altitude <= MAX_TAKEOFF_ALT_M:
                 return None, f"Altura fuera de rango ({MIN_TAKEOFF_ALT_M:g}-{MAX_TAKEOFF_ALT_M:g} m)"
             if not snap.armed:
@@ -364,6 +483,12 @@ class CommandGuard:
     def filter_bytes(self, buf: bytes) -> bytes:
         """Returns the subset of ``buf`` that may be transmitted."""
         with self._lock:
+            transport_error = self._transport_error()
+            if transport_error:
+                self.revoke(transport_error)
+            # Recheck at transmission, not just when issuing a short-lived permit.
+            if self._route_check is not None:
+                self.tick()
             messages = self._parser.parse_buffer(bytes(buf)) or []
             allowed = bytearray()
             now = self._clock()
@@ -374,10 +499,26 @@ class CommandGuard:
                     self._note_block("BAD_DATA")
                     continue
                 if classify(msg) == "read_only":
+                    if mtype == "HEARTBEAT" and not self.heartbeat_allowed():
+                        continue
                     allowed += msg.get_msgbuf()
                     continue
+                if transport_error:
+                    self._note_block("UDP_AMBIGUOUS:" + mtype)
+                    continue
+                if self._route_check is not None:
+                    target = getattr(msg, "target_system", None)
+                    component = getattr(msg, "target_component", self._route_system[1])
+                    if (self.state != AUTHORIZED or self._route_error()
+                            or target != self._route_system[0] or component != self._route_system[1]):
+                        self._note_block("ROUTE:" + mtype)
+                        continue
                 permit = next((p for p in self._permits if self._safe(p.predicate, msg)), None)
                 if permit is not None:
+                    if permit.kind not in EMERGENCY_KINDS and self.flight_check(permit.kind, None):
+                        self._permits.remove(permit)
+                        self._note_block("FLIGHT_CONDITIONS:" + mtype)
+                        continue
                     self._permits.remove(permit)
                     allowed += msg.get_msgbuf()
                     self.sent_control.append(mtype)
@@ -410,12 +551,28 @@ class CommandGuard:
         if getattr(master, "_safeflight_guarded", False):
             return
         original_write = master.write
+        udp_listener = bool(getattr(master, "udp_server", False))
+
+        def peers():
+            return set(getattr(master, "addresses", ()) or ()) | set(getattr(master, "clients", ()) or ())
+
+        if udp_listener:
+            self._transport_check = lambda: "Varios emisores UDP: control bloqueado; reconecta un destino único" if len(peers()) > 1 else ""
 
         def guarded_write(buf):
-            data = self.filter_bytes(buf)
-            if data:
-                return original_write(data)
-            return len(buf)
+            with self._lock:
+                data = self.filter_bytes(buf)
+                if data:
+                    if udp_listener:
+                        destinations = peers()
+                        if len(destinations) == 1:
+                            # Never invoke mavudpin_multi.write's fan-out loop.
+                            # Capture one peer; a newly received sender cannot
+                            # be appended between validation and transmission.
+                            return master.port.sendto(data, next(iter(destinations)))
+                        return len(buf)
+                    return original_write(data)
+                return len(buf)
 
         master.write = guarded_write
         master._safeflight_guarded = True

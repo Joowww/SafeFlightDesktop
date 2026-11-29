@@ -1,0 +1,461 @@
+"""SafeFlight's optional fleet view. All flight actions capture a vehicle and
+connection generation before running in a worker. Selection cannot retarget
+an action already in progress. Default single-drone UI is untouched.
+"""
+from __future__ import annotations
+
+import asyncio
+import io
+import base64
+from dataclasses import replace
+
+import flet as ft
+import flet_map as fm
+from PIL import Image
+
+from models import CommandGuard as cg
+from models.Fleet import Fleet, VehicleConfig
+from models.IsolatedConnection import Endpoint
+from models.FleetVideo import FleetVideo
+from models.MapView import vehicle_position
+from models.SupervisorFleetAdapter import SupervisorFleetAdapter
+
+COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
+_shared_fleet = None
+
+
+class FleetApp:
+    def __init__(self, page, fleet=None):
+        global _shared_fleet
+        if fleet is None:
+            _shared_fleet = _shared_fleet or Fleet.load()
+            fleet = _shared_fleet
+        self.fleet, self.page = fleet, page
+        self.adapter = SupervisorFleetAdapter(fleet)
+        self.closed = False
+        self.pending = {}
+        self.videos, self.images, self.labels = {}, {}, {}
+        page.title = "SafeFlight Desktop · Flota SITL"
+        page.theme_mode = ft.ThemeMode.DARK
+        page.bgcolor = "#09111f"
+        page.padding = 18
+        page.on_disconnect = self.close
+        page.on_close = self.close
+        if not page.web:
+            page.window.prevent_close = True
+            page.window.on_event = self.window_event
+        self.message = ft.Text("Selecciona un vehículo y conecta su enlace.", color="#93c5fd", selectable=True)
+        self.selector = ft.Dropdown(label="Vehículo bajo control manual", value=fleet.active_id,
+            options=[ft.DropdownOption(key=k, text=s.config.name + " · " + k) for k,s in fleet.vehicles.items()], on_select=self.select)
+        self.active_title = ft.Text(size=21, weight=ft.FontWeight.BOLD)
+        self.status = ft.Text(selectable=True, size=12)
+        self.global_status = ft.Text(size=12, color="#5eead4")
+        self.return_status = ft.Text(size=12, selectable=True)
+        self.speed_status = ft.Text(size=12, selectable=True)
+        self.speed_input = ft.TextField(label="Consigna horizontal GUIDED (m/s)", value="1.0", dense=True, on_change=lambda e: None)
+        self.ceiling_input = ft.TextField(label="Techo relativo validado del ensayo (m; vacío = sin límite acreditado)", dense=True, on_change=lambda e: None)
+        self.cards = ft.Row(wrap=True)
+        for i, (key, session) in enumerate(fleet.vehicles.items()):
+            self.add_card(key, session, i)
+        self.markers, self.paths = fm.MarkerLayer(markers=[]), fm.PolylineLayer(polylines=[])
+        self.map = fm.Map(initial_center=fm.MapLatitudeLongitude(41.388, 2.169), initial_zoom=17,
+            on_tap=self.map_click, expand=True, layers=[
+                fm.TileLayer(url_template="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                             user_agent_package_name="org.safeflight.desktop"), self.paths, self.markers])
+        self.draw = ft.Checkbox(label="Dibujar trayectoria del vehículo seleccionado", value=False)
+        self.waypoints = ft.TextField(label="Trayectoria GUIDED · una línea: lat, lon, altura (m)", multiline=True, min_lines=3, max_lines=5, on_change=lambda e: None)
+        self.altitude = ft.TextField(label="Altura TAKEOFF / punto del mapa (1–10 m)", value="3", dense=True, on_change=lambda e: None)
+        self.transport = ft.Dropdown(label="Transporte", options=[ft.DropdownOption("tcp"), ft.DropdownOption("udp")], dense=True)
+        self.host = ft.TextField(label="IP del simulador", dense=True, on_change=lambda e: None)
+        self.remote_port = ft.TextField(label="Puerto del simulador", dense=True, on_change=lambda e: None)
+        self.local_port = ft.TextField(label="Puerto local UDP (0 = automático)", dense=True, on_change=lambda e: None)
+        self.sysid = ft.TextField(label="SYSID esperado", dense=True, on_change=lambda e: None)
+        self.video = ft.TextField(label="Vídeo · sim:etiqueta / RTSP / archivo SDP", dense=True, on_change=lambda e: None)
+        self.supervisor_path = ft.TextField(label="Archivo de estado del supervisor TFG", dense=True, on_change=lambda e: None)
+        self.connect_button = ft.Button("Conectar", on_click=self.connect)
+        self.auth_button = ft.Button("Autorizar SITL", on_click=self.open_auth)
+        self.takeoff_button = ft.Button("TAKEOFF", on_click=lambda e: self.dispatch("TAKEOFF"))
+        self.path_button = ft.Button("Ejecutar GUIDED", on_click=lambda e: self.dispatch("PATH"))
+        flight_controls = ft.Row(wrap=True, controls=[self.takeoff_button, self.path_button,
+            ft.Button("GUIDED", on_click=lambda e: self.dispatch("GUIDED")),
+            ft.Button("ARM", on_click=lambda e: self.dispatch("ARM")),
+            ft.Button("LAND", on_click=lambda e: self.dispatch("LAND")),
+            ft.Button("RTL", on_click=lambda e: self.dispatch("RTL")),
+            ft.TextButton("Detener trayectoria", on_click=self.stop_path)])
+        self.normal_buttons = flight_controls.controls[:4]
+        self.emergency_buttons = flight_controls.controls[4:6]
+        for button in self.normal_buttons + self.emergency_buttons:
+            button.disabled = True
+        manual = ft.Row(wrap=True, controls=[ft.TextButton(label, on_click=lambda e,k=key: self.dispatch_manual(k))
+            for label,key in [("↑ Adelante","up"),("↓ Atrás","down"),("← Izquierda","left"),("→ Derecha","right")]])
+        left = ft.Container(width=370, padding=14, bgcolor="#121e30", border_radius=12,
+            content=ft.Column(scroll=ft.ScrollMode.AUTO, controls=[
+                self.selector, self.active_title, self.status, self.return_status, self.speed_status,
+                ft.Row([self.connect_button, ft.TextButton("Desconectar", on_click=self.disconnect)]),
+                ft.Row([self.auth_button, ft.TextButton("Revocar", on_click=self.revoke)]),
+                self.altitude, self.speed_input, ft.TextButton("Aplicar consigna horizontal", on_click=self.apply_speed), flight_controls, ft.Text("Manual: pulsos de 250 ms al vehículo seleccionado", size=11), manual,
+                ft.Divider(), self.draw, self.waypoints,
+                ft.Row([ft.Button("Asignar trayectoria", on_click=self.assign_path), ft.TextButton("Vaciar", on_click=self.clear_path)]),
+                ft.Divider(), ft.Text("Conexión y vídeo independientes", weight=ft.FontWeight.BOLD),
+                self.transport, self.host, self.remote_port, self.local_port, self.sysid, self.video, self.ceiling_input,
+                ft.Button("Guardar configuración", on_click=self.save_config),
+                ft.TextButton("Añadir vehículo", on_click=self.add_vehicle),
+                ft.Divider(), self.supervisor_path,
+                ft.TextButton("Cargar estado TFG (solo lectura)", on_click=self.load_supervisor),
+                ft.Text("La flota solo autoriza simuladores locales verificados. El checklist físico sigue disponible en la vista individual.", size=11)
+            ]))
+        page.add(ft.Column(expand=True, controls=[
+            ft.Row([ft.Text("SafeFlight", size=30, weight=ft.FontWeight.BOLD), ft.Text("FLOTA · SIMULACIÓN", color="#5eead4", size=16)]),
+            self.message, self.global_status,
+            ft.Row(expand=True, vertical_alignment=ft.CrossAxisAlignment.START, controls=[left,
+                ft.Column(expand=True, controls=[self.cards, ft.Container(content=self.map, expand=True, border_radius=12, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
+                    ft.Text("Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización.", size=11)])])]))
+        self.load_selected()
+        fleet.start()
+        page.run_task(self.refresh)
+
+    def add_card(self, key, session, index):
+        buffer = io.BytesIO()
+        Image.new("RGB", (640,360), "#121e30").save(buffer, "JPEG")
+        image = ft.Image(src=buffer.getvalue(), width=300, height=169, fit=ft.BoxFit.CONTAIN, semantics_label="Vídeo " + key)
+        label = ft.Text(key, color=COLORS[index % len(COLORS)], size=12, selectable=True)
+        self.placeholder = buffer.getvalue()
+        self.images[key], self.labels[key] = image,label
+        self.videos[key] = FleetVideo(key,session.config.video_source).start()
+        self.cards.controls.append(ft.Container(padding=8, border_radius=10, bgcolor="#121e30", content=ft.Column(tight=True, controls=[
+            ft.TextButton(session.config.name + " · " + key, on_click=lambda e,k=key: self.select_id(k)), image,label])))
+
+    def selected(self):
+        return self.fleet.vehicles[self.fleet.active_id]
+
+    def show(self, message):
+        self.message.value = str(message)
+        if not self.closed:
+            self.page.update()
+
+    def load_selected(self):
+        s = self.selected()
+        c = s.config
+        self.selector.value = c.vehicle_id
+        self.active_title.value = c.name + f" · SYSID {c.system_id}"
+        self.transport.value, self.host.value = c.endpoint.transport,c.endpoint.host
+        self.remote_port.value, self.local_port.value = str(c.endpoint.port),str(c.endpoint.local_port)
+        self.sysid.value, self.video.value = str(c.system_id),c.video_source
+        self.ceiling_input.value = str(c.validated_ceiling_m) if c.validated_ceiling_m is not None else ""
+        self.speed_input.value = str(s.manager.requested_speed_mps if s.manager.link else c.requested_speed_mps)
+        self.waypoints.value = "\n".join(f"{p.x:.7f}, {p.y:.7f}, {p.z:g}" for p in s.trajectory.points)
+
+    def select(self,e):
+        self.select_id(e.control.value)
+
+    def select_id(self,key):
+        self.fleet.select(key)
+        self.draw.value = False
+        self.load_selected()
+        self.show("Control manual seleccionado: " + key)
+
+    async def connect(self,e):
+        key = self.fleet.active_id
+        self.show("Conectando " + key + "…")
+        try:
+            ok = await asyncio.to_thread(self.fleet.connect,key)
+            self.show(key + (" conectado · solo monitorización" if ok else " · " + self.fleet.vehicles[key].fault))
+        except Exception as exc:
+            self.show(exc)
+
+    async def disconnect(self,e):
+        key = self.fleet.active_id
+        await asyncio.to_thread(self.fleet.disconnect,key)
+        self.show("Desconectado " + key)
+
+    def revoke(self,e):
+        s = self.selected()
+        s.stop_event.set()
+        s.manager.guard.revoke("Revocación individual del operador")
+        s.manager._stop_controllers_silently()
+        self.show("Revocada " + s.config.vehicle_id)
+
+    def open_auth(self,e):
+        s = self.selected()
+        key,token = s.config.vehicle_id,s.connection_id
+        recovery = s.manager.snapshot().armed is True
+        checks = [ft.Checkbox(label=label) for label in (
+            "El enlace identifica un ArduPilot SITL local y único",
+            "Ningún Cube Orange, Raspberry, radio o vehículo físico conectado",
+            "Pre-arm del simulador superado",
+            "Failsafe GCS del simulador activo",
+            "Autorizo este vehículo y esta conexión durante 20 minutos" if not recovery else "Autorizo RECUPERACIÓN: solo LAND/RTL en este vehículo y conexión")]
+        typed = ft.TextField(label="Escribe el SYSID", on_change=lambda e: None)
+        error = ft.Text(color="#fb7185")
+        verdict,_ = s.manager.provenance()
+        def confirm(e):
+            decision = self.fleet.authorize(key,token,[bool(c.value) for c in checks],typed.value or "", recovery_only=recovery)
+            if decision:
+                self.page.pop_dialog()
+                self.show(key + " · " + decision.reason)
+            else:
+                error.value=decision.reason
+                self.page.update()
+        self.page.show_dialog(ft.AlertDialog(title=ft.Text("Autorizar " + key + f" · SYSID {s.config.system_id}"),
+            content=ft.Column(tight=True,width=540,controls=[ft.Text(verdict.status + " · " + "; ".join(verdict.reasons)),*checks,typed,error]),
+            actions=[ft.TextButton("Cancelar",on_click=lambda e:self.page.pop_dialog()),ft.Button("Autorizar",on_click=confirm)]))
+
+    def dispatch(self, kind):
+        s = self.selected()  # Capture synchronously, before scheduling a worker.
+        if s.config.vehicle_id in self.pending and kind not in ("LAND", "RTL"):
+            self.show(s.config.vehicle_id + " · espera la confirmación de la orden pendiente")
+            return
+        if kind in ("LAND", "RTL"):
+            s.stop_event.set()
+        elif kind == "TAKEOFF":
+            s.stop_event.clear()
+        try:
+            altitude = float(self.altitude.value) if kind == "TAKEOFF" else 3.0
+        except ValueError:
+            self.show("Altura inválida")
+            return
+        self.pending[s.config.vehicle_id] = kind
+        self.fleet.log(s.config.vehicle_id, "PENDING", dict(command=kind, altitude=altitude))
+        self.page.run_task(self.command, kind, s.config.vehicle_id, s.connection_id, altitude, s.trajectory)
+
+    async def command(self, kind, key, token, altitude, trajectory):
+        s = self.fleet.vehicles[key]
+        manager = s.manager
+        try:
+            if kind == "TAKEOFF" and not math_finite_altitude(altitude):
+                raise ValueError("Altura 1–10 m requerida")
+            def execute():
+                with s.operation_lock:
+                    if s.connection_id!=token or s.manager is not manager:
+                        return False
+                    if kind=="TAKEOFF":
+                        return manager.arm_and_takeoff_safe(altitude,stop_event=s.stop_event,closing_checker=lambda:self.closed)
+                    if kind=="PATH":
+                        return manager.set_mode_trajectory(trajectory)
+                    if kind=="LAND":
+                        return manager.land()
+                    if kind=="RTL":
+                        return manager.return_to_launch()
+                    if kind=="GUIDED":
+                        return manager.set_vehicle_mode("GUIDED")
+                    if kind=="ARM":
+                        if manager.guard.request(cg.ARM):
+                            manager.link.vehicle.armed=True
+                            return manager._wait(lambda: manager.link.vehicle.armed, 8, s.stop_event.is_set)
+                    return False
+            ok = await asyncio.to_thread(execute)
+            self.show(key + " · " + kind + (" confirmado / enviado" if ok else " rechazado: " + manager.last_error))
+        except Exception as exc:
+            self.show(key + " · " + str(exc))
+        finally:
+            if self.pending.get(key) == kind:
+                self.pending.pop(key, None)
+
+    async def apply_speed(self, e):
+        s = self.selected()
+        token = s.connection_id
+        try:
+            value = float(self.speed_input.value)
+            if not .1<=value<=5:
+                raise ValueError("Consigna 0.1–5 m/s")
+            def apply():
+                with s.operation_lock:
+                    if s.connection_id != token:
+                        raise ValueError("Conexión sustituida")
+                    s.manager.set_speed(value)
+            await asyncio.to_thread(apply)
+            s.config = replace(s.config, requested_speed_mps=value)
+            self.fleet.save()
+            self.show(s.config.vehicle_id + " · consigna solicitada; comprobar ACK y velocidad medida")
+        except Exception as exc:
+            self.show(exc)
+
+    def dispatch_manual(self, direction):
+        s = self.selected()
+        self.page.run_task(self.manual, direction, s.config.vehicle_id, s.connection_id)
+
+    async def manual(self, key, vehicle_id, token):
+        s = self.fleet.vehicles[vehicle_id]
+        if self.fleet.active_id != vehicle_id or s.connection_id != token:
+            return
+        if not s.manager.set_mode_infantil():
+            self.show(s.manager.last_error)
+            return
+        controller=s.manager.kb_controller
+        controller.set_pressed_keys({key})
+        await asyncio.sleep(.25)
+        controller.stop()
+
+    def stop_path(self,e):
+        self.selected().manager.stop_active_controller()
+
+    def assign_path(self,e):
+        try:
+            points=[tuple(float(x.strip()) for x in line.split(",")) for line in self.waypoints.value.splitlines() if line.strip()]
+            self.fleet.set_trajectory(self.fleet.active_id,points)
+            self.fleet.save()
+            self.show("Trayectoria GUIDED asignada a " + self.fleet.active_id)
+        except Exception as exc:
+            self.show(exc)
+
+    def clear_path(self,e):
+        self.waypoints.value=""
+        self.assign_path(e)
+
+    def map_click(self,e):
+        if not self.draw.value:
+            return
+        try:
+            p=e.coordinates
+            points=[(w.x,w.y,w.z) for w in self.selected().trajectory.points]
+            points.append((p.latitude,p.longitude,float(self.altitude.value)))
+            self.fleet.set_trajectory(self.fleet.active_id,points)
+            self.fleet.save()
+            self.load_selected()
+            self.page.update()
+        except Exception as exc:
+            self.show(exc)
+
+    def save_config(self,e):
+        try:
+            s=self.selected()
+            if s.busy or (s.manager.link and s.manager.link.is_connected):
+                raise ValueError("Desconecta este vehículo antes de editar su conexión")
+            config=replace(s.config,system_id=int(self.sysid.value),endpoint=Endpoint(self.transport.value,self.host.value,int(self.remote_port.value),int(self.local_port.value)),video_source=self.video.value.strip(), requested_speed_mps=float(self.speed_input.value), validated_ceiling_m=float(self.ceiling_input.value) if self.ceiling_input.value.strip() else None)
+            self.fleet.configure(config)
+            self.videos[s.config.vehicle_id].close()
+            self.videos[config.vehicle_id]=FleetVideo(config.vehicle_id,config.video_source).start()
+            self.fleet.save()
+            self.load_selected()
+            self.show("Configuración guardada: " + config.vehicle_id)
+        except Exception as exc:
+            self.show(exc)
+
+    def add_vehicle(self,e):
+        try:
+            i=1
+            while f"drone_{i:02d}" in self.fleet.vehicles:
+                i+=1
+            config=VehicleConfig(f"drone_{i:02d}",f"Dron {i}",i,Endpoint(port=15759+i),f"sim:drone_{i:02d}")
+            self.fleet.add(config)
+            self.add_card(config.vehicle_id,self.fleet.vehicles[config.vehicle_id],i-1)
+            self.selector.options.append(ft.DropdownOption(key=config.vehicle_id,text=config.name))
+            self.fleet.save()
+            self.select_id(config.vehicle_id)
+        except Exception as exc:
+            self.show(exc)
+
+    def load_supervisor(self,e):
+        try:
+            import json
+            from pathlib import Path
+            self.adapter.ingest(json.loads(Path(self.supervisor_path.value).read_text(encoding="utf-8")))
+            self.show("Estado y trayectorias TFG cargados para visualización; sin órdenes de vuelo")
+        except Exception as exc:
+            self.show(exc)
+
+    async def refresh(self):
+        while not self.closed:
+            try:
+                markers,paths=[],[]
+                for i,(key,s) in enumerate(self.fleet.vehicles.items()):
+                    color=COLORS[i%len(COLORS)]
+                    snap=s.manager.snapshot()
+                    tc=s.manager.trajectory_controller
+                    progress=tc.get_status() if tc else {}
+                    armed_text = 'ARM' if snap.armed is True else 'DISARM' if snap.armed is False else 'ARMADO DESCONOCIDO'
+                    self.labels[key].value=f"SYSID {snap.system_id or s.config.system_id} · {snap.mode or 'SIN ENLACE'} · {armed_text}\npuntos {progress.get('current_index',0)}/{len(s.trajectory.points)} · {s.manager.guard.state}"
+                    video=self.videos[key]
+                    video_state=video.snapshot()
+                    self.labels[key].value += "\nVídeo: " + video_state['status'] + " · " + video_state['source']
+                    frame=video.display_frame()
+                    self.images[key].src=base64.b64decode(frame) if frame else self.placeholder
+                    vehicle=s.manager.link.vehicle if s.manager.link else None
+                    fresh = snap.connected and snap.heartbeat_age_s is not None and snap.heartbeat_age_s <= cg.HEARTBEAT_MAX_AGE_S and not s.fault
+                    age = f"{snap.heartbeat_age_s:.1f}s" if snap.heartbeat_age_s is not None else "—"
+                    alt = vehicle.location.global_relative_frame.alt if vehicle and fresh else None
+                    alt_text = f"{alt:.1f}m" if alt is not None else "—"
+                    state=progress
+                    battery=getattr(vehicle,'battery',None) if vehicle else None
+                    level=getattr(battery,'level',None)
+                    self.labels[key].value += f"\nBatería {str(level)+'%' if level is not None and level>=0 else 'N/D'} · autonomía N/D · {'COMPLETADA' if state.get('finished') else 'NAVEGANDO' if state.get('is_active') else 'EN ESPERA'} · último WP {state.get('current_index',0)}"
+                    self.labels[key].value += f"\n{'ENLACE VIGENTE' if fresh else 'SIN TELEMETRÍA VIGENTE'} · ALT {alt_text} · HB {age}"
+                    if vehicle and fresh and snap.armed is False:
+                        self.labels[key].value += ' · PRE-ARM ' + ('LISTO' if vehicle.is_armable else 'NO LISTO')
+                    if vehicle:
+                        loc=vehicle.location.global_relative_frame
+                        if vehicle_position(loc.lat,loc.lon,snap.gps_fix,s.manager.gps_position_age_s()) is not None:
+                            markers.append(fm.Marker(coordinates=fm.MapLatitudeLongitude(loc.lat,loc.lon),width=130,height=45,
+                                content=ft.Container(bgcolor=color,border_radius=6,padding=5,content=ft.Text(s.config.name,color="#09111f",weight=ft.FontWeight.BOLD))))
+                    points=[fm.MapLatitudeLongitude(p.x,p.y) for p in s.trajectory.points]
+                    if points:
+                        paths.append(fm.PolylineMarker(coordinates=points,color=color,stroke_width=4))
+                self.markers.markers,self.paths.polylines=markers,paths
+                for key,external in self.adapter.external.items():
+                    position=external["position"]
+                    if position:
+                        markers.append(fm.Marker(coordinates=fm.MapLatitudeLongitude(position["lat"],position["lon"]),width=150,height=35,
+                            content=ft.Container(bgcolor="#94a3b8",padding=4,content=ft.Text("TFG " + key,color="#09111f"))))
+                    points=[fm.MapLatitudeLongitude(p["lat"],p["lon"]) for p in external["trajectory"]]
+                    if points:
+                        paths.append(fm.PolylineMarker(coordinates=points,color="#94a3b8",stroke_width=2))
+                    if key in self.labels:
+                        state = self.adapter.external_view(key)
+                        self.labels[key].value += "\nTFG EXTERNO · " + external["state"] + (" · ANTIGUO" if state['stale'] else " · solo lectura")
+                s=self.selected()
+                stats=s.manager.measured_speed()
+                h=stats['horizontal_mps']; v=stats['vertical_up_mps']
+                self.speed_status.value=(f"H medida {h:.2f} m/s · V {v:+.2f} m/s" if h is not None else "Velocidad medida: N/D") + f" · consigna {s.manager.requested_speed_mps:g} m/s · {stats['request_state']}"
+                if stats['sustained']:
+                    self.speed_status.value += " · EXCESO SOSTENIDO"
+                prediction=s.manager.return_forecast(max((p.z for p in s.trajectory.points),default=0),s.config.validated_ceiling_m)
+                self.return_status.value=(f"RTL previsto {prediction.relative_target_m:.1f} m HOME · ascenso {prediction.climb_m:.1f} m · cota conservadora {prediction.conservative_upper_m:.1f} m" if prediction.known else "RTL DESCONOCIDO") + "\n" + prediction.reason
+                self.return_status.color="#fb7185" if not prediction.compatible or (prediction.climb_m or 0)>2 else "#93c5fd"
+                armed=sum(x.manager.snapshot().armed is True for x in self.fleet.vehicles.values())
+                self.global_status.value=f"Flota: {len(self.fleet.vehicles)} vehículos · {armed} armados · órdenes pendientes: {self.pending or 'ninguna'}"
+                self.status.value=s.manager.guard.status_text() + ("\n"+s.fault if s.fault else "")
+                self.connect_button.disabled=s.busy
+                self.auth_button.disabled=not bool(s.manager.identity) or s.busy
+                authorized=s.manager.guard.state==cg.AUTHORIZED and not (s.manager.guard.session and s.manager.guard.session.recovery_only)
+                for button in self.normal_buttons:
+                    button.disabled = not authorized
+                for button in self.emergency_buttons:
+                    button.disabled = s.manager.guard.state != cg.AUTHORIZED
+                self.page.update()
+            except Exception as exc:
+                if not self.closed:
+                    self.message.value="Actualización: " + str(exc)
+            await asyncio.sleep(.25)
+
+    def close(self,e=None):
+        if self.closed:
+            return
+        self.closed=True
+        self.fleet.detach_ui()
+        for video in self.videos.values():
+            video.close()
+
+    async def window_event(self, event):
+        if event.type != ft.WindowEventType.CLOSE:
+            return
+        # A native window close would also end the Python host and its links.
+        # Keep the window/host alive while a connected vehicle is armed or its
+        # armed state cannot be established. No new authorisation is granted.
+        unsafe = any(s.manager.link and s.manager.link.is_connected
+                     and s.manager.snapshot().armed is not False
+                     for s in self.fleet.vehicles.values())
+        if unsafe:
+            self.fleet.detach_ui()
+            self.show("Cierre bloqueado: vehículo armado o estado desconocido; enlaces conservados, sesiones revocadas. Autoriza recuperación LAND/RTL.")
+            return
+        self.close()
+        await self.page.window.destroy()
+
+
+def math_finite_altitude(value):
+    import math
+    return math.isfinite(value) and 1<=value<=10
+
+
+def main(page):
+    FleetApp(page)

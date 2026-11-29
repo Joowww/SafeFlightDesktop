@@ -1,0 +1,45 @@
+{
+  "SYNTHETIC_TEST_FIXTURE": "Not read back from any vehicle; written by a test generator.",
+  "items": [
+    {
+      "seq": 1,
+      "command": 178,
+      "frame": 2,
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "seq": 2,
+      "command": 16,
+      "frame": 3,
+      "x": 41.2753,
+      "y": 1.9872,
+      "z": 0
+    },
+    {
+      "seq": 3,
+      "command": 16,
+      "frame": 3,
+      "x": 41.2753,
+      "y": 1.9876,
+      "z": 0
+    },
+    {
+      "seq": 4,
+      "command": 16,
+      "frame": 3,
+      "x": 41.275,
+      "y": 1.9876,
+      "z": 0
+    },
+    {
+      "seq": 5,
+      "command": 20,
+      "frame": 2,
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  ]
+}

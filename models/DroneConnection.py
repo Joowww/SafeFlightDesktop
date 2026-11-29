@@ -1,3 +1,9 @@
+import collections
+import collections.abc
+
+if not hasattr(collections, "MutableMapping"):
+    collections.MutableMapping = collections.abc.MutableMapping
+
 from dronekit import connect
 
 class DroneConnection: 
@@ -37,4 +43,3 @@ class DroneConnection:
             self.vehicle.close()
             self.vehicle = None
             self.is_connected = False
-    

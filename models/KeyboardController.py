@@ -75,6 +75,9 @@ class KeyboardController:
         if "s" in self.pressed_keys:
             vz = 0.1
 
+        horizontal = math.hypot(vx, vy)
+        if horizontal > self.speed:
+            vx, vy = vx*self.speed/horizontal, vy*self.speed/horizontal
         self._send_velocity(vx, vy, vz, yaw_rate)
 
     def _setup_yaw_control(self):

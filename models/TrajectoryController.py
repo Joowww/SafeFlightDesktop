@@ -110,12 +110,35 @@ class TrajectoryController:
             return
 
         wp = self.trajectory.points[self.current_index]
-        if self.guard is not None and not self.guard.request("POSITION"):
+        if not self._send_position_target(wp.x, wp.y, wp.z):
             return
+        self.last_send_ts = now
 
-        lat_int = int(wp.x * 1e7)
-        lon_int = int(wp.y * 1e7)
-        alt = float(wp.z)
+        print(
+            f"Enviando WP {self.current_index + 1}: "
+            f"lat={wp.x}, lon={wp.y}, alt={wp.z}"
+        )
+
+    def hold_current_position(self):
+        """Enter position control before changing its speed; never starts a route.
+
+        ArduCopter resets controller speed on TakeOff -> Pos (pva_control_start).
+        The subsequent speed ACK must occur after this FIFO-ordered hold target.
+        This is a setpoint, not proof of physical station keeping.
+        """
+        loc = self.vehicle.location.global_relative_frame
+        values = (loc.lat, loc.lon, loc.alt)
+        if any(v is None or not math.isfinite(v) for v in values):
+            return False
+        return self._send_position_target(*values)
+
+    def _send_position_target(self, latitude, longitude, altitude):
+        if self.guard is not None and not self.guard.request("POSITION"):
+            return False
+
+        lat_int = int(latitude * 1e7)
+        lon_int = int(longitude * 1e7)
+        alt = float(altitude)
 
         target_system = self.vehicle._master.target_system
         target_component = self.vehicle._master.target_component
@@ -146,12 +169,7 @@ class TrajectoryController:
         )
 
         self.vehicle.send_mavlink(msg)
-        self.last_send_ts = now
-
-        print(
-            f"Enviando WP {self.current_index + 1}: "
-            f"lat={wp.x}, lon={wp.y}, alt={wp.z}"
-        )
+        return True
 
     def _distance_xy_m(self, lat1, lon1, lat2, lon2):
         dlat = (lat2 - lat1) * 111319.5

@@ -40,6 +40,9 @@ from models import CommandGuard as cg
 from models.Trajectory import Trajectory
 from models.AppPaths import resource_dir, user_config_dir
 from models.MapView import MapFollower, MapViewStore, vehicle_position
+from models import MissionPlan as mplan
+from models import SitlResult as sitl
+from models import SitlTrust as sitl_trust
 from models import VideoStatus as vstatus
 from models import ArProjection as arp
 from models.AppLogging import active_log_path, start_session_log
@@ -717,6 +720,31 @@ class SafeFlightApp:
             
         )
 
+        self.mission_plan = None
+        self.btn_import_plan = ft.Button(
+            "Importar .plan",
+            icon=ft.Icons.MAP_OUTLINED,
+            on_click=self._import_mission_plan,
+        )
+        self.btn_clear_plan = ft.TextButton(
+            "Quitar misión",
+            on_click=self._clear_mission_plan,
+            disabled=True,
+        )
+        self.mission_status_text = ft.Text("Sin misión cargada", color="#aaaaaa", size=12,
+                                           weight=ft.FontWeight.BOLD)
+        self.mission_summary_text = ft.Text("", color="#dddddd", size=11, visible=False)
+        self.mission_issues_text = ft.Text("", color="#cbd5e1", size=10, selectable=True, visible=False)
+        self.mission_result = None
+        self.btn_import_result = ft.TextButton(
+            "Importar resultado SITL",
+            icon=ft.Icons.FACT_CHECK_OUTLINED,
+            on_click=self._import_sitl_result,
+            disabled=True,
+        )
+        self.mission_result_title = ft.Text("", size=11, weight=ft.FontWeight.BOLD, visible=False)
+        self.mission_result_text = ft.Text("", color="#cbd5e1", size=10, selectable=True, visible=False)
+
         self.follow_drone_switch = ft.Switch(
             label="Seguir dron",
             value=True,
@@ -824,6 +852,22 @@ class SafeFlightApp:
                     self.btn_save_traj,
                     self.btn_load_traj,
                     self.btn_clear_traj,
+                    ft.Divider(color="#333333"),
+                    ft.Text(
+                        "MISIÓN (.plan)",
+                        size=12,
+                        weight=ft.FontWeight.BOLD,
+                        color="gray",
+                    ),
+                    ft.Text("Solo visualización y validación: no se envía nada al vehículo.",
+                            color="#777777", size=10),
+                    ft.Row([self.btn_import_plan, self.btn_clear_plan], spacing=4, wrap=True),
+                    self.mission_status_text,
+                    self.mission_summary_text,
+                    self.mission_issues_text,
+                    self.btn_import_result,
+                    self.mission_result_title,
+                    self.mission_result_text,
                     ft.Divider(color="#333333"),
                     ft.Text(
                         "MAPA",
@@ -936,11 +980,16 @@ class SafeFlightApp:
         self.trajectory_marker_layer = fmap.MarkerLayer(markers=[])
         self.drone_path_layer = fmap.PolylineLayer(polylines=[])
         self.trajectory_path_layer = fmap.PolylineLayer(polylines=[])
-        
+        # Imported .plan mission: display only, kept apart from the editable trajectory.
+        self.mission_path_layer = fmap.PolylineLayer(polylines=[])
+        self.mission_marker_layer = fmap.MarkerLayer(markers=[])
+
         self.map_layers = [
             self.tile_layer,
+            self.mission_path_layer,
             self.drone_path_layer,
             self.trajectory_path_layer,
+            self.mission_marker_layer,
             self.drone_marker_layer,
             self.trajectory_marker_layer,
         ]
@@ -984,7 +1033,8 @@ class SafeFlightApp:
             border= ft.Border.all(),
         )
 
-        self.btn_swap = ft.Button(
+        self.btn_swap = ft.IconButton(
+            tooltip="Intercambiar mapa y vídeo",
             icon = ft.Icons.REPEAT_ROUNDED,
             width=50,
             height=50,
@@ -996,7 +1046,8 @@ class SafeFlightApp:
             on_click=self._toggle_view,
         )
 
-        self.btn_toggle_sidebar = ft.Button(
+        self.btn_toggle_sidebar = ft.IconButton(
+            tooltip="Mostrar u ocultar controles",
             icon = ft.Icons.MENU_ROUNDED,
             width=50,
             height=50,
@@ -1008,7 +1059,8 @@ class SafeFlightApp:
             on_click=self._toggle_sidebar,
         )
 
-        self.btn_toggle_telemetry = ft.Button(
+        self.btn_toggle_telemetry = ft.IconButton(
+            tooltip="Mostrar u ocultar telemetría",
             icon = ft.Icons.BAR_CHART_ROUNDED,
             width=50,
             height=50,
@@ -1921,11 +1973,10 @@ class SafeFlightApp:
 
                     try:
                         vx, vy, vz = vehicle.velocity
-                        speed = math.sqrt(vx**2 + vy**2 + vz**2)
+                        speed_text = f"H: {math.hypot(vx, vy):.1f}m/s | V: {-vz:+.1f}m/s"
                     except Exception:
-                        speed = 0.0
-
-                    self.lbl_speed.value = f"SPD: {speed:.1f}m/s"
+                        speed_text = "H: N/D | V: N/D"
+                    self.lbl_speed.value = speed_text
 
                     #batt = 0
                     #try:
@@ -2429,6 +2480,21 @@ class SafeFlightApp:
                 "Autorizo esta sesión de pruebas (caduca a los 20 min)",
             )
         ]
+        # SITL variant: offered ONLY when the link proves an ArduPilot simulator (models.SimulationProvenance).
+        # It replaces the physical items (RC pilot, propellers/airframe) by explicit simulation items; the
+        # autopilot conditions (disarmed, pre-arm, GCS failsafe) are still enforced by CommandGuard.
+        self.auth_sitl = False
+        self.auth_checks_hw = self.auth_checks
+        self.auth_checks_sitl = [
+            ft.Checkbox(label=text, value=False, visible=False) for text in (
+                "SIMULACIÓN: el enlace prueba un ArduPilot SITL (AUTOPILOT_VERSION de SITL, SIM_SPEEDUP, origen local, un solo autopiloto)",
+                "Ningún vehículo físico (Cube Orange, Raspberry Pi, radio) está conectado a este equipo durante la prueba",
+                "Comprobaciones pre-arm del autopiloto simulado sin errores",
+                "Failsafe de estación de tierra del autopiloto simulado activo",
+                "Autorizo esta sesión de pruebas EN SIMULACIÓN (caduca a los 20 min)",
+            )
+        ]
+        self.auth_provenance_text = ft.Text("", size=12, color="#93c5fd", selectable=True)
         self.auth_sysid_field = ft.TextField(label="Escribe el SYSID del vehículo", width=260,
                                              dense=True, bgcolor="#1b1b1b", color="white")
         self.auth_error_text = ft.Text("", color="#fb7185", size=12)
@@ -2453,7 +2519,9 @@ class SafeFlightApp:
                                 "vehículo. Las comprobaciones del autopiloto no se omiten.",
                                 color="#aaaaaa", size=12),
                         self.auth_identity_text,
+                        self.auth_provenance_text,
                         *self.auth_checks,
+                        *self.auth_checks_sitl,
                         self.auth_sysid_field,
                         self.auth_error_text,
                         ft.Row(alignment=ft.MainAxisAlignment.END, controls=[
@@ -2478,7 +2546,22 @@ class SafeFlightApp:
             f"Modo {snap.mode} · {'ARMADO' if snap.armed else 'desarmado'} · GPS fix {snap.gps_fix} "
             f"({snap.satellites} sats) · último heartbeat {age}"
         )
-        for box in self.auth_checks:
+        self.drone_manager.request_provenance()
+        verdict, evidence = self.drone_manager.provenance()
+        self.auth_sitl = verdict.verified
+        for box in self.auth_checks_hw:
+            box.visible = not self.auth_sitl
+        for box in self.auth_checks_sitl:
+            box.visible = self.auth_sitl
+        if self.auth_sitl:
+            self.auth_provenance_text.value = (
+                f"SIMULACIÓN SITL VERIFICADA (SYSID {verdict.system[0]}): board/vendor/product/uid = 0, "
+                f"SIM_SPEEDUP = {evidence.sim_speedup}, origen {sorted(evidence.source_hosts)}. "
+                f"Pre-arm {'OK' if evidence.prearm_ok else 'NO superado'} · FS_GCS_ENABLE = {evidence.fs_gcs_enable}")
+        else:
+            self.auth_provenance_text.value = ("Vehículo tratado como HARDWARE (" + verdict.status + "): "
+                                               + "; ".join(verdict.reasons))
+        for box in self.auth_checks_hw + self.auth_checks_sitl:
             box.value = False
         self.auth_sysid_field.value = ""
         self.auth_error_text.value = ""
@@ -2491,8 +2574,12 @@ class SafeFlightApp:
         self._safe_page_update()
 
     def _confirm_authorize(self, e=None):
-        decision = self.drone_manager.guard.authorize(
-            [bool(box.value) for box in self.auth_checks], str(self.auth_sysid_field.value or ""))
+        if self.auth_sitl:
+            decision = self.drone_manager.guard.authorize_simulation(
+                [bool(box.value) for box in self.auth_checks_sitl], str(self.auth_sysid_field.value or ""))
+        else:
+            decision = self.drone_manager.guard.authorize(
+                [bool(box.value) for box in self.auth_checks_hw], str(self.auth_sysid_field.value or ""))
         if not decision:
             self.auth_error_text.value = decision.reason
             self._safe_page_update()
@@ -2626,6 +2713,226 @@ class SafeFlightApp:
             self._show_message(f"Error de archivo: {ex}", error=True)
 
     # ========================================================
+    # MISIÓN .plan (solo visualización, sin transferencia)
+    # ========================================================
+    MISSION_STATUS_COLORS = {
+        mplan.PENDING: "#facc15",
+        mplan.SIM_VALIDATED: "#22c55e",
+        mplan.REJECTED: "#ef4444",
+        mplan.AWAITING_FIELD_AUTH: "#60a5fa",
+    }
+
+    async def _import_mission_plan(self, e=None):
+        if self.closing:
+            return
+        try:
+            files = await self.file_picker.pick_files(
+                dialog_title="Importar misión QGroundControl (.plan)",
+                with_data=bool(self.page.web),
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["plan"],
+            )
+            if not files:
+                return
+            selected = files[0]
+            if self.page.web:
+                data = selected.bytes or b""
+            else:
+                with open(selected.path, "rb") as f:
+                    data = f.read()
+            plan = mplan.parse_plan_bytes(data, source_name=selected.name)
+        except Exception as ex:
+            self._show_message(f"No se pudo leer el archivo: {ex}", error=True)
+            return
+
+        self.mission_plan = plan
+        self.mission_result = None  # a result belongs to one exact plan
+        print(f"[MISION] {plan.source_name} sha256={plan.sha256} estado={plan.status} "
+              f"errores={len(plan.errors)} avisos={len(plan.warnings)} · {plan.summary()}", flush=True)
+        for issue in plan.issues:
+            print(f"[MISION]   {issue.severity}: {issue}", flush=True)
+
+        self._render_mission_plan()
+        view = mplan.fit_view(plan)
+        if view is not None:
+            # Centring on the mission is a deliberate view change: stop following the drone.
+            if self.map_follower.user_moved_map():
+                self.follow_drone_switch.value = False
+            self._update_map_source_text("centrado en la misión")
+            await self._move_map_to(view)
+        self._safe_page_update()
+        if plan.errors:
+            self._show_message(f"Misión rechazada: {len(plan.errors)} error(es). Revisa el panel.", error=True)
+        else:
+            self._show_message("Misión importada y validada (pendiente de simulación). No se ha enviado nada.")
+
+    async def _import_sitl_result(self, e=None):
+        """Reads a SITL result for the loaded plan. Display only: it never enables any command."""
+        if self.closing or self.mission_plan is None:
+            return
+        try:
+            files = await self.file_picker.pick_files(
+                dialog_title="Importar resultado SITL (result.json)",
+                with_data=bool(self.page.web),
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["json"],
+            )
+            if not files:
+                return
+            selected = files[0]
+            # Read on every import (rotations apply without restarting); never logged or stored.
+            key, key_note = sitl_trust.load_key()
+            verifier = sitl_trust.make_verifier(key)
+            if self.page.web:
+                # No file system access: evidence cannot be verified, the result stays unverified.
+                result = sitl.assess(selected.bytes or b"", self.mission_plan, None, selected.name, verifier)
+            else:
+                result = sitl.load_result(selected.path, self.mission_plan, verifier)
+            del key
+        except Exception as ex:
+            self._show_message(f"No se pudo leer el resultado: {ex}", error=True)
+            return
+
+        self.mission_result = result
+        status = sitl.mission_status(self.mission_plan, result)
+        print(f"[SITL] {result.source_name} sha256={result.result_sha256} run={result.run_id or '?'} "
+              f"sintetico={result.synthetic} procedencia_verificada={result.provenance_verified} "
+              f"resultado={result.outcome} estado_mision={status}", flush=True)
+        print(f"[SITL]   procedencia: {result.provenance_note} · {key_note}", flush=True)
+        for reason in result.rejections:
+            print(f"[SITL]   rechazo: {reason}", flush=True)
+        for reason in result.pending_reasons:
+            print(f"[SITL]   pendiente: {reason}", flush=True)
+        for ev in result.evidence:
+            print(f"[SITL]   evidencia {ev.state}: {ev.path} {ev.detail}", flush=True)
+
+        self._render_mission_plan()
+        self._safe_page_update()
+        self._show_message(sitl.OUTCOME_LABELS[result.outcome] + ".",
+                           error=result.outcome in (sitl.RESULT_REJECTED, sitl.FAILED, sitl.UNTRUSTED_FAIL))
+
+    def _clear_mission_plan(self, e=None):
+        self.mission_plan = None
+        self.mission_result = None
+        self._render_mission_plan()
+        self._safe_page_update()
+
+    @staticmethod
+    def _sitl_result_lines(r):
+        lines = []
+        if r.synthetic:
+            lines.append("⚠ RESULTADO SINTÉTICO DE PRUEBA: solo prueba el lector, no valida la misión.")
+        elif not r.provenance_verified:
+            lines.append(f"⚠ Procedencia no verificada ({r.provenance_note}). "
+                         "No cambia el estado de la misión.")
+        else:
+            lines.append(f"✔ Procedencia: {r.provenance_note}. Autentica el resultado con la clave "
+                         "compartida; no demuestra por sí solo que Gazebo ejecutara la misión.")
+        lines += [f"✖ {x}" for x in r.rejections] + [f"⚠ {x}" for x in r.pending_reasons]
+        if r.run_id:
+            lines.append(f"Ejecución {r.run_id} · {r.vehicle_id or '?'} · {r.simulator or '?'} · {r.created_at}")
+        if r.verdict:
+            lines.append(f"Veredicto {r.verdict.upper()} · ejecución {r.execution_status}")
+        lines += [f"  · {x}" for x in r.verdict_reasons]
+        if r.transformed:
+            lines += [f"  ↻ {x}" for x in r.transformations]
+        marks = {"pass": "✔", "fail": "✖", "not_evaluated": "–"}
+        for c in r.criteria:
+            measured = (f" {c['measured']}{c.get('unit', '')}" if "measured" in c else "")
+            limit = (f" (límite {c['threshold']}{c.get('unit', '')})" if "threshold" in c else "")
+            lines.append(f"{marks[c['result']]} {c['id']}{measured}{limit}")
+        for name, m in r.metrics.items():
+            lines.append(f"  {name}: {m['value']:g} {m['unit']}")
+        ev_marks = {sitl.EV_OK: "✔", sitl.EV_MISMATCH: "✖", sitl.EV_BAD_PATH: "✖",
+                    sitl.EV_MISSING: "?", sitl.EV_NOT_CHECKED: "?"}
+        for ev in r.evidence:
+            lines.append(f"{ev_marks[ev.state]} evidencia {ev.path} ({ev.state})")
+        lines.append(f"resultado sha256 {r.result_sha256[:16]}…")
+        lines.append("Un resultado importado no autoriza ninguna ejecución física.")
+        return lines
+
+    def _render_mission_plan(self):
+        plan = self.mission_plan
+        result = self.mission_result
+        self.btn_clear_plan.disabled = plan is None
+        self.btn_import_result.disabled = plan is None
+        self.mission_result_title.visible = result is not None
+        self.mission_result_text.visible = result is not None
+        if plan is None:
+            self.mission_path_layer.polylines = []
+            self.mission_marker_layer.markers = []
+            self.mission_status_text.value = "Sin misión cargada"
+            self.mission_status_text.color = "#aaaaaa"
+            self.mission_summary_text.visible = False
+            self.mission_issues_text.visible = False
+            return
+
+        status = sitl.mission_status(plan, result)
+        color = self.MISSION_STATUS_COLORS[status]
+        label = mplan.STATUS_LABELS[status]
+        if status == mplan.PENDING and result is not None and result.outcome != sitl.RESULT_REJECTED:
+            label = "Pendiente de validación SITL real"
+        self.mission_status_text.value = f"● {label}"
+        self.mission_status_text.color = color
+        self.mission_summary_text.value = f"{plan.source_name}\n{plan.summary()}"
+        self.mission_summary_text.visible = True
+        lines = []
+        if plan.rejection_kind:
+            lines.append(mplan.REJECTION_LABELS[plan.rejection_kind] + ":")
+        lines += [f"✖ {i}" for i in plan.errors] + [f"⚠ {i}" for i in plan.warnings]
+        if not lines:
+            lines = ["✔ Formato, comandos y vehículo verificados."]
+        lines.append(f"sha256 {plan.sha256[:16]}…")
+        self.mission_issues_text.value = "\n".join(lines)
+        self.mission_issues_text.visible = True
+
+        if result is not None:
+            outcome_colors = {sitl.VALIDATED: "#22c55e", sitl.FAILED: "#ef4444",
+                              sitl.UNTRUSTED_PASS: "#a3e635", sitl.UNTRUSTED_FAIL: "#fb923c",
+                              sitl.SYNTHETIC_PASS: "#c084fc", sitl.SYNTHETIC_FAIL: "#c084fc",
+                              sitl.UNVERIFIED: "#facc15", sitl.RESULT_REJECTED: "#f97316"}
+            self.mission_result_title.value = sitl.OUTCOME_LABELS[result.outcome]
+            self.mission_result_title.color = outcome_colors[result.outcome]
+            self.mission_result_text.value = "\n".join(self._sitl_result_lines(result))
+
+        line_color = {mplan.REJECTED: "#f97316", mplan.SIM_VALIDATED: "#22c55e"}.get(status, "#06b6d4")
+        latlon = lambda p: fmap.MapLatitudeLongitude(p[0], p[1])
+        polylines = []
+        if len(plan.path()) > 1:
+            polylines.append(fmap.PolylineMarker(coordinates=[latlon(p) for p in plan.path()],
+                                                 color=line_color, border_color="#0b1220",
+                                                 border_stroke_width=1, stroke_width=4))
+        if plan.return_leg():
+            polylines.append(fmap.PolylineMarker(coordinates=[latlon(p) for p in plan.return_leg()],
+                                                 color="#94a3b8", stroke_width=2,
+                                                 stroke_pattern=fmap.DashedStrokePattern(segments=[8, 6])))
+        self.mission_path_layer.polylines = polylines
+
+        markers = []
+        if plan.home:
+            markers.append(self._mission_marker(plan.home[:2], "H", "#f59e0b", "#111111"))
+        for it in plan.waypoints:
+            markers.append(self._mission_marker(it.position, str(it.seq), line_color, "#0b1220"))
+        self.mission_marker_layer.markers = markers
+
+    @staticmethod
+    def _mission_marker(position, label, bg, fg):
+        return fmap.Marker(
+            coordinates=fmap.MapLatitudeLongitude(position[0], position[1]),
+            width=26,
+            height=26,
+            content=ft.Container(
+                bgcolor=bg,
+                border_radius=13,
+                border=ft.Border.all(2, "#0b1220"),
+                alignment=ft.Alignment(0, 0),
+                content=ft.Text(label, size=10, color=fg, weight=ft.FontWeight.BOLD),
+            ),
+        )
+
+    # ========================================================
     # CIERRE / RESET
     # ========================================================
     def _reset_session_ui(self):
@@ -2689,7 +2996,17 @@ class SafeFlightApp:
                     print(f"Error cancelando {task_name}: {e}")
                 setattr(self, task_name, None)
 
-        # 2) detener componentes del drone manager
+        # 2) Closing or reloading the UI page must never abandon a vehicle that is armed or under a control
+        #    session: the link, its supervision and the global DroneManager stay alive so that the reconnected
+        #    page can attach again (CONECTAR reuses the global link). Movement controllers stop (the vehicle
+        #    holds in GUIDED) and the session is SUSPENDED: only LAND/RTL until a new authorisation. No command
+        #    is sent by this path. (SITL incident 26/11/2026: a page "close" right after the last waypoint
+        #    destroyed the link while the vehicle hovered armed.)
+        if self.drone_manager.retain_link_on_ui_close(reason):
+            print("Cierre de la interfaz con el vehículo armado o con sesión de control: se conserva el enlace "
+                  "MAVLink y la supervisión; sesión SUSPENDIDA (solo LAND/RTL). Pulsa CONECTAR para recuperarlo.")
+            print("Limpieza de la interfaz finalizada (DroneManager conservado).")
+            return
         try:
             if getattr(self.drone_manager, "health", None):
                 # Detiene el monitor para que el cierre de la interfaz no
@@ -2969,4 +3286,10 @@ if __name__ == "__main__":
         sys.exit(run_self_check())
     start_session_log()
     ft.context.disable_auto_update()
-    ft.run(main)
+    if "--fleet" in sys.argv:
+        from models.NativeLifetime import bind_frontend_lifetime
+        bind_frontend_lifetime()
+        from ui.FleetApp import main as fleet_main
+        ft.run(fleet_main)
+    else:
+        ft.run(main)
