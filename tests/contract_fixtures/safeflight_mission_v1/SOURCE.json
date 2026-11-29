@@ -1,0 +1,67 @@
+{
+  "schema": "safeflight.contract-source-pin/1",
+  "source_commit": "ec3e16d908b679bcbc74d629e8e566c4c17dea4c",
+  "source_repository": "Agentic_Drone_Mission_Control",
+  "contract": "tfg.safeflight-mission/1",
+  "base_contract": "safeflight.supervisor-view/2",
+  "source_files": [
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/SHA256SUMS",
+      "sha256": "440c26ddeae1eee9df6e077ef1c2bab1fe9ff7e395a20c837cd38d2278e5bf4b"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/approved_test_key.json",
+      "sha256": "c231edbbb5e2a4b2d0f76f7a04f1339ee488b0ab5d69f81d86793184e562e9a0"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/completed_real_sitl.json",
+      "sha256": "6840e8b41b19ec043eef79b8df4624db52187991fb49cbe70c207be2d47fc766"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/index.json",
+      "sha256": "5f44812ad19690d2d78dcace6a340b340fafb14900dae3de8794a6dd7ce5b225"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/on_hold_test_key.json",
+      "sha256": "c4d49efd86ca5b303b855590d835c0fd956e3cb7f24322278e98a80503ccf939"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/planned.json",
+      "sha256": "7a6ab0cc465703cbbcf09584d2d16fc43e29197bd9a5f022d51c3fa260c3fa89"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/rejected_ambiguous_approval.json",
+      "sha256": "715a33162e063ffbb61cb8d121703ee57d19e604d521c877bf3ddf0d0f4ab1f9"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/rejected_claims_authority.json",
+      "sha256": "763743f126a858ad463d1cd98746960d97b2dad979092aa8e4965b19791732ba"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/rejected_completion_not_real.json",
+      "sha256": "4413ca25f06592932ebb8ef0f08d3e554545ec561d71d38ea6ca5259be3c8b71"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/rejected_missing_field.json",
+      "sha256": "37ebef9ddd272d03ef53c1879737c1082c4a3f56efb716287cb38c08deb39dee"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/rejected_unknown_version.json",
+      "sha256": "a7e56bc31223c6a06e15e0405b4805715e334669c4d7c59e9f4a3ac5494ede46"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/unknown_tampered_run.json",
+      "sha256": "8aaa69c39b76d09cddfe0b4387c2ecd2c4e7409afaaddee4147704bbf8abf497"
+    },
+    {
+      "source_path": "docs/contracts/safeflight-mission-v1.md",
+      "sha256": "e50258901545547939573f21def6921d27ddf806ef7d7f072f523c81333c07e9"
+    },
+    {
+      "source_path": "multiagent/supervisor/safeflight_mission.py",
+      "sha256": "c3a6b096ed7891d8082f1a03d2fdf1f249c717d1aa3295485b9bbfe63dc212ac"
+    }
+  ],
+  "reader_port": "Only read, aggregate, _when, SnapshotRejected and required constants; no execution or authorization dependencies",
+  "exchange_directory_name": "supervisor-mission-20261129"
+}

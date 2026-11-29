@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import math
 import re
 import time
+from .SupervisorMission import validate_mission
 
 
 def timestamp(value):
@@ -37,13 +38,20 @@ class SupervisorFleetAdapter:
         self.latest_run = None
         self.latest_timestamp = None
         self.previous_runs = set()
+        self.mission = None
+        self.mission_summary = None
 
     def ingest(self, snapshot):
+        if not isinstance(snapshot, dict):
+            raise ValueError('Snapshot externo debe ser un objeto')
         schema=snapshot.get('schema')
         if schema not in ('safeflight.supervisor-view/1','safeflight.supervisor-view/2'):
             raise ValueError('Contrato de estado del supervisor desconocido')
         version2=schema.endswith('/2')
         received=self.clock()
+        mission, mission_summary = None, None
+        if 'mission' in snapshot:
+            mission, mission_summary = validate_mission(snapshot, datetime.fromtimestamp(received, timezone.utc))
         run,created=snapshot.get('run_id'),None
         if version2:
             if not isinstance(run,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}',run):
@@ -107,6 +115,7 @@ class SupervisorFleetAdapter:
             prepared[key]=data
         # Commit only after validating the entire snapshot. No local session mutates.
         self.external=prepared
+        self.mission, self.mission_summary = mission, mission_summary
         if version2:
             if self.latest_run is not None and run!=self.latest_run:self.previous_runs.add(self.latest_run)
             self.latest_run,self.latest_timestamp=run,created
@@ -116,6 +125,29 @@ class SupervisorFleetAdapter:
         if result:
             age=self.clock()-(result['source_timestamp'] if result['source_timestamp'] is not None else result['received_at'])
             result.update(age_s=max(0,age),stale=age>5,authenticated_live_telemetry=False)
+            result['classification'] = self._mission_classification() if self.mission else 'OFFLINE'
+        return result
+
+    def _mission_classification(self):
+        # The v1 contract explicitly has no live observation producer. A recent
+        # export time or REAL_SITL data kind is never a live-channel credential.
+        return 'HISTÓRICA' if self.mission and self.mission['run_verification'] is not None else 'OFFLINE'
+
+    def mission_view(self):
+        if self.mission is None:
+            return None
+        result = copy.deepcopy(self.mission)
+        now = self.clock()
+        result.update(classification=self._mission_classification(), authenticated_live_telemetry=False,
+            age_s=max(0,now-self.latest_timestamp), stale=now-self.latest_timestamp>5,
+            local_authority=False, locally_reverified_run=False, snapshot_timestamp=self.latest_timestamp)
+        for vehicle in result['vehicles']:
+            local = self.fleet.vehicles.get(vehicle['vehicle_id'])
+            vehicle['local_sysid'] = local.config.system_id if local else None
+            vehicle['sysid_conflict'] = local is not None and local.config.system_id != vehicle['sysid']
+            a = vehicle['authorization']
+            vehicle['authorization_expired'] = bool(vehicle['state']=='APPROVED' and a['valid_until'] is not None
+                and timestamp(a['valid_until']) <= now)
         return result
 
     def view(self):

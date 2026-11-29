@@ -8,5 +8,7 @@ android/gradlew text eol=lf
 *.ico binary
 # Test fixtures are hashed byte for byte: never convert line endings
 tests/desktop/fixtures/** -text
+tests/contract_fixtures/** -text
+docs/contracts/*.reference.md -text
 # Validation originals and derived inventories retain their recorded byte hashes
 docs/evaluation/** -text

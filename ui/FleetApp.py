@@ -20,6 +20,7 @@ from models.FleetVideo import FleetVideo
 from models.MapView import vehicle_position
 from models.SupervisorFleetAdapter import SupervisorFleetAdapter
 from models.VirtualPhotoAlbum import read_photo_report
+from models.SupervisorMission import read_snapshot_file
 
 COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
 _shared_fleet = None
@@ -85,6 +86,18 @@ class FleetApp:
         self.sysid = ft.TextField(label="SYSID esperado", dense=True, on_change=lambda e: None)
         self.video = ft.TextField(label="Vídeo · sim:etiqueta / RTSP / archivo SDP", dense=True, on_change=lambda e: None)
         self.supervisor_path = ft.TextField(label="Archivo de estado del supervisor TFG", dense=True, on_change=lambda e: None)
+        self.mission_import_status = ft.Text("Sin snapshot de misión importado", selectable=True)
+        self.mission_title = ft.Text(size=19, weight=ft.FontWeight.BOLD, selectable=True)
+        self.mission_basis = ft.Text(selectable=True, size=12)
+        self.mission_vehicle_cards = ft.Row(wrap=True, vertical_alignment=ft.CrossAxisAlignment.START)
+        self.mission_timeline = ft.Text(selectable=True, size=12, font_family="Consolas")
+        self.mission_view = ft.Column(expand=True, visible=False, scroll=ft.ScrollMode.AUTO, controls=[
+            ft.Text("Misión del Supervisor · datos externos", size=20, weight=ft.FontWeight.BOLD),
+            ft.Text("SOLO LECTURA · sin autoridad local · ningún snapshot habilita ARM o TAKEOFF", color="#fbbf24"),
+            self.supervisor_path, ft.Button("Cargar estado TFG (solo lectura)", on_click=self.load_supervisor),
+            self.mission_import_status, self.mission_title, self.mission_basis, self.mission_vehicle_cards,
+            ft.Text("Timeline de evidencias · timestamps originales", size=16, weight=ft.FontWeight.BOLD), self.mission_timeline])
+        self._mission_render_key = None
         self.connect_button = ft.Button("Conectar", on_click=self.connect)
         self.auth_button = ft.Button("Autorizar SITL", on_click=self.open_auth)
         self.takeoff_button = ft.Button("TAKEOFF", on_click=lambda e: self.dispatch("TAKEOFF"))
@@ -113,16 +126,16 @@ class FleetApp:
                 self.transport, self.host, self.remote_port, self.local_port, self.sysid, self.video, self.ceiling_input,
                 ft.Button("Guardar configuración", on_click=self.save_config),
                 ft.TextButton("Añadir vehículo", on_click=self.add_vehicle),
-                ft.Divider(), self.supervisor_path,
-                ft.TextButton("Cargar estado TFG (solo lectura)", on_click=self.load_supervisor),
+                ft.Divider(), ft.TextButton("Ver misión del Supervisor", on_click=lambda e: self.show_view("mission")),
                 ft.Text("La flota solo autoriza simuladores locales verificados. El checklist físico sigue disponible en la vista individual.", size=11)
             ]))
         self.operation_view = ft.Column(expand=True, controls=[self.cards,
             ft.Container(content=self.map, expand=True, border_radius=12, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
             ft.Text("Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización.", size=11)])
         self.viewer_navigation = ft.Row([ft.TextButton("Operación local", on_click=lambda e: self.show_view("operation")),
-            ft.TextButton("Fotografías virtuales", on_click=lambda e: self.show_view("photos"))])
-        self.viewer = ft.Column(expand=True, controls=[self.viewer_navigation, self.operation_view, self.photo_view])
+            ft.TextButton("Fotografías virtuales", on_click=lambda e: self.show_view("photos")),
+            ft.TextButton("Misión del Supervisor", on_click=lambda e: self.show_view("mission"))])
+        self.viewer = ft.Column(expand=True, controls=[self.viewer_navigation, self.operation_view, self.photo_view, self.mission_view])
         page.add(ft.Column(expand=True, controls=[
             ft.Row([ft.Text("SafeFlight", size=30, weight=ft.FontWeight.BOLD), ft.Text("FLOTA · SIMULACIÓN", color="#5eead4", size=16)]),
             self.message, self.global_status,
@@ -167,6 +180,7 @@ class FleetApp:
     def show_view(self, name):
         self.operation_view.visible = name == "operation"
         self.photo_view.visible = name == "photos"
+        self.mission_view.visible = name == "mission"
         self.page.update()
 
     def render_photos(self, reason="Imagen no disponible"):
@@ -433,14 +447,59 @@ class FleetApp:
         except Exception as exc:
             self.show(exc)
 
-    def load_supervisor(self,e):
+    async def load_supervisor(self,e=None):
         try:
-            import json
-            from pathlib import Path
-            self.adapter.ingest(json.loads(Path(self.supervisor_path.value).read_text(encoding="utf-8")))
-            self.show("Estado y trayectorias TFG cargados para visualización; sin órdenes de vuelo")
+            snapshot = await asyncio.to_thread(read_snapshot_file, self.supervisor_path.value)
+            self.adapter.ingest(snapshot)
+            self.mission_import_status.value = "Snapshot aceptado · integridad estructural comprobada · emisor no autenticado"
+            self._mission_render_key = None
+            self.render_mission()
+            self.show("Snapshot TFG cargado en solo lectura; el estado operativo local no cambia")
         except Exception as exc:
-            self.show(exc)
+            self.mission_import_status.value = "Snapshot RECHAZADO · " + str(exc) + " · se conserva la última vista válida"
+            self.page.update()
+
+    def render_mission(self):
+        view = self.adapter.mission_view()
+        if view is None:
+            self.mission_title.value = "Snapshot sin extensión de misión"
+            self.mission_basis.value = ""
+            self.mission_vehicle_cards.controls = []
+            self.mission_timeline.value = ""
+            return
+        key = (view['mission_id'],view['execution_id'],view['snapshot_timestamp'],int(view['age_s']),
+               tuple((v['local_sysid'],v['sysid_conflict'],v['authorization_expired']) for v in view['vehicles']))
+        if key == self._mission_render_key:
+            return
+        self._mission_render_key = key
+        self.mission_title.value = f"{view['classification']} · {view['state']} · {view['mission_id']}"
+        self.mission_title.color = '#fbbf24' if view['classification']=='HISTÓRICA' else '#93c5fd'
+        verification = view['run_verification']
+        verification_text = (f"{verification['status']} · {verification['checks']} comprobaciones; fallos {verification['failed_checks']}" if verification else 'sin registro de ejecución')
+        self.mission_basis.value = (f"Ejecución {view['execution_id'] or 'no iniciada'} · versión del plan {view['plan_version']}\n"
+            f"Datos {view['data_kind']} · planificación {view['planning_data_kind']} · antigüedad {view['age_s']:.0f} s · {'OBSOLETO' if view['stale'] else 'reciente, NO LIVE acreditado'}\n"
+            f"Manifiesto SHA-256 {view['manifest_sha256']}\nRetención {view['hold']}\n"
+            f"Verificación declarada por el productor: {verification_text}\n"
+            "SafeFlight comprueba el documento; no reverifica aquí los archivos del vuelo ni autentica al emisor.\n"
+            f"Procedencia {view['source']}\nDependencias {view['dependencies']}")
+        cards = []
+        for vehicle in view['vehicles']:
+            auth = vehicle['authorization'];plan=vehicle['plan']
+            conflict = (f"CONFLICTO SYSID: local {vehicle['local_sysid']} / externo {vehicle['sysid']}" if vehicle['sysid_conflict']
+                        else 'Sin conexión local registrada' if vehicle['local_sysid'] is None else 'Identidad local conservada')
+            info = (f"{vehicle['vehicle_id']} · SYSID {vehicle['sysid']} · {vehicle['state']}\n"
+                f"Origen SYSID {vehicle['sysid_source']} · {conflict}\n"
+                f"Rol {vehicle['role']} · {vehicle['vehicle_class']} · origen {vehicle['source_vehicle_id']}\n"
+                f"Plan {plan['id']}\nSHA-256 {plan['sha256']}\nPerfil {plan['profile']}\n"
+                f"Evidencia: {'; '.join(vehicle['state_basis'])}\nEstado fuente: {vehicle['source_status']}\n"
+                f"Autorización EXTERNA {auth['status']} · firmada {auth['signed']}\n"
+                f"Vencimiento {auth['valid_until'] or 'sin autorización vigente'}"
+                + (' · VENCIDA' if vehicle['authorization_expired'] else '')
+                + f"\nProblemas {auth['problems']}\nSolo informativa: no habilita comandos locales")
+            cards.append(ft.Container(width=350,padding=12,bgcolor='#172336',border_radius=10,
+                content=ft.Text(info,selectable=True,size=12,color='#fb7185' if vehicle['sysid_conflict'] else None)))
+        self.mission_vehicle_cards.controls = cards
+        self.mission_timeline.value = '\n'.join(f"{e['at']} · {e['source']} · {e['vehicle_id'] or 'misión'} · {e['kind']} · {e['status']}" for e in view['events'])
 
     async def refresh(self):
         while not self.closed:
@@ -489,7 +548,9 @@ class FleetApp:
                         paths.append(fm.PolylineMarker(coordinates=points,color="#94a3b8",stroke_width=2))
                     if key in self.labels:
                         state = self.adapter.external_view(key)
-                        self.labels[key].value += "\nTFG EXTERNO · " + external["state"] + (" · ANTIGUO" if state['stale'] else " · solo lectura")
+                        self.labels[key].value += "\nTFG EXTERNO · " + state['classification'] + ' · ' + external["state"] + (" · ANTIGUO" if state['stale'] else " · solo lectura, no LIVE")
+                if self.mission_view.visible:
+                    self.render_mission()
                 s=self.selected()
                 stats=s.manager.measured_speed()
                 h=stats['horizontal_mps']; v=stats['vertical_up_mps']
