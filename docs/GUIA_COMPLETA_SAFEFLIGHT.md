@@ -90,3 +90,7 @@ La proyección AR de HOME/waypoints es aproximada sin calibración. No convierte
 El productor de agentes conserva interpretación, planificación, validación, autorización y evidencias. SafeFlight consume un snapshot JSON de solo lectura; no recibe una orden operativa de un LLM. [Contrato e integración pendiente](INTEGRACION_AGENTIC_MISSION_CONTROL.md).
 
 No están acreditados vuelo físico multidrón, cámara MK32, AUTO, cuatro cámaras, fotografías virtuales integradas, cobertura agrícola real ni evitación de colisiones. La matriz de [estado y roadmap](ESTADO_FINAL_Y_ROADMAP.md) distingue implementación, tests, demostración y prioridades académicas.
+
+## Vistas externas de solo lectura
+
+La flota separa Operación local, Fotografías virtuales y Misión del Supervisor. Las fotos se cargan por álbum/sidecars con identidad y hash; la AGL de la demo es sintética, no telemetría local. La misión usa supervisor-view/2 con extensión mission/1, preserva evidencia/timeline y distingue OFFLINE/HISTÓRICA sin conceder autoridad ni declarar LIVE. [Guía de uso y validación entre proyectos](SUPERVISOR_MISSION_CONSUMER.md).

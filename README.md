@@ -41,11 +41,11 @@ La apertura no conecta ni autoriza automáticamente. Las instrucciones para CONN
 - [E2E histórico desde fuente](docs/evaluation/multidrone-windows-e2e/README.md) y [estabilización](docs/evaluation/multidrone-stabilization/README.md); vuelo histórico 25/25 desde EXE fe42e35 localizado y vinculado a su hash. No se atribuye al EXE visual posterior ni a un vuelo nuevo.
 - Código/construcción Windows, importación `.plan` y recibos/resultados SITL. Importar y visualizar no equivale a subir una misión AUTO.
 
-Sin validación física nueva, AUTO acreditado, dos cámaras físicas, fotografías virtuales integradas en Flet ni cobertura agrícola medida. Los dos vídeos sintéticos de prueba están marcados SIMULADO. La integración de agentes es un archivo de estado de solo lectura, sin autoridad de vuelo.
+Sin validación física nueva, AUTO acreditado, dos cámaras físicas, cobertura agrícola medida. Los dos vídeos sintéticos de prueba están marcados SIMULADO. La integración de agentes es un archivo de estado de solo lectura, sin autoridad de vuelo.
 
 ## Fotografías virtuales experimentales
 
-Esta rama incorpora un proveedor de fotografías con motor externo fijado y dos vehículos independientes. La [guía de cámara](docs/VIRTUAL_NADIR_CAMERA.md) permite reproducir la cuadrícula offline, el WMS IGN y el replay con hash. [Imágenes, galerías y metadatos](docs/evaluation/virtual-camera-20261129/REPORT.md). Las poses son sintéticas o replay; las imágenes del IGN son vistas derivadas de ortofoto, no una cámara física ni un vuelo nuevo. La galería HTML está separada de la vista de flota. El EXE consolidado publicado sigue correspondiendo a cd82787 y no incluye este incremento.
+Esta rama incorpora un proveedor de fotografías con motor externo fijado y dos vehículos independientes. La [guía de cámara](docs/VIRTUAL_NADIR_CAMERA.md) permite reproducir la cuadrícula offline, el WMS IGN y el replay con hash. [Imágenes, galerías y metadatos](docs/evaluation/virtual-camera-20261129/REPORT.md). Las poses son sintéticas o replay; las imágenes del IGN son vistas derivadas de ortofoto, no una cámara física ni un vuelo nuevo. La vista de flota incluye un panel de fotografías importadas y un consumidor de misión del Supervisor en solo lectura. [Guía y prueba entre proyectos](docs/SUPERVISOR_MISSION_CONSUMER.md). El EXE publicado sigue correspondiendo a cd82787; estos incrementos son locales y requieren revisión específica antes de publicar.
 
 ## Tests y empaquetado
 
@@ -54,7 +54,7 @@ Esta rama incorpora un proveedor de fotografías con motor externo fijado y dos 
 & .\.venv\Scripts\python.exe build.py --target desktop
 ```
 
-La main publicada obtuvo 384 pruebas correctas y una RTSP omitida. En esta rama, Windows obtuvo 451 correctas y nueve omitidas (RTSP y ocho del motor externo opcional); en Linux se ejecutaron las 75 pruebas de cámara, incluidas las ocho externas. Revisar los resultados del build propio. El paquete está en `dist/desktop/windows-x64/SafeFlightDesktop`, con ZIP/reporte en `dist/artifacts`. El informe conserva el commit y hashes de **esa** compilación. Conservar `_internal`; no redistribuir solo el EXE. Un EXE histórico no se convierte en un build del HEAD actual al cambiar de rama.
+La main publicada obtuvo 384 pruebas correctas y una RTSP omitida. La campaña de cámara inicial obtuvo 451 correctas y nueve omitidas en Windows. La incorporación posterior de paneles añade pruebas de álbum/misión/controles; sus [evidencias actuales](docs/evaluation/camera-supervisor-integration-20261129/REPORT.md) distinguen 96 tests de cámara Linux, los focalizados Windows y la regresión/build final de cada commit. Revisar los resultados del build propio. El paquete está en `dist/desktop/windows-x64/SafeFlightDesktop`, con ZIP/reporte en `dist/artifacts`. El informe conserva el commit y hashes de **esa** compilación. Conservar `_internal`; no redistribuir solo el EXE. Un EXE histórico no se convierte en un build del HEAD actual al cambiar de rama.
 
 ## Android y documentación histórica
 

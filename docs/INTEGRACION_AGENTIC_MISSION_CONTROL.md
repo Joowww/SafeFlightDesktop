@@ -2,7 +2,7 @@
 
 ## Implementación existente
 
-SafeFlight no incorpora agentes ni un planificador nuevo. `models/SupervisorFleetAdapter.py` consume un archivo JSON mediante `ingest(snapshot)`; `FleetApp.load_supervisor` lo abre bajo petición. El contrato vigente es [safeflight.supervisor-view/2](integration/tfg-readonly-contract.md), con compatibilidad visual de versión 1. No hay API REST, suscripción automática, bus de eventos ni ejecución remota habilitados por esta interfaz.
+SafeFlight no incorpora agentes ni un planificador nuevo. `models/SupervisorFleetAdapter.py` consume un archivo JSON mediante `ingest(snapshot)`; `FleetApp.load_supervisor` lo abre bajo petición. El contrato vigente es [safeflight.supervisor-view/2](integration/tfg-readonly-contract.md), con compatibilidad visual de versión 1 y la extensión opcional `tfg.safeflight-mission/1` del productor ec3e16d90. [Consumidor, fixtures y demostración real](SUPERVISOR_MISSION_CONSUMER.md). No hay API REST, suscripción automática, bus de eventos ni ejecución remota habilitados por esta interfaz.
 
 | Campo/interfaz | Semántica |
 |---|---|
@@ -30,7 +30,7 @@ Estas interfaces de lectura no habilitan upload/AUTO ni navegación desde el sup
 | Etapa del productor | Proyección segura a Desktop | Estado de integración |
 |---|---|---|
 | Solicitud e interpretación | Resumen informativo, sin instrucciones de vuelo | Propuesta de metadatos adicionales |
-| Plan por vehículo/versión | plan.id/hash + archivo compatible para inspección | Snapshot/importador existentes; coordinación de versión pendiente |
+| Plan por vehículo/versión | plan.id/hash + archivo compatible para inspección | Extensión mission consume plan_version, manifiesto y hashes |
 | Análisis MCP / validación | Estado, errores y evidencia referenciada | No hay ejecución de herramientas MCP desde Desktop |
 | Autorización y revocación | Mostrar decisiones con procedencia; mantener permisos separados | No se importan autorizaciones operativas |
 | Ejecución/telemetría | mode, armed, posición y progreso con timestamp | Lector snapshot existente; MAVLink local independiente |
@@ -40,9 +40,9 @@ Estas interfaces de lectura no habilitan upload/AUTO ni navegación desde el sup
 
 El productor posee estados y evidencias de agentes; Desktop no debe reconstruir eventos nunca registrados. Replays deben conservar reloj y origen y no presentarse como telemetría actual. La [envoltura supervisor-event/1](integration/tfg-readonly-contract.md) está propuesta, no implementada como endpoint.
 
-## Adaptador mínimo pendiente
+## Consumidor de misión y siguiente actualización
 
-Diseño, no API instalada: un proceso del productor genera el snapshot v2 actual desde su ejecución y manifiesto, con mapeo de identidades revisado, unidades convertidas y desconocidos null. Una nueva misión/replanificación usa identificadores y hashes propios y no conserva una autorización anterior. El operador carga el snapshot en Desktop; la vista permanece de solo lectura.
+El productor real exporta snapshots v2 con extensión de misión desde sus evidencias; SafeFlight los valida y representa en la pestaña Misión del Supervisor. Los casos originales aceptados/rechazados y el lector se fijan a ec3e16d90. Se muestran hashes, versión, SYSID/origen, estados y state_basis, autorización/vencimiento, retención, verificación declarada y timeline. La exportación histórica no se convierte en telemetría LIVE ni transfiere permisos a CommandGuard. Una replanificación requiere nuevos identificadores/hashes y evidencia; no se inventa su linaje en Desktop.
 
 Antes de automatizar el refresco: acordar versión del esquema, reloj, frecuencia, límites de tamaño, política de antigüedad, mapeo `rover_01↔rover`, referencias de evidencias y prueba de sustitución de run_id. Cualquier futuro despacho de órdenes requiere otro contrato revisado, autenticado y validado en simulación; no se añade aquí.
 
@@ -50,4 +50,4 @@ Para imágenes, proponer artefactos inmutables con capture_id, camera_id, vehicl
 
 ## Verificación
 
-`tests/fleet/test_adapter.py` cubre ingestión, datos inválidos, identidad, tiempos, obsolescencia y separación respecto a permisos. `tests/desktop/test_sitl_result.py`, `test_sitl_trust.py` y `test_sitl_authorization.py` cubren archivos/resultados/recibos. Estas pruebas no acreditan una conexión viva completa con la última rama del TFG. No se afirma un endpoint o un vuelo que no se haya ejecutado.
+`tests/fleet/test_adapter.py` cubre ingestión, datos inválidos, identidad, tiempos, obsolescencia y separación respecto a permisos. `tests/desktop/test_sitl_result.py`, `test_sitl_trust.py` y `test_sitl_authorization.py` cubren archivos/resultados/recibos. La [campaña de intercambio](evaluation/camera-supervisor-integration-20261129/REPORT.md) sí ejecuta entre procesos el productor real y la lectura Flet de PLANNED/COMPLETED histórico, con tráfico MAVLink nulo en los endpoints de prueba. No acredita una conexión viva ni un vuelo nuevo.

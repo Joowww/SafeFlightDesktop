@@ -4,7 +4,7 @@ Fecha de referencia: 29/11/2026. «Implementada» no significa validada en hardw
 
 | FUNCIONALIDAD | IMPLEMENTADA | PROBADA | DEMOSTRADA | PARCIAL | PENDIENTE | PRIORIDAD | EVIDENCIA |
 |---|---|---|---|---|---|---|---|
-| GUI individual | Sí | Python + GUI nativa | Windows, iconos/paneles/mapa-vídeo | No vuelo físico | Revisión humana estética opcional | P0 | [capturas actuales](evaluation/consolidation-20261129/README.md) |
+| GUI individual | Sí | Python + GUI nativa | Windows, iconos/paneles/mapa-vídeo | No vuelo físico | Revisión gráfica manual del EXE definitivo pendiente | P0 | [capturas actuales](evaluation/consolidation-20261129/README.md) |
 | GUI de flota | Sí | Lógica, GUI y E2E histórico | Dos SITL / vídeos sintéticos | Solo simulación local | Ensayos en más equipos | P0 | [campañas](evaluation/multidrone-stabilization/README.md) |
 | Dos conexiones MAVLink | Sí | TCP/UDP, identidad/peer/UUID | Dos autopilotos SITL | No router arbitrario ni hardware | Pruebas por topología futura | P0 | tests/fleet/test_transport_matrix.py |
 | Selector de dron | Sí | Captura de destinatario y GUI | Sin perder el otro enlace | No certificación universal | — | P0 | tests/fleet/test_final_regressions.py |
@@ -14,11 +14,11 @@ Fecha de referencia: 29/11/2026. «Implementada» no significa validada en hardw
 | `.plan` | Importador/validador | Casos soportados/rechazados | Inspección/mapa/hash | No upload/AUTO ni exportación general | Decidir cadena agrícola de ejecución | P0/P1 | models/MissionPlan.py |
 | Cámara individual | Receptor RTP/RTSP | RTP local, RTSP histórico | Patrones de prueba | Sin nueva cámara física | Verificar fuente real bajo autorización | P1 | tests/desktop/test_video_receiver.py |
 | Cámaras múltiples | Receptores por vehículo | Dos fuentes sim: cambiantes | Vídeos sintéticos | No dos cámaras físicas acreditadas | Dos RTSP independientes con pose | P1 | models/FleetVideo.py |
-| Fotografías virtuales | Proveedor CLI en rama separada | 75 tests cámara Linux; regresiones Windows | Dos capturas IGN, cuadrícula y replay | Galería HTML, sin panel Flet ni EXE cámara | Licencia para redistribuir motor, productor SITL y UI | P1 | [demo](evaluation/virtual-camera-20261129/REPORT.md) |
+| Fotografías virtuales | Proveedor CLI en rama separada | 75 tests cámara Linux; regresiones Windows | Dos capturas IGN, cuadrícula y replay | Panel Flet/galería, sin captura desde pose SITL | Licencia para redistribuir motor, AGL y productor de pose SITL | P1 | [demo](evaluation/virtual-camera-20261129/REPORT.md) |
 | Metadatos geográficos de fotografía | PNG más sidecar | Identidad, hash y geometría plana | Huella EPSG:4326/3857 y AGL sintética | Sin GeoTIFF/EXIF ni exactitud topográfica | Calibración, relieve y datum vertical | P1 | [contrato](VIRTUAL_NADIR_CAMERA.md) |
 | Cobertura agrícola | No | No | No | Fórmulas y métricas propuestas | Huellas/parcela/solape y referencia | P1 | diseño de cámara |
 | Simulador integrado | Launcher/verificación laboratorio | Evidencias aisladas | ArduCopter SITL | Binario/imagen externos, no instalador embebido | Portabilidad del laboratorio | P0/P1 | scripts/fleet_sitl.py |
-| Interfaz con agentes | Snapshot v2 solo lectura | Adaptador/unidades/identidad/tiempo | Tests con snapshots | No sesión viva última rama TFG ni ejecución | Adaptador productor y prueba integrada | P1 | [contrato](INTEGRACION_AGENTIC_MISSION_CONTROL.md) |
+| Interfaz con agentes | Snapshot v2 + mission/1 solo lectura | Fixtures originales, invariantes y GUI nativa | Productor real PLANNED/COMPLETED histórico entre procesos | Sin transporte LIVE ni autoridad local | Productor de telemetría/AGL sincronizada | P1 | [contrato](INTEGRACION_AGENTIC_MISSION_CONTROL.md) |
 | Windows EXE | Sí | Build/self-check/GUI | Builds con commit propio | No equivalencia automática con HEAD posterior | Construir cada nueva revisión | P0 | [consolidación](CONSOLIDACION_REPOSITORIO.md) |
 | Android | Código/contratos/build histórico | 25 unitarios y emulador históricos | API36 con datos de prueba | Rama independiente, APK antiguo dirty | Revalidar su revisión por separado | P2 | docs/evaluation/evidence/android-api36/report.json |
 | SIYI MK32 | Objetivo | No físico | No | Procedimiento de instalación | Equipo, red, APK y pruebas reales | P2 | deployment/mk32.md |
@@ -28,7 +28,7 @@ Fecha de referencia: 29/11/2026. «Implementada» no significa validada en hardw
 
 1. **Cerrar P0:** main limpia, procedencia de fuentes/builds, tests y GUI, aislamiento de identidad y documentación de límites. No ampliar AUTO para terminar esta consolidación.
 2. **Conectar lectura del productor:** un snapshot v2 auténtico por misión y versión, estados/errores y reemplazo de plan, sin importar autorizaciones. Medir frescura y comprobar identidad.
-3. **Captura virtual:** el worker CLI y las dos capturas están demostrados; antes de empaquetar el motor, aclarar su licencia. Completar productor de pose/AGL y panel de visualización.
+3. **Captura virtual:** el worker CLI y las dos capturas están demostrados; antes de empaquetar el motor, aclarar su licencia. El panel Flet ya importa fotografías con metadatos; completar productor de pose/AGL.
 4. **Dos cámaras virtuales:** identidad/SYSID/conexión, caché, vigencia y deadlines comprobados offline. Pendientes snapshots sincronizados de SITL y validación del montaje/calibración.
 5. **Misión agrícola evaluable:** parcela/huellas, cobertura/solape, coste y limitaciones de las ortofotos. Comparar con referencias geométricas; no inferir estado agronómico real.
 6. **Extensiones opcionales:** AUTO/upload si es necesario, múltiples streams reales, fotogrametría, Android/MK32 y hardware con campaña propia. Cada una exige otro alcance de seguridad y validación.

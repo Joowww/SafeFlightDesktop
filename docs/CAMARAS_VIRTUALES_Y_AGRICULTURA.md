@@ -2,7 +2,7 @@
 
 ## Incremento implementado en rama separada
 
-`feature/virtual-nadir-camera` incorpora el proveedor CLI externo, capturas independientes para SYSID 1/2, sidecars y galerías offline/IGN/replay. [Guía y contrato actuales](VIRTUAL_NADIR_CAMERA.md) · [evidencias](evaluation/virtual-camera-20261129/REPORT.md). No se integra un panel de fotografías en Flet ni se modifica la main publicada. Las secciones siguientes conservan la inspección y el diseño previos como referencia; no todos sus campos propuestos forman parte del incremento mínimo.
+`feature/virtual-nadir-camera` incorpora el proveedor CLI externo, capturas independientes para SYSID 1/2, sidecars y galerías offline/IGN/replay. [Guía y contrato actuales](VIRTUAL_NADIR_CAMERA.md) · [evidencias](evaluation/virtual-camera-20261129/REPORT.md). El panel Flet de importación y metadatos ya está implementado y probado, junto con [la misión externa de solo lectura](SUPERVISOR_MISSION_CONSUMER.md). La main publicada permanece sin actualizar hasta revisión. Las secciones siguientes conservan la inspección y el diseño previos como referencia; no todos sus campos propuestos forman parte del incremento mínimo.
 
 ## Inspección reproducible previa, separada de la consolidación
 

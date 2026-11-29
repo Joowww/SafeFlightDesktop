@@ -1,0 +1,52 @@
+[
+  {
+    "stage": "planned",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_mission",
+      "export",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission",
+      "--out",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-mission-20261129/reproducible-interop/planned.json"
+    ],
+    "returncode": 0,
+    "stdout": "{\n  \"status\": \"WRITTEN\",\n  \"path\": \"/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-mission-20261129/reproducible-interop/planned.json\",\n  \"mission_state\": \"PLANNED\",\n  \"vehicles\": {\n    \"drone_01\": \"PLANNED\",\n    \"drone_02\": \"PLANNED\",\n    \"rover\": \"PLANNED\"\n  }\n}\n",
+    "stderr": "",
+    "observed_started_at": 1795973820.966863,
+    "observed_finished_at": 1795973821.102643,
+    "snapshot_sha256": "9d6194605aea21ffb9ca9b21394834b70949a9e4846794f471b2d81745f5d0e9",
+    "fixture_sha256": "7a6ab0cc465703cbbcf09584d2d16fc43e29197bd9a5f022d51c3fa260c3fa89",
+    "json_matches_reference": true,
+    "state": "PLANNED"
+  },
+  {
+    "stage": "completed",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_mission",
+      "export",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission",
+      "--run",
+      "evaluation/first_agent_sitl_flight_20261128/runs/SUP-20261128T143626Z-cfd65e71bf__EXE-240672bc97e8",
+      "--approvals",
+      "evaluation/first_agent_sitl_flight_20261128/approvals",
+      "--out",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-mission-20261129/reproducible-interop/completed.json"
+    ],
+    "returncode": 0,
+    "stdout": "{\n  \"status\": \"WRITTEN\",\n  \"path\": \"/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-mission-20261129/reproducible-interop/completed.json\",\n  \"mission_state\": \"COMPLETED\",\n  \"vehicles\": {\n    \"drone_01\": \"COMPLETED\",\n    \"drone_02\": \"COMPLETED\",\n    \"rover\": \"COMPLETED\"\n  }\n}\n",
+    "stderr": "",
+    "observed_started_at": 1795973840.5047898,
+    "observed_finished_at": 1795973840.6508882,
+    "snapshot_sha256": "1b41acbe9f84fc5c8e14e987cca911b0c838b1dec628de58bfc66556603cef48",
+    "fixture_sha256": "6840e8b41b19ec043eef79b8df4624db52187991fb49cbe70c207be2d47fc766",
+    "json_matches_reference": true,
+    "state": "COMPLETED"
+  }
+]

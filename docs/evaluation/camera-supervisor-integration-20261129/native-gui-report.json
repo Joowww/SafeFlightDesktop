@@ -1,0 +1,140 @@
+{
+  "completed": true,
+  "flight_requested": false,
+  "mavlink_connections": [],
+  "mavlink_frames": [],
+  "steps": [
+    "Two independent historical photos and AGL references rendered; manual selection retained",
+    "Invalid album clears old images and shows rejection",
+    "Actual producer PLANNED file loaded and rendered without retargeting local selection",
+    "Actual producer historical COMPLETED file, evidence and original timeline rendered; no LIVE claim",
+    "Invalid and repeated mission files rejected atomically"
+  ],
+  "source_sha256": {
+    "App_flet.py": "06141d17e6ff9ecf6dcb67f96cd560d3230a640d43b073107ba7b4bd709045a0",
+    "ui/FleetApp.py": "feb37dfc5ea41934d60bbd963112e221fd773bb0fdf076d0a4d5dc8049d55c0b",
+    "models/VirtualPhotoAlbum.py": "c25f25fa81ba5a7ef69a45ac384f526a292a3a039a461dfd646e826a237b4a03",
+    "models/SupervisorFleetAdapter.py": "e33f8c0ec5ab8cc007e0b4a53db3b9cebe0c3874a1c87422457e1fa1602d86fe",
+    "models/SupervisorMission.py": "42853150b6ea911dc58aa79cbf43e06ebe78fafdf01d42364085c03a384bd82e"
+  },
+  "native_control_flags_before": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "native_control_flags_after": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "timeline_visible_bounds": "(L497, T796, R1332, B998)",
+  "final_local_states": {
+    "drone_01": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    },
+    "drone_02": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  "configuration_unchanged": true,
+  "selected_vehicle_unchanged": true,
+  "exit_code": 0
+}

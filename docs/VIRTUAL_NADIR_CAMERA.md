@@ -3,9 +3,9 @@
 Incremento experimental separado de la main publicada `cd82787`. El proveedor
 `models/VirtualCamera.py` ejecuta el script externo fijado de nadir-cam y entrega
 PNG más JSON. No importa Flet, DroneKit ni pymavlink. La demostración genera dos
-capturas independientes y una galería HTML local; la vista de flota no contiene
-todavía un panel de fotografías. No hay streaming, conexión de vehículos,
-órdenes de vuelo ni un EXE nuevo con cámara.
+capturas independientes y una galería HTML local; la vista de flota contiene un panel de importación de fotografías, descrito en
+[la guía de paneles y misión](SUPERVISOR_MISSION_CONSUMER.md). No hay streaming, conexión de vehículos,
+órdenes de vuelo. El EXE publicado cd82787 no incluye estos incrementos; cada binario local posterior debe identificarse por su build-report.
 
 [Resultados, imágenes y metadatos](evaluation/virtual-camera-20261129/REPORT.md).
 
@@ -160,9 +160,7 @@ usadas para comprobar la salida textual del motor.
 Para dos SITL hacen falta snapshots de solo lectura con identidad/UUID y tiempo,
 pose sincronizada, montaje definido y fuente de AGL verificable. Es necesario
 decidir cómo tratar el cambio de conexión y la caducidad en el productor; no
-abrir un enlace de control desde el proveedor de cámara. La vista de flota debe
-mostrar capture_id, edad, origen e imagen no disponible antes de conectar un panel
-de fotografía. La galería HTML actual es la demostración visual independiente.
+abrir un enlace de control desde el proveedor de cámara. El panel Flet ya muestra identidad, origen, AGL e imagen no disponible, con capture_id y hash en Metadatos. La galería HTML sigue disponible como demostración visual independiente.
 
 Disparadores por distancia/tiempo, cobertura/solape agrícola, DEM, GeoTIFF,
 validación métrica y streaming quedan pendientes. Ninguna de estas fotografías

@@ -116,3 +116,7 @@ dos alcances. Las evidencias históricas mantienen sus bytes, timestamps y hashe
 
 Build local, artefactos de GitHub Actions y Releases son etapas distintas. Esta
 integración permite publicar main mediante fast-forward después de los controles autorizados; los artefactos locales y las pruebas manuales pendientes se informan por separado. No se crea una Release automáticamente.
+
+## Paneles de fotografía y misión (incremento local)
+
+La vista `App_flet.py --fleet` incorpora Fotografías virtuales y Misión del Supervisor. [Uso, contrato y prueba reproducible](../SUPERVISOR_MISSION_CONSUMER.md). Estos incrementos están validados localmente y requieren revisión antes de publicarse: clonar la main de GitHub aún recupera cd82787, no esta entrega local. El nuevo EXE debe identificarse por el commit de su build-report; los paquetes históricos no se sustituyen.

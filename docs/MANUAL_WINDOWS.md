@@ -96,3 +96,7 @@ El launcher del directorio padre apunta al EXE histórico `5997aee`. Para usar e
 | GUI de prueba sin foco | Conservar reporte/captura fallida y dejar comprobación manual pendiente; no fabricar imagen |
 
 No cambiar reglas de firewall, failsafes o rutas de vuelo para hacer pasar un test. La [consolidación](CONSOLIDACION_REPOSITORIO.md) identifica evidencias, builds y posibles verificaciones humanas pendientes.
+
+## Paneles de fotografía y misión (incremento local)
+
+La vista `App_flet.py --fleet` incorpora Fotografías virtuales y Misión del Supervisor. [Uso, contrato y prueba reproducible](SUPERVISOR_MISSION_CONSUMER.md). Estos incrementos están validados localmente y requieren revisión antes de publicarse: clonar la main de GitHub aún recupera cd82787, no esta entrega local. El nuevo EXE debe identificarse por el commit de su build-report; los paquetes históricos no se sustituyen.

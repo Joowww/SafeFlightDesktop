@@ -1,0 +1,70 @@
+{
+  "schema": "safeflight.camera-mission-integration/1",
+  "runtime_commit": "f65fb42088dca92eafcdae8fdb707d2806162bb8",
+  "starting_commit": "f07acbd825d9698cc3a78c9a55dc4283d0c25154",
+  "photo_panel_commit": "4c440a7",
+  "tfg_reference_commit": "ec3e16d908b679bcbc74d629e8e566c4c17dea4c",
+  "base_contract": "safeflight.supervisor-view/2",
+  "mission_extension": "tfg.safeflight-mission/1",
+  "photo_panel_tests": {
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mission_tests": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "camera_linux": {
+    "tests": 96,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reference_cases": {
+    "accepted": 5,
+    "rejected": 5,
+    "labels_unchanged": true
+  },
+  "native_gui_completed": true,
+  "producer_states": [
+    "PLANNED",
+    "COMPLETED"
+  ],
+  "raw_snapshot_hashes": {
+    "planned": "9d6194605aea21ffb9ca9b21394834b70949a9e4846794f471b2d81745f5d0e9",
+    "completed": "1b41acbe9f84fc5c8e14e987cca911b0c838b1dec628de58bfc66556603cef48"
+  },
+  "reference_json_semantics_match": true,
+  "fixture_file_bytes_equal_to_exports": false,
+  "serialization_note": "Producer writes compact sorted JSON; reference fixtures are indented with newline. Raw files and their different digests are preserved; JSON content is equal.",
+  "mavlink_connections_during_native_import": 0,
+  "mavlink_bytes_during_native_import": 0,
+  "local_config_unchanged": true,
+  "local_selection_unchanged": true,
+  "native_enabled_before": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "native_enabled_after": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "native_accessibility_limit": "Windows UIA reports IsEnabled=True for these visually disabled Flutter buttons before and after import. Not used as operational authorization; real Flet disabled properties, guards, configs and network tripwires are tested separately.",
+  "agl_status": "Imported photographs use explicitly SYNTHETIC AGL 60/80 m; no verifiable local SITL AGL or automatic capture from GPS/HOME.",
+  "current_mission_sources_live": false,
+  "no_new_flight": true,
+  "tfg_modified_by_this_increment": false,
+  "publication": "LOCAL_ONLY_REVIEW_REQUIRED"
+}
