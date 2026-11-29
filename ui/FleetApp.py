@@ -19,6 +19,7 @@ from models.IsolatedConnection import Endpoint
 from models.FleetVideo import FleetVideo
 from models.MapView import vehicle_position
 from models.SupervisorFleetAdapter import SupervisorFleetAdapter
+from models.VirtualPhotoAlbum import read_photo_report
 
 COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
 _shared_fleet = None
@@ -57,6 +58,18 @@ class FleetApp:
         self.cards = ft.Row(wrap=True)
         for i, (key, session) in enumerate(fleet.vehicles.items()):
             self.add_card(key, session, i)
+        self.photo_data, self.photo_images, self.photo_labels = {}, {}, {}
+        self.photo_attributions, self.photo_detail_buttons = {}, {}
+        self.photo_load_generation = 0
+        self.photo_cards = ft.Row(wrap=True, vertical_alignment=ft.CrossAxisAlignment.START)
+        for key, session in fleet.vehicles.items():
+            self.add_photo_card(key, session)
+        self.photo_path = ft.TextField(label="Informe de fotografías virtuales (report.json)", on_change=lambda e: None)
+        self.photo_status = ft.Text("OFFLINE · sin fotografías importadas. AGL local no disponible.", selectable=True)
+        self.photo_view = ft.Column(expand=True, visible=False, scroll=ft.ScrollMode.AUTO, controls=[
+            ft.Text("Fotografías virtuales · archivos externos", size=20, weight=ft.FontWeight.BOLD),
+            ft.Text("Solo lectura. Estas imágenes no son vídeo ni telemetría LIVE y no autorizan vuelo.", color="#fbbf24"),
+            self.photo_path, ft.Button("Cargar fotografías", on_click=self.load_photos), self.photo_status, self.photo_cards])
         self.markers, self.paths = fm.MarkerLayer(markers=[]), fm.PolylineLayer(polylines=[])
         self.map = fm.Map(initial_center=fm.MapLatitudeLongitude(41.388, 2.169), initial_zoom=17,
             on_tap=self.map_click, expand=True, layers=[
@@ -104,12 +117,17 @@ class FleetApp:
                 ft.TextButton("Cargar estado TFG (solo lectura)", on_click=self.load_supervisor),
                 ft.Text("La flota solo autoriza simuladores locales verificados. El checklist físico sigue disponible en la vista individual.", size=11)
             ]))
+        self.operation_view = ft.Column(expand=True, controls=[self.cards,
+            ft.Container(content=self.map, expand=True, border_radius=12, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
+            ft.Text("Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización.", size=11)])
+        self.viewer_navigation = ft.Row([ft.TextButton("Operación local", on_click=lambda e: self.show_view("operation")),
+            ft.TextButton("Fotografías virtuales", on_click=lambda e: self.show_view("photos"))])
+        self.viewer = ft.Column(expand=True, controls=[self.viewer_navigation, self.operation_view, self.photo_view])
         page.add(ft.Column(expand=True, controls=[
             ft.Row([ft.Text("SafeFlight", size=30, weight=ft.FontWeight.BOLD), ft.Text("FLOTA · SIMULACIÓN", color="#5eead4", size=16)]),
             self.message, self.global_status,
             ft.Row(expand=True, vertical_alignment=ft.CrossAxisAlignment.START, controls=[left,
-                ft.Column(expand=True, controls=[self.cards, ft.Container(content=self.map, expand=True, border_radius=12, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
-                    ft.Text("Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización.", size=11)])])]))
+                self.viewer])]))
         self.load_selected()
         fleet.start()
         page.run_task(self.refresh)
@@ -127,6 +145,74 @@ class FleetApp:
 
     def selected(self):
         return self.fleet.vehicles[self.fleet.active_id]
+
+    def add_photo_card(self, key, session):
+        self.photo_images[key] = ft.Image(src=self.placeholder, width=320, height=240,
+            fit=ft.BoxFit.CONTAIN, semantics_label="Fotografía virtual " + key)
+        self.photo_labels[key] = ft.Text(f"{key} · SYSID {session.config.system_id}\nImagen no disponible · AGL no observada", selectable=True, size=12)
+        self.photo_attributions[key] = ft.Text(size=11, selectable=True)
+        self.photo_detail_buttons[key] = ft.TextButton("Metadatos " + key, disabled=True,
+            on_click=lambda e,k=key: self.show_photo_metadata(k))
+        self.photo_cards.controls.append(ft.Container(width=350, padding=12, border_radius=10, bgcolor="#172336",
+            content=ft.Column(tight=True, controls=[self.photo_labels[key], self.photo_images[key],
+                self.photo_attributions[key], self.photo_detail_buttons[key]])))
+
+    def show_photo_metadata(self, key):
+        photo = self.photo_data.get(key)
+        if photo:
+            self.page.show_dialog(ft.AlertDialog(title=ft.Text("Metadatos de fotografía · " + key),
+                content=ft.Container(width=650, content=ft.Text(photo.label, selectable=True)),
+                actions=[ft.TextButton("Cerrar", on_click=lambda e: self.page.pop_dialog())]))
+
+    def show_view(self, name):
+        self.operation_view.visible = name == "operation"
+        self.photo_view.visible = name == "photos"
+        self.page.update()
+
+    def render_photos(self, reason="Imagen no disponible"):
+        for key, session in self.fleet.vehicles.items():
+            photo = self.photo_data.get(key)
+            if photo and photo.system_id != session.config.system_id:
+                photo = None
+                self.photo_data.pop(key, None)
+                reason = "Conflicto de SYSID con la configuración local"
+            self.photo_images[key].src = photo.image_bytes if photo and photo.image_bytes else self.placeholder
+            if photo:
+                lines = photo.label.splitlines()
+                # Identity, data class, observation time and AGL remain visible;
+                # the complete provenance and digest have a separate dialog.
+                self.photo_labels[key].value = "\n".join(lines[:3] + [lines[3].split(" · ")[0]])
+            else:
+                self.photo_labels[key].value = f"{key} · SYSID {session.config.system_id}\n{reason} · AGL no observada"
+            self.photo_attributions[key].value = photo.attribution if photo and photo.image_bytes else ""
+            self.photo_detail_buttons[key].disabled = photo is None
+
+    async def load_photos(self, e=None):
+        from pathlib import Path
+        self.photo_load_generation += 1
+        generation = self.photo_load_generation
+        self.photo_data = {}
+        self.photo_status.value = "OFFLINE · leyendo álbum; ninguna fotografía viva"
+        self.render_photos("Cargando fotografías")
+        try:
+            bindings = {key: s.config.system_id for key, s in self.fleet.vehicles.items()}
+            data = await asyncio.to_thread(read_photo_report, Path(self.photo_path.value or ""), bindings)
+            if generation != self.photo_load_generation or self.closed:
+                return
+            # Configuration may have changed while the worker read the album.
+            if bindings != {key: s.config.system_id for key, s in self.fleet.vehicles.items()}:
+                raise ValueError("La configuración local cambió durante la lectura")
+            self.photo_data = data
+            self.photo_status.value = f"OFFLINE · {len(data)} capturas importadas · solo integridad local, no telemetría LIVE"
+            self.render_photos()
+        except Exception as exc:
+            if generation != self.photo_load_generation or self.closed:
+                return
+            self.photo_data = {}
+            self.photo_status.value = "Álbum RECHAZADO · " + str(exc)
+            self.render_photos("Imagen no disponible: álbum rechazado")
+        if not self.closed:
+            self.page.update()
 
     def show(self, message):
         self.message.value = str(message)
@@ -323,6 +409,7 @@ class FleetApp:
                 raise ValueError("Desconecta este vehículo antes de editar su conexión")
             config=replace(s.config,system_id=int(self.sysid.value),endpoint=Endpoint(self.transport.value,self.host.value,int(self.remote_port.value),int(self.local_port.value)),video_source=self.video.value.strip(), requested_speed_mps=float(self.speed_input.value), validated_ceiling_m=float(self.ceiling_input.value) if self.ceiling_input.value.strip() else None)
             self.fleet.configure(config)
+            self.render_photos()
             self.videos[s.config.vehicle_id].close()
             self.videos[config.vehicle_id]=FleetVideo(config.vehicle_id,config.video_source).start()
             self.fleet.save()
@@ -339,6 +426,7 @@ class FleetApp:
             config=VehicleConfig(f"drone_{i:02d}",f"Dron {i}",i,Endpoint(port=15759+i),f"sim:drone_{i:02d}")
             self.fleet.add(config)
             self.add_card(config.vehicle_id,self.fleet.vehicles[config.vehicle_id],i-1)
+            self.add_photo_card(config.vehicle_id,self.fleet.vehicles[config.vehicle_id])
             self.selector.options.append(ft.DropdownOption(key=config.vehicle_id,text=config.name))
             self.fleet.save()
             self.select_id(config.vehicle_id)
