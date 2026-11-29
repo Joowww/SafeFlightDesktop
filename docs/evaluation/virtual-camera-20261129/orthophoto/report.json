@@ -1,0 +1,33 @@
+{
+  "schema": "safeflight.virtual-photo-demo/1",
+  "physical_camera": false,
+  "flight_commands": false,
+  "source": {
+    "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+    "layer": "OI.OrthoimageCoverage",
+    "attribution": "Obra derivada del servicio PNOA máxima actualidad — CC BY 4.0 scne.es; fecha de adquisición no consultada",
+    "license_url": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+    "image_kind": "VIRTUAL_ORTHOPHOTO",
+    "acquisition_epoch": null
+  },
+  "samples_sha256": "f3519a731d2c0231bab5db82733b8cc0170a8fe78853eca782de5ffc17d41860",
+  "results": [
+    {
+      "state": "OK",
+      "capture_id": "d546b69236b44d2a8b9dcaeb2101ccf4",
+      "vehicle_id": "drone_01",
+      "image_path": "drone_01/d546b69236b44d2a8b9dcaeb2101ccf4/image.png",
+      "metadata_path": "drone_01/d546b69236b44d2a8b9dcaeb2101ccf4/metadata.json",
+      "reason": ""
+    },
+    {
+      "state": "OK",
+      "capture_id": "66e5c1df520840c38231ceae2522fb95",
+      "vehicle_id": "drone_02",
+      "image_path": "drone_02/66e5c1df520840c38231ceae2522fb95/image.png",
+      "metadata_path": "drone_02/66e5c1df520840c38231ceae2522fb95/metadata.json",
+      "reason": ""
+    }
+  ],
+  "completed": true
+}

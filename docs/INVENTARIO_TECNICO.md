@@ -17,6 +17,7 @@ La tabla identifica función, entradas/salidas, dependencias directas relevantes
 | [`models/DroneManager.py`](../models/DroneManager.py) | Coordina conexión, listeners, modos, despegue protegido y controladores | Vehicle, CommandGuard, telemetría y solicitudes | Snapshot, ACK, estado y comandos filtrados | `.`, `.DroneConnection`, `.HeartbeatMonitor`, `.KeyboardController`, `.TrajectoryController`, `dronekit`, `pymavlink` | Importado por ambas vistas | Actual; órdenes solo con permisos |
 | [`models/CommandGuard.py`](../models/CommandGuard.py) | Sesiones MONITOR/autorización/suspensión y filtro de bytes MAVLink | Snapshot, identidad/peer/UUID, checklist, permiso tipado | Decision, auditoría, bytes permitidos o bloqueo | `models`, `pymavlink.dialects.v20` | Instalado en el master antes de controladores | Actual, frontera de comandos |
 | [`models/SimulationProvenance.py`](../models/SimulationProvenance.py) | Evalúa evidencia declarada de autopiloto SITL y transporte | AUTOPILOT_VERSION, parámetros/identidad y entorno | Verdict y motivos; no crea autoridad por etiqueta sola | `dataclasses`, `ipaddress`, `typing` | DroneManager/CommandGuard | Actual |
+| [`models/VirtualCamera.py`](../models/VirtualCamera.py) | Proveedor finito de fotografía virtual con motor externo fijado | PoseSample, CameraBinding, AGL y óptica/mapa | PNG, JSON, estados, huella y hash; sin comandos | stdlib, `PIL` en captura; proceso externo separado | Desde scripts/virtual_camera_demo.py; [guía](VIRTUAL_NADIR_CAMERA.md) | Experimental, rama separada; sin panel Flet |
 | [`models/FlightConditions.py`](../models/FlightConditions.py) | Lectura de parámetros, previsión RTL y exceso de velocidad medido | Parámetros, HOME, altitud, distancia y velocidad | ReturnForecast/SpeedMonitor, datos desconocidos explícitos | `dataclasses`, `math` | DroneManager/Fleet | Actual; solo lectura de parámetros |
 | [`models/HeartbeatMonitor.py`](../models/HeartbeatMonitor.py) | Mide tiempo desde heartbeat y llama callback de pérdida | vehicle.last_heartbeat | Edad/latencia y callback, no LAND directo | `threading`, `time` | DroneManager inicia/detiene hilo | Actual |
 | [`models/NativeLifetime.py`](../models/NativeLifetime.py) | Ciclo de vida del cliente nativo de flota Windows | Procesos/Job Object del host | Cierre del cliente cuando muere backend | `ctypes`, `sys` | Entrada --fleet | Actual, específico Windows |
@@ -45,6 +46,7 @@ La tabla identifica función, entradas/salidas, dependencias directas relevantes
 | [`scripts/generate_mavlink_vectors.py`](../scripts/generate_mavlink_vectors.py) | Genera vectores compartidos MAVLink | pymavlink y casos del contrato | JSON de pruebas Desktop/Android | `pymavlink.dialects.v10`, `pymavlink.dialects.v20` | python scripts/generate_mavlink_vectors.py | Herramienta de desarrollo, puede reescribir vectores |
 | [`scripts/mavlink_test_sender.py`](../scripts/mavlink_test_sender.py) | Emite telemetría de prueba | Destino UDP y secuencia sintética | Mensajes MAVLink, sin pilotar vehículo | `pymavlink.dialects.v20` | Ver --help y perfiles de laboratorio | Solo datos de prueba |
 | [`scripts/rtp_test_sender.py`](../scripts/rtp_test_sender.py) | Genera H264/RTP local para pruebas | Dirección, puerto y patrón | Stream RTP/RTCP sintético | `av`, `numpy` | Usado por tests de receptor | Laboratorio |
+| [`scripts/virtual_camera_demo.py`](../scripts/virtual_camera_demo.py) | Dos capturas por identidad y galería HTML | Script externo, fuente cuadrícula/IGN o replay fijado | Imágenes, metadatos, muestras, informe y galería | stdlib, `PIL`, `models.VirtualCamera` | Ver guía; no conecta vehículos | Experimental, sin vídeo continuo |
 | [`scripts/fleet_synthetic.py`](../scripts/fleet_synthetic.py) | Dos emisores MAVLink sintéticos y registro de órdenes | Puertos de prueba locales | Telemetría fija, comandos registrados sin ejecutar | `pymavlink.dialects.v20` | python scripts/fleet_synthetic.py | No prueba de vuelo |
 | [`scripts/fleet_ui.py`](../scripts/fleet_ui.py) | Lanza UI de laboratorio/web o sintética | Flags de CLI, configuración | FleetApp de laboratorio | `flet`, `models.Fleet`, `models.IsolatedConnection`, `ui.FleetApp` | Ver guía multidrón; no reemplaza App_flet | Laboratorio |
 | [`scripts/fleet_sitl.py`](../scripts/fleet_sitl.py) | Prepara/arranca/verifica/detiene recursos SITL propios | Imagen/binario/parámetros acreditados | Contenedores/redes/isolation.json | `argparse`, `hashlib`, `json`, `pathlib`, `shutil` | start --reuse-config / stop, desde WSL | Requiere laboratorio existente; no hardware |
@@ -62,6 +64,7 @@ La tabla identifica función, entradas/salidas, dependencias directas relevantes
 | Ruta | Entrada/salida y relaciones | Ejecución / alcance |
 |---|---|---|
 | tests/desktop/ | Modelos, importaciones, guardas, perfiles, .plan/recibos, mapa, vídeo, sockets locales | `python -m pytest tests/desktop -q`; RTSP externo de prueba opcional |
+| tests/camera/ | Geometría analítica, identidades, caché, fallos y proceso externo opcional con WMS local | 75 tests Linux; ocho externos opt-in, sin servicio IGN en tests |
 | tests/fleet/ | Fleet, adaptador externo, transporte, UUID, aislamiento, condiciones y vídeo | `python -m pytest tests/fleet -q`; mocks/sockets locales, sin hardware |
 | tests/gui/desktop_single_visuals_windows.py | Fuente o EXE; UIA y capturas reales con foco comprobado | `--source App_flet.py` o `--executable ...`, salida nueva; no CONNECT ni órdenes |
 | tests/gui/desktop_fleet_windows_smoke.py | Fuente o EXE; perfiles sintéticos, selección, dos vídeos y logs | Runner de consolidación con foco/capturas protegidos; no conecta MAVLink |
@@ -78,6 +81,7 @@ La tabla identifica función, entradas/salidas, dependencias directas relevantes
 
 | Componente | Función, entradas/salidas y estado |
 |---|---|
+| requirements-camera.txt | Entorno opcional independiente para el motor plano externo; no añadir al entorno Flet existente |
 | requirements.txt | Dependencias runtime fijadas; Python/Flet/PyAV/MAVLink. `pip install -r` no genera un EXE |
 | requirements-build.txt / requirements-windows-py312.lock.txt | PyInstaller/pytest y constraints transitivos Windows del entorno comprobado |
 | VERSION | Versión de producto utilizada por build.py y Android; 0.3.0 no identifica por sí sola un commit |

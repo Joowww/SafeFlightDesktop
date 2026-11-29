@@ -1,0 +1,118 @@
+{
+  "schema": "safeflight.virtual-photo-evaluation/1",
+  "adapter_runtime_commit": "92af0b11a95f9a501169b7531c0051674f132d39",
+  "published_main": "cd8278789fed2a91ad240af3ef6535a01f58d204",
+  "upstream_commit": "f814059d8dabe4ffa02aedc064b3b6b50d924754",
+  "upstream_script_sha256": "c8e5183efc92ed58085dfaf8ec96bc63dd129725561f9e174bd84d4120609853",
+  "linux_tests": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "external_renderer_tests": 8,
+  "unit_tests_with_analytical_references_or_explicit_test_doubles": 67,
+  "scenarios": [
+    {
+      "scenario": "grid",
+      "vehicle_id": "drone_01",
+      "sysid": 1,
+      "capture_id": "4807827416ec4f53b8405f500d5fab9d",
+      "image_sha256": "6d2e7952aa4fac6c36706ae5c3a45547adb431c97e23564cbaa2090edae01369",
+      "sample_kind": "SYNTHETIC",
+      "recorded_source_kind": null,
+      "image_kind": "VIRTUAL_SYNTHETIC_GRID",
+      "elapsed_s": 1.3023397280048812,
+      "image_path": "grid/drone_01/4807827416ec4f53b8405f500d5fab9d/image.png",
+      "metadata_path": "grid/drone_01/4807827416ec4f53b8405f500d5fab9d/metadata.json"
+    },
+    {
+      "scenario": "grid",
+      "vehicle_id": "drone_02",
+      "sysid": 2,
+      "capture_id": "e18d8ec1f2bc41b1a9cff42ac9148200",
+      "image_sha256": "6865a327775f9a8370638f3ba678f14d0aade78bb47713eb46c0863b37c75373",
+      "sample_kind": "SYNTHETIC",
+      "recorded_source_kind": null,
+      "image_kind": "VIRTUAL_SYNTHETIC_GRID",
+      "elapsed_s": 1.3698053330008406,
+      "image_path": "grid/drone_02/e18d8ec1f2bc41b1a9cff42ac9148200/image.png",
+      "metadata_path": "grid/drone_02/e18d8ec1f2bc41b1a9cff42ac9148200/metadata.json"
+    },
+    {
+      "scenario": "orthophoto",
+      "vehicle_id": "drone_01",
+      "sysid": 1,
+      "capture_id": "d546b69236b44d2a8b9dcaeb2101ccf4",
+      "image_sha256": "4f3ecea1d9c6e25b1754be3f22c60c55f90c999d7e83a35de54535caa49e40a2",
+      "sample_kind": "SYNTHETIC",
+      "recorded_source_kind": null,
+      "image_kind": "VIRTUAL_ORTHOPHOTO",
+      "elapsed_s": 1.277131205992191,
+      "image_path": "orthophoto/drone_01/d546b69236b44d2a8b9dcaeb2101ccf4/image.png",
+      "metadata_path": "orthophoto/drone_01/d546b69236b44d2a8b9dcaeb2101ccf4/metadata.json"
+    },
+    {
+      "scenario": "orthophoto",
+      "vehicle_id": "drone_02",
+      "sysid": 2,
+      "capture_id": "66e5c1df520840c38231ceae2522fb95",
+      "image_sha256": "937bf39742e036518c7cd9dfe48224ffc45c40e596edab71b0db5b895d18da61",
+      "sample_kind": "SYNTHETIC",
+      "recorded_source_kind": null,
+      "image_kind": "VIRTUAL_ORTHOPHOTO",
+      "elapsed_s": 1.1300154050113633,
+      "image_path": "orthophoto/drone_02/66e5c1df520840c38231ceae2522fb95/image.png",
+      "metadata_path": "orthophoto/drone_02/66e5c1df520840c38231ceae2522fb95/metadata.json"
+    },
+    {
+      "scenario": "replay",
+      "vehicle_id": "drone_01",
+      "sysid": 1,
+      "capture_id": "67a8cee1d05446259d53f877dfd0ebaa",
+      "image_sha256": "6d2e7952aa4fac6c36706ae5c3a45547adb431c97e23564cbaa2090edae01369",
+      "sample_kind": "REPLAY",
+      "recorded_source_kind": "SYNTHETIC",
+      "image_kind": "VIRTUAL_SYNTHETIC_GRID",
+      "elapsed_s": 1.1335315229953267,
+      "image_path": "replay/drone_01/67a8cee1d05446259d53f877dfd0ebaa/image.png",
+      "metadata_path": "replay/drone_01/67a8cee1d05446259d53f877dfd0ebaa/metadata.json"
+    },
+    {
+      "scenario": "replay",
+      "vehicle_id": "drone_02",
+      "sysid": 2,
+      "capture_id": "01e268317b7d40cfb79d50a24df337dd",
+      "image_sha256": "6865a327775f9a8370638f3ba678f14d0aade78bb47713eb46c0863b37c75373",
+      "sample_kind": "REPLAY",
+      "recorded_source_kind": "SYNTHETIC",
+      "image_kind": "VIRTUAL_SYNTHETIC_GRID",
+      "elapsed_s": 1.1131834690022515,
+      "image_path": "replay/drone_02/01e268317b7d40cfb79d50a24df337dd/image.png",
+      "metadata_path": "replay/drone_02/01e268317b7d40cfb79d50a24df337dd/metadata.json"
+    }
+  ],
+  "physical_camera": false,
+  "new_sitl_flight": false,
+  "mavlink_commands": false,
+  "gui_integration": "Standalone HTML gallery; no fleet photo panel and no camera-enabled Windows EXE",
+  "limitations": [
+    "Flat terrain and fixed nadir mount only",
+    "Local spherical Mercator scale, no survey-grade accuracy",
+    "No DEM/occlusion/lens calibration",
+    "Acquisition epoch of PNOA unknown",
+    "Upstream source not redistributed; code license clarification pending",
+    "Replay SHA-256 verifies pinned bytes, not author identity or a real flight"
+  ],
+  "windows_full_suite": {
+    "tests": 460,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 9,
+    "passed": 451
+  },
+  "windows_skips": {
+    "rtsp_server_absent": 1,
+    "external_engine_not_installed_in_windows_test_environment": 8
+  }
+}

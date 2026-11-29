@@ -1,0 +1,33 @@
+{
+  "schema": "safeflight.virtual-photo-demo/1",
+  "physical_camera": false,
+  "flight_commands": false,
+  "source": {
+    "url": "http://127.0.0.1:43287",
+    "layer": "synthetic-grid",
+    "attribution": "SafeFlight synthetic grid, generated for deterministic tests",
+    "license_url": "synthetic-test-data",
+    "image_kind": "VIRTUAL_SYNTHETIC_GRID",
+    "acquisition_epoch": "synthetic"
+  },
+  "samples_sha256": "6c0c9b175933f8fe0b6e00d784105c3c5ce01eb412c2894dec973ae575233d52",
+  "results": [
+    {
+      "state": "OK",
+      "capture_id": "4807827416ec4f53b8405f500d5fab9d",
+      "vehicle_id": "drone_01",
+      "image_path": "drone_01/4807827416ec4f53b8405f500d5fab9d/image.png",
+      "metadata_path": "drone_01/4807827416ec4f53b8405f500d5fab9d/metadata.json",
+      "reason": ""
+    },
+    {
+      "state": "OK",
+      "capture_id": "e18d8ec1f2bc41b1a9cff42ac9148200",
+      "vehicle_id": "drone_02",
+      "image_path": "drone_02/e18d8ec1f2bc41b1a9cff42ac9148200/image.png",
+      "metadata_path": "drone_02/e18d8ec1f2bc41b1a9cff42ac9148200/metadata.json",
+      "reason": ""
+    }
+  ],
+  "completed": true
+}

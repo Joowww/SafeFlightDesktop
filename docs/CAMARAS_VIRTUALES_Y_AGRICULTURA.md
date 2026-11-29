@@ -1,6 +1,10 @@
 # Cámaras virtuales y agricultura de precisión
 
-## Inspección reproducible, separada de la consolidación
+## Incremento implementado en rama separada
+
+`feature/virtual-nadir-camera` incorpora el proveedor CLI externo, capturas independientes para SYSID 1/2, sidecars y galerías offline/IGN/replay. [Guía y contrato actuales](VIRTUAL_NADIR_CAMERA.md) · [evidencias](evaluation/virtual-camera-20261129/REPORT.md). No se integra un panel de fotografías en Flet ni se modifica la main publicada. Las secciones siguientes conservan la inspección y el diseño previos como referencia; no todos sus campos propuestos forman parte del incremento mínimo.
+
+## Inspección reproducible previa, separada de la consolidación
 
 Repositorio inspeccionado en modo de lectura: [jlopezr/nadir-cam](https://github.com/jlopezr/nadir-cam), commit `f814059d8dabe4ffa02aedc064b3b6b50d924754`, 29/11/2026. No se modifica ni se incorpora su código a SafeFlight. No se instala un servicio de cámara ni se declara una prueba de streaming.
 
@@ -26,7 +30,7 @@ La documentación [PROJ de Web Mercator](https://proj.org/en/stable/operations/p
 
 No se modela una lente real, oclusión de edificios, vegetación 3D o radiometría de cultivo. Una ortofoto histórica no permite inferir salud actual del cultivo, NDVI ni precisión multiespectral. La variante plana no representa relieve; la variante DEM sigue necesitando verificación de datum vertical, resolución y convergencia de intersección. No hay medidas propias de error, FPS, latencia o uso de memoria: permanecen pendientes.
 
-## Diseño propuesto del adaptador mínimo — no implementado
+## Diseño previo del adaptador mínimo — referencia histórica
 
 Un worker externo de solo lectura, con entorno separado y commit del motor fijado, procesa solicitudes de captura finitas. No abre un segundo enlace que compita con el control MAVLink ni envía comandos de vuelo. No se añaden endpoints a SafeFlight por esta propuesta.
 
@@ -84,4 +88,4 @@ Para medir cobertura: transformar huellas y parcela al mismo CRS métrico local;
 9. Sidecar/hashes/correlación, captura obsoleta, repetición idempotente y visualización claramente virtual.
 10. Cobertura/solape contrastados con polígonos de referencia antes de afirmar utilidad agrícola o precisión métrica.
 
-Nada de esta ampliación condiciona la estabilidad de la main Windows consolidada. No se ejecuta una PoC de imágenes ni se atribuye un stream o una cámara física a este diseño.
+La inspección anterior no ejecutó una PoC de imágenes. El incremento posterior enlazado al principio sí genera fotografías virtuales con el motor original, sin streaming ni cámara física, en una rama separada de la main Windows publicada.

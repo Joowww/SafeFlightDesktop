@@ -1,0 +1,121 @@
+{
+  "schema": "safeflight.virtual-photograph/1",
+  "capture_id": "66e5c1df520840c38231ceae2522fb95",
+  "sample": {
+    "vehicle_id": "drone_02",
+    "system_id": 2,
+    "connection_id": "synthetic-connection-2",
+    "timestamp_utc": "2026-11-29T16:17:43.778130+00:00",
+    "source_kind": "SYNTHETIC",
+    "latitude_deg": 41.6164,
+    "longitude_deg": 0.8742000000000001,
+    "altitude_m": 80.0,
+    "altitude_reference": "AGL",
+    "agl_source": "explicit synthetic flat-ground scenario",
+    "roll_rad": 0.05235987755982989,
+    "pitch_rad": -0.03490658503988659,
+    "yaw_rad": 1.5707963267948966,
+    "component_id": 1,
+    "attitude_frame": "NED_FRD_RADIANS",
+    "camera_mount": "FIXED_NADIR",
+    "mission_id": "virtual-photo-demo",
+    "run_id": "synthetic-two-vehicle-demo",
+    "plan_sha256": null,
+    "replay_sha256": null,
+    "source_reference": null,
+    "recorded_source_kind": null
+  },
+  "optics": {
+    "width_px": 640,
+    "height_px": 480,
+    "hfov_deg": 70.0,
+    "calibrated": false
+  },
+  "source": {
+    "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+    "layer": "OI.OrthoimageCoverage",
+    "attribution": "Obra derivada del servicio PNOA máxima actualidad — CC BY 4.0 scne.es; fecha de adquisición no consultada",
+    "license_url": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+    "image_kind": "VIRTUAL_ORTHOPHOTO",
+    "acquisition_epoch": null
+  },
+  "geometry": {
+    "corner_order": "TL,TR,BR,BL (pixel centres 0..width-1)",
+    "local_east_north_m": [
+      [
+        40.11435241716872,
+        61.37099807983453
+      ],
+      [
+        37.13390306783015,
+        -48.98869529354139
+      ],
+      [
+        -43.9859875745707,
+        -50.75194710003843
+      ],
+      [
+        -47.18010212592564,
+        63.75121015501592
+      ]
+    ],
+    "epsg3857_xy": [
+      [
+        97369.15578299659,
+        5103772.191988601
+      ],
+      [
+        97365.16913589922,
+        5103624.574935035
+      ],
+      [
+        97256.66322331245,
+        5103622.216410574
+      ],
+      [
+        97252.39077778082,
+        5103775.375758714
+      ]
+    ],
+    "epsg4326_lonlat": [
+      [
+        0.8746820084168053,
+        41.61695130269953
+      ],
+      [
+        0.8746461957566057,
+        41.61595992556134
+      ],
+      [
+        0.8736714705596654,
+        41.61594408589085
+      ],
+      [
+        0.8736330905284491,
+        41.61697268432211
+      ]
+    ],
+    "local_mercator_scale": 1.3375993449633299,
+    "renderer_altitude_parameter_m": 107.00794759706639,
+    "physical_altitude_agl_m": 80.0,
+    "approximation": "Local spherical Mercator scale; flat terrain, radius <= 1 km; not survey grade"
+  },
+  "requested_at_utc": "2026-11-29T16:17:43.778425+00:00",
+  "backend": {
+    "script_sha256": "c8e5183efc92ed58085dfaf8ec96bc63dd129725561f9e174bd84d4120609853",
+    "upstream_commit": "f814059d8dabe4ffa02aedc064b3b6b50d924754"
+  },
+  "physical_camera": false,
+  "photogrammetric_validated": false,
+  "cache_hit": false,
+  "warnings": [
+    "Virtual view derived from map imagery, not a physical camera photograph",
+    "Flat ground, fixed nadir mount, no DEM/occlusion/lens calibration",
+    "Map acquisition epoch unknown"
+  ],
+  "rendered_at_utc": "2026-11-29T16:17:44.835394+00:00",
+  "state": "OK",
+  "image_sha256": "937bf39742e036518c7cd9dfe48224ffc45c40e596edab71b0db5b895d18da61",
+  "image_file": "image.png",
+  "elapsed_s": 1.1300154050113633
+}
