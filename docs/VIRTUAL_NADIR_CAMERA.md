@@ -31,7 +31,7 @@ pero no se usa ni se acredita en esta demo.
 Desde la raíz de esta rama, Linux/WSL con CPython 3.12:
 
 ```bash
-git clone https://github.com/jlopezr/nadir-cam.git ../nadir-cam-runtime
+git clone --config core.autocrlf=false https://github.com/jlopezr/nadir-cam.git ../nadir-cam-runtime
 git -C ../nadir-cam-runtime checkout --detach f814059d8dabe4ffa02aedc064b3b6b50d924754
 python3.12 -m venv ../camera-runtime-env
 ../camera-runtime-env/bin/python -m pip install -r requirements-camera.txt pytest==8.4.2
@@ -45,6 +45,9 @@ El proveedor conserva la ruta del Python del venv, sin resolver su symlink al
 intérprete del sistema. El renderizado externo se ha ejecutado en Linux/WSL;
 las regresiones de proveedor y del resto de SafeFlight se probaron en Windows.
 No se afirma haber renderizado ortofotos con un motor Windows instalado.
+El clone externo fija `core.autocrlf=false` también en Windows: la comprobación
+SHA-256 requiere los bytes LF originales del script. Una conversión CRLF se
+rechaza como un cambio de motor; no desactivar la comprobación para aceptarla.
 
 ## Dos capturas y dos fuentes de datos distintas
 
