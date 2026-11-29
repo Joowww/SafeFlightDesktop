@@ -1,0 +1,30 @@
+{
+  "telemetry_samples": 89,
+  "max_altitude_m": 3.083,
+  "approximate_distance_m": 26.24676994271502,
+  "armed_first_seen": 1795804293.78762,
+  "armed_last_seen": 1795804356.7919362,
+  "connection_ids": [
+    "f26d78b43fd149afb9a0512f708f60f5"
+  ],
+  "telemetry_sample_period_s": 1,
+  "mode_sequence": [
+    "LAND",
+    "GUIDED"
+  ],
+  "requested_horizontal_mps": 1.0,
+  "maximum_guided_horizontal_mps": 1.0404326023342405,
+  "maximum_guided_horizontal_monitor_mps": 1.0404326023342405,
+  "sustained_guided_excess_samples": 0,
+  "speed_ack_states": [
+    "ACK_ACCEPTED"
+  ],
+  "maximum_rtl_horizontal_mps": null,
+  "waypoint_nearest_sample_error_m": [
+    0.793626406557346,
+    0.795231098078431,
+    1.7283024788328942
+  ],
+  "waypoint_controller_acceptance_m": 1.5,
+  "waypoint_altitude_tolerance_m": 0.8
+}

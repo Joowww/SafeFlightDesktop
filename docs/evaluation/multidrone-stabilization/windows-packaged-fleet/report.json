@@ -1,0 +1,165 @@
+{
+  "simulation_only": true,
+  "native_windows": true,
+  "entrypoint": "SafeFlightDesktop.exe --fleet",
+  "python": "C:\\Users\\joelm\\AppData\\Local\\Temp\\SafeFlight-stabilization-20261127\\python-env\\Scripts\\python.exe",
+  "python_version": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "started_at": 1795804549.3915994,
+  "steps": [
+    {
+      "step": "isolation accredited; no serial hardware or flight bridge",
+      "ok": true,
+      "elapsed_s": 3.38,
+      "detail": {
+        "serial_ports": [],
+        "other_flight_processes": [],
+        "parameters_preserved": true
+      }
+    },
+    {
+      "step": "open native SafeFlightDesktop.exe --fleet",
+      "ok": true,
+      "elapsed_s": 8.19,
+      "detail": {
+        "pid": 8268
+      }
+    },
+    {
+      "step": "two concurrent telemetry streams with valid GPS",
+      "ok": true,
+      "elapsed_s": 14.95,
+      "detail": {
+        "snapshots": {
+          "drone_01": {
+            "connected": true,
+            "system_id": 1,
+            "component_id": 1,
+            "vehicle_type": "2",
+            "heartbeat_age_s": 0.35999999998603016,
+            "armed": false,
+            "mode": "LAND",
+            "gps_fix": 6,
+            "satellites": 10
+          },
+          "drone_02": {
+            "connected": true,
+            "system_id": 2,
+            "component_id": 1,
+            "vehicle_type": "2",
+            "heartbeat_age_s": 0.7660000000032596,
+            "armed": false,
+            "mode": "RTL",
+            "gps_fix": 6,
+            "satellites": 10
+          }
+        }
+      }
+    },
+    {
+      "step": "assign independent route via native field drone_01",
+      "ok": true,
+      "elapsed_s": 18.08,
+      "detail": {
+        "points": [
+          {
+            "x": 41.38778903152098,
+            "y": 2.1690922,
+            "z": 3
+          },
+          {
+            "x": 41.38778903152098,
+            "y": 2.1691879879728644,
+            "z": 3
+          },
+          {
+            "x": 41.3876992,
+            "y": 2.1691879879728644,
+            "z": 3
+          }
+        ]
+      }
+    },
+    {
+      "step": "assign independent route via native field drone_02",
+      "ok": true,
+      "elapsed_s": 21.61,
+      "detail": {
+        "points": [
+          {
+            "x": 41.38700986847902,
+            "y": 2.16812,
+            "z": 4
+          },
+          {
+            "x": 41.38700986847902,
+            "y": 2.168215787089655,
+            "z": 4
+          },
+          {
+            "x": 41.3870997,
+            "y": 2.168215787089655,
+            "z": 4
+          }
+        ]
+      }
+    },
+    {
+      "step": "failsafe parameter files unchanged; no PARAM_SET flight path",
+      "ok": true,
+      "elapsed_s": 22.14,
+      "detail": {}
+    },
+    {
+      "step": "window closes safely after both DISARM",
+      "ok": true,
+      "elapsed_s": 23.2,
+      "detail": {}
+    }
+  ],
+  "flight_requested": false,
+  "completed": false,
+  "executable_sha256": "a3e079f8b32d2ca8843cd1492a6bbdea16f6830e74a511539a5c8c5d4648d705",
+  "isolation": {
+    "simulation_only": true,
+    "binary_sha256": "e213616417bb432d3c68586887c1c507f6f00c0b33e763ebde2d0cbae71dfffd",
+    "configuration_reused": true,
+    "parameter_sha256": {
+      "vehicle-2.parm": "0f2d43a4ea89f0ef68a338249dfa06cbf26b98be99c2608ffb8315d67a87cf14",
+      "copter.parm": "5e01345b45d1c6190b28bece5638bbdd4cf1cce35e05bbbf480ab24d2b51aa0e",
+      "vehicle-1.parm": "cca09c4666f98bec46aad5943a841739928b85cec976f8a7c3c9113b291d7144"
+    },
+    "image": "sha256:869ac8d2841b68f239befdf5d2a55bd55793323180622b4510febd855728712a",
+    "containers": [
+      {
+        "name": "safeflight-fleet-demo-1",
+        "id": "96ace67ea5371308eb7717f8143b135e2e9660b70255ed03b5903ad19a167f43",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15760"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-1",
+        "devices": []
+      },
+      {
+        "name": "safeflight-fleet-demo-2",
+        "id": "771f728f89230e431640ed810a4a4c2fa590fef41924dce5c27dce60c4529234",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15761"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-2",
+        "devices": []
+      }
+    ]
+  },
+  "prepare_only_pass": true,
+  "finished_at": 1795804572.592029
+}

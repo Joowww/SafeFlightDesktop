@@ -1,0 +1,5012 @@
+[
+  {
+    "time": 1795784170.3031867,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TRAJECTORY",
+    "detail": {
+      "name": "drone_02 GUIDED",
+      "points": []
+    }
+  },
+  {
+    "time": 1795784170.4135542,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784171.438185,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784172.4616914,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784173.5069149,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784174.52197,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784174.8551795,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784175.529136,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784175.8600502,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] FILTRO INSTALADO: Comandos de control bloqueados salvo permiso explícito"
+  },
+  {
+    "time": 1795784176.5694199,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784176.9629772,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "CONNECT",
+    "detail": {
+      "ok": true,
+      "endpoint": {
+        "transport": "tcp",
+        "host": "127.0.0.1",
+        "port": 15761,
+        "local_port": 0
+      }
+    }
+  },
+  {
+    "time": 1795784177.5865667,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784178.572668,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7339999999967404,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784179.6244948,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7970000000204891,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784180.639875,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8440000000409782,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784181.7107954,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9220000000204891,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784182.1974185,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784182.6996174,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8899999999557622,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784183.7399673,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784184.2863903,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TRAJECTORY",
+    "detail": {
+      "name": "drone_02 GUIDED",
+      "points": [
+        {
+          "x": 41.3870101,
+          "y": 2.1681199,
+          "z": 4.0,
+          "name": null
+        },
+        {
+          "x": 41.3870101,
+          "y": 2.1682157,
+          "z": 4.0,
+          "name": null
+        },
+        {
+          "x": 41.3870999,
+          "y": 2.1682157,
+          "z": 4.0,
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "time": 1795784184.7863157,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.015000000013969839,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784185.7951043,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.045999999972991645,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784186.7966774,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.015000000013969839,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784187.805089,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.061999999976251274,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784188.8391778,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.045999999972991645,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784189.8259938,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.061999999976251274,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784190.8539746,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.061999999976251274,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784191.870955,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10899999999674037,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784191.9861906,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784192.889438,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.14000000001396984,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784193.9033391,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10999999998603016,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.013
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784194.9249241,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.1559999999590218,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784195.9772015,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2029999999795109,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784196.9878762,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2029999999795109,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784197.042602,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] SESIÓN SITL AUTORIZADA: SIMULACIÓN verificada · SYSID 2 COMPID 1 durante 20 min"
+  },
+  {
+    "time": 1795784198.0243435,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2029999999795109,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784199.0241964,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.20400000002700835,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784200.089391,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.26600000000325963,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784201.09318,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2970000000204891,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784202.0933485,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.26600000000325963,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784203.139988,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2970000000204891,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784203.2557325,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784204.1272442,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.31200000003445894,
+        "armed": false,
+        "mode": "STABILIZE",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784204.9822483,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] AUTORIZADO: MODE:GUIDED"
+  },
+  {
+    "time": 1795784204.9987864,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ENVIADO: MODE:GUIDED (COMMAND_LONG)"
+  },
+  {
+    "time": 1795784205.0205126,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ACK: comando 176: ACEPTADO"
+  },
+  {
+    "time": 1795784205.2074757,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0940000000409782,
+        "armed": false,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": -0.012
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784205.9377978,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] AUTORIZADO: ARM"
+  },
+  {
+    "time": 1795784206.0052152,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ENVIADO: ARM (COMMAND_LONG)"
+  },
+  {
+    "time": 1795784206.042895,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ACK: comando 400: ACEPTADO"
+  },
+  {
+    "time": 1795784206.1735134,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3279999999795109,
+        "armed": false,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": 0.007
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784207.162352,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3119999999762513,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": 0.007
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784207.850962,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] AUTORIZADO: TAKEOFF 4.0 m"
+  },
+  {
+    "time": 1795784207.870432,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ENVIADO: TAKEOFF (COMMAND_LONG)"
+  },
+  {
+    "time": 1795784207.962423,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ACK: comando 22: ACEPTADO"
+  },
+  {
+    "time": 1795784208.2811282,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.39100000000325963,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": 0.007
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784209.3072836,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.40600000001722947,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": 0.007
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784210.3429472,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.48399999999674037,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1681199,
+        "alt": 0.505
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784211.36769,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5470000000204891,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 1.942
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784212.381041,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5630000000237487,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 3.573
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784213.4176407,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6100000000442378,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1681202,
+        "alt": 4.056
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784214.4289126,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6559999999590218,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1681202,
+        "alt": 3.96
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784215.460974,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1681202,
+        "alt": 3.975
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784215.487854,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784216.495751,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870996,
+        "lon": 2.1681202,
+        "alt": 3.988
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784216.7278888,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784217.5332737,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.75,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870882,
+        "lon": 2.1681202,
+        "alt": 3.991
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784218.5632432,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7959999999729916,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870504,
+        "lon": 2.16812,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784219.5732083,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7959999999729916,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870184,
+        "lon": 2.1681195,
+        "alt": 3.982
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 1,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784220.5903013,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8589999999967404,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870052,
+        "lon": 2.1681286,
+        "alt": 3.99
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 1,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784221.6144443,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8589999999967404,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.387006,
+        "lon": 2.1681578,
+        "alt": 3.995
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 1,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784222.6381836,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9060000000172295,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870081,
+        "lon": 2.1682028,
+        "alt": 3.991
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 2,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784223.6434495,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9060000000172295,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870142,
+        "lon": 2.1682198,
+        "alt": 3.991
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 2,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784224.6717348,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9209999999729916,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870362,
+        "lon": 2.1682199,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 2,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784225.7402682,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9529999999795109,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870735,
+        "lon": 2.168219,
+        "alt": 4.006
+      },
+      "trajectory": {
+        "is_active": true,
+        "finished": false,
+        "current_index": 2,
+        "total_points": 3
+      },
+      "controller_mode": "FOLLOW_TRAJECTORY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784226.7350092,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9689999999827705,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870967,
+        "lon": 2.1682175,
+        "alt": 3.994
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784227.2505028,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] SESIÓN FINALIZADA: Interfaz cerrada: nueva autorización requerida"
+  },
+  {
+    "time": 1795784227.7398207,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9529999999795109,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871007,
+        "lon": 2.1682162,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784228.804822,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871013,
+        "lon": 2.1682158,
+        "alt": 3.995
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784229.7991738,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871011,
+        "lon": 2.1682159,
+        "alt": 3.994
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784230.8420947,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.01600000000325963,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871005,
+        "lon": 2.1682161,
+        "alt": 3.994
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784231.8317661,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.01600000000325963,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871001,
+        "lon": 2.1682163,
+        "alt": 3.996
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784232.8406003,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3871,
+        "lon": 2.1682163,
+        "alt": 3.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784233.8504004,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.015000000013969839,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1682163,
+        "alt": 3.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784234.8632011,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1682162,
+        "alt": 3.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784235.8796704,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.01600000000325963,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1682161,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784236.7220845,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784236.914795,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.01600000000325963,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1682161,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784237.9254239,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0470000000204891,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.1682161,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784238.9962702,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.061999999976251274,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784239.9857645,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.045999999972991645,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870999,
+        "lon": 2.168216,
+        "alt": 3.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784241.0188777,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10899999999674037,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795784241.73122,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] SESIÓN SITL AUTORIZADA: SIMULACIÓN verificada · SYSID 2 COMPID 1 durante 20 min"
+  },
+  {
+    "time": 1795784242.0144374,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.07900000002700835,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784243.118527,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.045999999972991645,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784244.131737,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.23499999998603016,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784245.158578,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2970000000204891,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784246.159381,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.35899999999674037,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784247.1685202,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3600000000442378,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784248.1642287,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.4059999999590218,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784249.1749353,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.4059999999590218,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784250.208668,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.46899999998277053,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784251.2287068,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.4369999999762513,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.998
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784252.2239082,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.46899999998277053,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784253.2798893,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.4529999999795109,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784254.2541537,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784255.2883127,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784255.824216,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795784256.3245063,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5629999999655411,
+        "armed": true,
+        "mode": "GUIDED",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 3.999
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "GUIDED_STATIONARY",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784256.841466,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] AUTORIZADO: RTL"
+  },
+  {
+    "time": 1795784256.86192,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ENVIADO: RTL (COMMAND_LONG)"
+  },
+  {
+    "time": 1795784256.8876648,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "COMMAND",
+    "detail": "[CMD] ACK: comando 176: ACEPTADO"
+  },
+  {
+    "time": 1795784257.3162642,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.4220000000204891,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 4.001
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784258.3832955,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5469999999622814,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 4.266
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784259.3803935,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6089999999967404,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 5.551
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784260.4160266,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6089999999967404,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 7.643
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784261.4134097,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5940000000409782,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.168216,
+        "alt": 10.094
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784262.4223063,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6100000000442378,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.168216,
+        "alt": 12.467
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784263.4428446,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5940000000409782,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.168216,
+        "alt": 14.223
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784264.45264,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6089999999967404,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1682117,
+        "alt": 14.958
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784265.4629714,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5929999999934807,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1681932,
+        "alt": 14.97
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784266.47144,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6089999999967404,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681654,
+        "alt": 14.958
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784267.499666,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6720000000204891,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681388,
+        "alt": 14.976
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784268.5250342,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.6570000000065193,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681223,
+        "alt": 14.985
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784269.561632,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870994,
+        "lon": 2.1681191,
+        "alt": 14.991
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784270.5863695,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870994,
+        "lon": 2.1681189,
+        "alt": 14.994
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784271.617048,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7029999999795109,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870996,
+        "lon": 2.1681191,
+        "alt": 14.997
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784272.6527567,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7339999999967404,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.1681195,
+        "alt": 15.0
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784273.656347,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7660000000032596,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681198,
+        "alt": 15.0
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784274.6811306,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.75,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.16812,
+        "alt": 15.002
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784275.679203,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7810000000172295,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.16812,
+        "alt": 14.693
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784276.674794,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8130000000237487,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.16812,
+        "alt": 13.379
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784277.6825738,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8429999999934807,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.16812,
+        "alt": 11.828
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784278.703249,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8910000000032596,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 10.486
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784279.7105107,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8910000000032596,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 10.024
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784280.717958,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9529999999795109,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 9.541
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784281.7280967,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.9219999999622814,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 9.028
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784282.7836208,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 8.474
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784283.79119,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.0,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681201,
+        "alt": 7.971
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784284.8163874,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.06299999996554106,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 7.47
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784285.8742833,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10999999998603016,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 6.918
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784286.8763676,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10999999998603016,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 6.417
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784287.8983388,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.10999999998603016,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 5.916
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784288.948811,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.17199999996228144,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 5.416
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784289.9428525,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.1559999999590218,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 4.916
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784290.9695776,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2029999999795109,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 4.366
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784292.0272183,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.21899999998277053,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 3.868
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784293.0295897,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.25,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 3.368
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784294.0236387,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2190000000409782,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 2.867
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784295.0339494,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2190000000409782,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 2.366
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784296.0607708,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.26600000000325963,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 1.865
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784297.0838265,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.28100000001722947,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 1.365
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784298.1068044,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.26500000001396984,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 0.865
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784299.0949028,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.28200000000651926,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": 0.365
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784300.1590257,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3130000000237487,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": -0.019
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784301.1586478,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.2970000000204891,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": -0.022
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784302.1570754,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3119999999762513,
+        "armed": true,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": -0.018
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  },
+  {
+    "time": 1795784303.168312,
+    "vehicle_id": "drone_02",
+    "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.3119999999762513,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870998,
+        "lon": 2.1681202,
+        "alt": -0.009
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": true,
+        "current_index": 3,
+        "total_points": 3
+      },
+      "controller_mode": "IDLE",
+      "authorization": {
+        "state": "AUTHORIZED",
+        "system_id": 2,
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+        "recovery_only": true
+      }
+    }
+  }
+]

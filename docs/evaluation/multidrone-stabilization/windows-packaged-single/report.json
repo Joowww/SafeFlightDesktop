@@ -1,0 +1,10 @@
+{
+  "native_windows": true,
+  "entrypoint": "SafeFlightDesktop.exe",
+  "flight_requested": false,
+  "executable_sha256": "a3e079f8b32d2ca8843cd1492a6bbdea16f6830e74a511539a5c8c5d4648d705",
+  "completed": true,
+  "monitor_displayed": true,
+  "connection_requested": false,
+  "exit_code": 0
+}

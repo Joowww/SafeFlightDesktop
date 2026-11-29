@@ -1,0 +1,2 @@
+# Preserve native Windows report bytes and their recorded SHA-256 values.
+gui-*/report.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

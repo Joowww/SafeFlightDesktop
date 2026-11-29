@@ -1,0 +1,2236 @@
+{
+  "schema": "safeflight.source-incorporation/1",
+  "remote_base": "4470f0d5df621389ce35d35be24239b7eaaaaf3c",
+  "local_reference": "828a8bccc5f46db85a775f8540e179691ef3ba6b",
+  "remote_history": [
+    "704a540a9f3289dec4424b29f7c41da46a15f569 Initial SafeFlight Desktop release",
+    "d24290ac90d0658de74d18342a2d3760da812cb7 feat(desktop): add connection profiles, multi-platform paths and video source switching",
+    "6006902df3994fe2588e64e523559bb53164bc65 build: add cross-platform packaging, build.py entry point and CI workflows",
+    "96d682aa5355055b548e428e610e423894b42f8b feat(android): add SafeFlight Android ground station (Kotlin, Jetpack Compose)",
+    "2d6fcb4d585f6e8e1e4df7f9ca4cfd38ede59341 docs: add architecture, ADRs, procedures and validation evidence",
+    "9757375e6100ad5f6133d6044d96e9b110386cce docs: detail the macOS test procedure and map validation states to thesis terms",
+    "ca4a0d43d907cc4f047d6d33bffbe3dffa82934b docs: record first GitHub Actions results for all platforms",
+    "ea3613c836a7d885668830b7874daba73457f9a2 feat: secure flight controls and Raspberry Cube integration",
+    "dab9a48795bc29057c49cd424ac369509a32db20 feat: dynamic map view with follow mode and saved initial view",
+    "769baaddae09f415a3d95e5463337a776cef438d feat: video status panel and pinhole AR projection with calibration flag",
+    "c9de07e92616c21a88080d0b244bfc57a9bbb1cb Merge branch 'feature/desktop-ui-polish'",
+    "4470f0d5df621389ce35d35be24239b7eaaaaf3c chore: clean up repository layout before publication"
+  ],
+  "local_history": [
+    "47099b08fc3f139018a060f0484ebbeffc389e2f snapshot(desktop): prepare validated multi-vehicle source",
+    "2838304d574bf32868e5e44012193ae8d358b0d3 chore(delivery): consolidate reproducible Windows source and provenance",
+    "fe42e3559c265689674c099cc4ae3e89a6e2de7c test(windows): read selectable status and restore the native fleet window",
+    "7d107f4c70a069ffea085be936707eee58bf32dc fix(ui): render single-vehicle toolbar icons with native icon controls",
+    "5997aee3687aa96fa8210031cc48e50514b1ef38 test(ui): focus native controls and verify both view transitions",
+    "a8cb6a84973043bfda01be8bb1906ebd97566d36 Consolidate desktop documentation and verify native fleet window capture",
+    "828a8bccc5f46db85a775f8540e179691ef3ba6b Guard native GUI scrolling and capture with verified foreground ownership"
+  ],
+  "unchanged_remote_files": [
+    ".dockerignore",
+    ".github/workflows/android.yml",
+    ".github/workflows/desktop.yml",
+    ".github/workflows/release.yml",
+    "App_tkinter.py",
+    "Dockerfile",
+    "VERSION",
+    "android/.gitignore",
+    "android/app/build.gradle.kts",
+    "android/app/proguard-rules.pro",
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/org/safeflight/android/MainActivity.kt",
+    "android/app/src/main/java/org/safeflight/android/SafeFlightApplication.kt",
+    "android/app/src/main/java/org/safeflight/android/config/ConnectionProfile.kt",
+    "android/app/src/main/java/org/safeflight/android/config/ProfileRepository.kt",
+    "android/app/src/main/java/org/safeflight/android/control/CommandGate.kt",
+    "android/app/src/main/java/org/safeflight/android/diagnostics/DiagnosticsLog.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/ArduCopterModes.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/GcsHeartbeatEncoder.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/MavlinkClient.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/MavlinkCrc.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/MavlinkMessages.kt",
+    "android/app/src/main/java/org/safeflight/android/mavlink/MavlinkParser.kt",
+    "android/app/src/main/java/org/safeflight/android/mission/Missions.kt",
+    "android/app/src/main/java/org/safeflight/android/state/LinkSupervisor.kt",
+    "android/app/src/main/java/org/safeflight/android/state/TelemetryState.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/Components.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/ConnectionScreen.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/FlightScreen.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/MainViewModel.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/MissionsScreen.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/SafeFlightRoot.kt",
+    "android/app/src/main/java/org/safeflight/android/ui/theme/Theme.kt",
+    "android/app/src/main/java/org/safeflight/android/video/VideoController.kt",
+    "android/app/src/main/java/org/safeflight/android/video/VideoState.kt",
+    "android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+    "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "android/app/src/main/res/values/colors.xml",
+    "android/app/src/main/res/values/strings.xml",
+    "android/app/src/main/res/values/themes.xml",
+    "android/app/src/test/java/org/safeflight/android/config/ProfilesTest.kt",
+    "android/app/src/test/java/org/safeflight/android/control/CommandGateTest.kt",
+    "android/app/src/test/java/org/safeflight/android/mavlink/MavlinkClientUdpTest.kt",
+    "android/app/src/test/java/org/safeflight/android/mavlink/MavlinkParserTest.kt",
+    "android/app/src/test/java/org/safeflight/android/mavlink/SharedVectorsTest.kt",
+    "android/app/src/test/java/org/safeflight/android/state/StateMachinesTest.kt",
+    "android/build.gradle.kts",
+    "android/gradle.properties",
+    "android/gradle/libs.versions.toml",
+    "android/gradle/wrapper/gradle-wrapper.jar",
+    "android/gradle/wrapper/gradle-wrapper.properties",
+    "android/gradlew",
+    "android/gradlew.bat",
+    "android/settings.gradle.kts",
+    "assets/drone_icon.png",
+    "assets/safe_flight_2.ico",
+    "assets/safe_flight_logo.ico",
+    "docker-compose.yml",
+    "docs/adr/ADR-0001-monorepo-structure.md",
+    "docs/adr/ADR-0002-android-kotlin-compose.md",
+    "docs/adr/ADR-0003-desktop-packaging.md",
+    "docs/adr/ADR-0004-mavlink-telemetry.md",
+    "docs/adr/ADR-0005-connection-profiles.md",
+    "docs/adr/ADR-0006-video-telemetry-separation.md",
+    "docs/adr/ADR-0007-build-strategy.md",
+    "docs/adr/ADR-0008-flight-commands-disabled.md",
+    "docs/adr/ADR-0009-gui-validation-method.md",
+    "docs/architecture/android.md",
+    "docs/architecture/build-and-deployment.md",
+    "docs/architecture/communications.md",
+    "docs/architecture/desktop.md",
+    "docs/architecture/integration-points.md",
+    "docs/architecture/overview.md",
+    "docs/deployment/mk32.md",
+    "docs/development/android.md",
+    "docs/development/macos.md",
+    "docs/evaluation/evidence/SafeFlight-Android-0.3.0-debug.build-report.json",
+    "docs/evaluation/evidence/SafeFlightDesktop-0.3.0-windows-x64.build-report.json",
+    "docs/evaluation/evidence/android-01-flight-initial.png",
+    "docs/evaluation/evidence/android-02-connection-diagnostics.png",
+    "docs/evaluation/evidence/android-03-flight-telemetry-video.png",
+    "docs/evaluation/evidence/android-04-link-loss.png",
+    "docs/evaluation/evidence/android-06-missions-demo.png",
+    "docs/evaluation/evidence/android-07-command-blocked.png",
+    "docs/evaluation/evidence/android-api28/A-01-arranque.jpg",
+    "docs/evaluation/evidence/android-api28/A-02-conexion-perfil-y-video.jpg",
+    "docs/evaluation/evidence/android-api28/A-09-telemetria-video-arm-bloqueado.jpg",
+    "docs/evaluation/evidence/android-api36/A-01-arranque.png",
+    "docs/evaluation/evidence/android-api36/A-03-conexion.png",
+    "docs/evaluation/evidence/android-api36/A-04-vuelo.png",
+    "docs/evaluation/evidence/android-api36/A-05-perdida.png",
+    "docs/evaluation/evidence/android-api36/A-09-arm-bloqueado.png",
+    "docs/evaluation/evidence/android-api36/A-10-misiones.png",
+    "docs/evaluation/evidence/android-api36/report.json",
+    "docs/evaluation/evidence/desktop-gui/D-01-arranque.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-02-panel-lateral.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-03-editor-nuevo.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-06-reapertura.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-08-telemetria-video-rtp.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-09-heartbeat-perdido.jpg",
+    "docs/evaluation/evidence/desktop-gui/D-10-video-rtsp.png",
+    "docs/evaluation/evidence/desktop-gui/report.json",
+    "docs/evaluation/evidence/desktop-windows-startup.png",
+    "docs/evaluation/evidence/linux/SafeFlightDesktop-0.3.0-linux-x64.build-report.json",
+    "docs/evaluation/evidence/linux/linux-gui-startup.jpg",
+    "docs/evaluation/test-log.md",
+    "docs/operations/ar-camera.md",
+    "docs/operations/flight-test-checklist.md",
+    "docs/operations/raspberry-rtsp/README.md",
+    "docs/operations/raspberry-rtsp/mediamtx.yml",
+    "main.py",
+    "main_production.py",
+    "models/AppLogging.py",
+    "models/AppPaths.py",
+    "models/ArProjection.py",
+    "models/ConnectionProfiles.py",
+    "models/HeartbeatMonitor.py",
+    "models/MapView.py",
+    "models/Point.py",
+    "models/Trajectory.py",
+    "models/VideoStatus.py",
+    "requirements-build.txt",
+    "scripts/dev/rtp_receiver_benchmark.py",
+    "scripts/dev/rtp_receiver_check.py",
+    "scripts/generate_mavlink_vectors.py",
+    "scripts/mavlink_test_sender.py",
+    "scripts/rtp_test_sender.py",
+    "scripts/rtsp-test-server/docker-compose.yml",
+    "shared/examples/connection-profiles.example.json",
+    "shared/protocols/mavlink-telemetry-contract.md",
+    "shared/protocols/mavlink-test-vectors.json",
+    "shared/schemas/connection-profiles.schema.json",
+    "stream.sdp",
+    "tests/desktop/conftest.py",
+    "tests/desktop/test_app_paths.py",
+    "tests/desktop/test_ar_projection.py",
+    "tests/desktop/test_command_blocking_integration.py",
+    "tests/desktop/test_command_guard.py",
+    "tests/desktop/test_connection_profiles.py",
+    "tests/desktop/test_imports.py",
+    "tests/desktop/test_map_view.py",
+    "tests/desktop/test_mavlink_link_integration.py",
+    "tests/desktop/test_mavlink_vectors.py",
+    "tests/desktop/test_video_receiver.py",
+    "tests/desktop/test_video_status.py",
+    "tests/gui/android_emulator_validation.py",
+    "tests/gui/android_profile_edit_validation.py",
+    "tests/gui/desktop_gui_validation.py",
+    "tests/gui/desktop_map_validation.py",
+    "tests/gui/desktop_rtsp_validation.py",
+    "tests/gui/desktop_sitl_flight.py",
+    "tests/sitl/sitl_flight_validation.py",
+    "ui/ConnectionProfilesPanel.py",
+    "ui/__init__.py"
+  ],
+  "checkout_eol_normalized": [
+    "android/gradlew.bat"
+  ],
+  "remote_files_removed": [],
+  "modified_python_api": [
+    {
+      "path": "App_flet.py",
+      "remote_definitions": 111,
+      "added_definitions": [
+        "SafeFlightApp._clear_mission_plan",
+        "SafeFlightApp._import_mission_plan",
+        "SafeFlightApp._import_sitl_result",
+        "SafeFlightApp._mission_marker",
+        "SafeFlightApp._render_mission_plan",
+        "SafeFlightApp._sitl_result_lines"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "build.py",
+      "remote_definitions": 26,
+      "added_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "models/CommandGuard.py",
+      "remote_definitions": 30,
+      "added_definitions": [
+        "CommandGuard._route_error",
+        "CommandGuard._transport_error",
+        "CommandGuard.authorize_simulation",
+        "CommandGuard.bind_route",
+        "CommandGuard.install.peers",
+        "CommandGuard.set_provenance_source"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "models/DroneConnection.py",
+      "remote_definitions": 4,
+      "added_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "models/DroneManager.py",
+      "remote_definitions": 25,
+      "added_definitions": [
+        "DroneManager._on_any_message",
+        "DroneManager._on_autopilot_version",
+        "DroneManager._on_home",
+        "DroneManager._on_landed_state",
+        "DroneManager._on_param_value",
+        "DroneManager._on_sys_status",
+        "DroneManager.apply_navigation_speed",
+        "DroneManager.measured_speed",
+        "DroneManager.parameter_snapshot",
+        "DroneManager.provenance",
+        "DroneManager.request_provenance",
+        "DroneManager.retain_link_on_ui_close",
+        "DroneManager.return_forecast"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "models/KeyboardController.py",
+      "remote_definitions": 8,
+      "added_definitions": [],
+      "removed_definitions": []
+    },
+    {
+      "path": "models/TrajectoryController.py",
+      "remote_definitions": 10,
+      "added_definitions": [
+        "TrajectoryController._send_position_target",
+        "TrajectoryController.hold_current_position"
+      ],
+      "removed_definitions": []
+    },
+    {
+      "path": "tests/desktop/test_build_script.py",
+      "remote_definitions": 4,
+      "added_definitions": [
+        "test_portable_export_build_records_original_revision_and_detects_source_changes"
+      ],
+      "removed_definitions": []
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "db6074eddc32bc4f61a0c2c21bc5c55ff03994b2",
+      "remote_blob": "88f7e555feaf1d897ad8729ce2549fe0c0fdee43",
+      "sha256": "67108eadf1076ddbdcbc3e3db125f17eb8af578825ecb19ccadd842ba05d49bf",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": ".gitignore",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "1b45f450f65fa0e2753f5ab0c704afbde7e082d7",
+      "remote_blob": "7ca365d39858f148d898389cceed6b7663a68607",
+      "sha256": "5f0c5f4ee561ab743effc90f8f48d716b2751b2574604dfa50812ad17e9cd036",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "ARCHIVED-EVIDENCE.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "89010def3c2b046601529831ceb898b267a8a8da",
+      "remote_blob": null,
+      "sha256": "7c4214ef429883acd30dfbafd35220609ad5e75325a5941e886b68dd9535eb40",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "App_flet.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "7e6ae281bb2fdfe3d57ebb7634f00f9c9cb0e8c5",
+      "remote_blob": "8308d244d3afb39347f9fb34126ab2bb3e19bd79",
+      "sha256": "06141d17e6ff9ecf6dcb67f96cd560d3230a640d43b073107ba7b4bd709045a0",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "README.md",
+      "change": "M",
+      "group": "documentation-evidence",
+      "local_blob": "62ad1027843b551a110a66882f87f656b379c6ab",
+      "remote_blob": "4e77483913aeb45766c7ca2a973941e48227125d",
+      "sha256": "179412c5fb319b2f93a29bb577c90075abc22b374a9f5277a07d1bf71b9bd8e7",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "build.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "bee4de451d6a6ba2d9680f30bd4b437e63e885fe",
+      "remote_blob": "2cddb732affecbafe17dd7217d556bace7337fbd",
+      "sha256": "8b3106131e45864d404a781182be61abbfb2905f5d321b93107909a03c8f0089",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "docs/CAMARAS_VIRTUALES_Y_AGRICULTURA.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "53c3b7733235db1c4ecd201ac7487a17904d2e58",
+      "remote_blob": null,
+      "sha256": "15e911fa83e91cfded995c505a0e5a2f329d67e7ce31622cdbb1329a3022c53e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/CONSOLIDACION_REPOSITORIO.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "52ff32b1e70e63a546e766581f0be7fc5fc8face",
+      "remote_blob": null,
+      "sha256": "b0c8d886300c0ac1201af5478b38f9373e107d8b20ab5bb4a3b1f215b63bc285",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/ESTADO_FINAL_Y_ROADMAP.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "9200c4b60a2829a37dfccda6e40aeef0af003ba4",
+      "remote_blob": null,
+      "sha256": "4d8de819d86e15367adeb09a031bc392473e258bedc7918a1f1bbd9b5a70a64d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/GUIA_COMPLETA_SAFEFLIGHT.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "6bb11389c936a9579330f26881a2838058d7202d",
+      "remote_blob": null,
+      "sha256": "ae64c5765ee4e5a078325c0db33c28e27d7a7056572ba31989e9d69a08745534",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/INTEGRACION_AGENTIC_MISSION_CONTROL.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7c28f5077d2f306c0775e814ff7418e21e09199d",
+      "remote_blob": null,
+      "sha256": "84b7190ff9e7f60ffe3f934b01fe371485696636a0b2c4313aaf74e670595aae",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/INVENTARIO_TECNICO.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "c8551280857750470410e726ff61950a8b5b5c54",
+      "remote_blob": null,
+      "sha256": "e374527dbb8833863a22be6867c6f805495619654325813fae52560c73f3515c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/MANUAL_MULTIDRON.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "0d34c252674c954e0cf4e3309cd12cf5a7c607d4",
+      "remote_blob": null,
+      "sha256": "c60afa7423e7d6aed1bdfa4091b463a31ef2b494c4d219204230fbbafad55dc9",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/MANUAL_WINDOWS.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8da9fa7927e6d7cf79307024615a3539f1c919da",
+      "remote_blob": null,
+      "sha256": "f8316cfebc24fb7671cc59744f7b2d24c2f754685fac23d4a9095d880d342ff7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/architecture/multidrone.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "4375563262ba98e8070abb719b3b85d7d0806dbe",
+      "remote_blob": null,
+      "sha256": "d8a762bd5636eba1459a21efeecb0148a6d03ba2c1c2e3c3922cd1b2be892c47",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/development/desktop.md",
+      "change": "M",
+      "group": "documentation-evidence",
+      "local_blob": "42eaa548ded3ffa96df3e1d2f71a2d382d4317c3",
+      "remote_blob": "35efe64cb69e677b576e902c115e417e0b4dc134",
+      "sha256": "182b113fbbaabd97cab353851091229fd61961a3341af8e0df4e67fac16a77f0",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/.gitattributes",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "5d2be8aa8d3602dd0fcaea7c9ba3da3571251bb2",
+      "remote_blob": null,
+      "sha256": "5eb99b63fb9a087fadba99941ffdff2b5a684b2d1310e7f4abf62e8c0eb23cec",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/README.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "4bea22bebbb1bcc1362bb078bc406dc535e399c7",
+      "remote_blob": null,
+      "sha256": "176aad383e765b65caa9099279e211959d89de689a4c04e1b93fd8542a4bcf67",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/SHA256SUMS",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "431bf67865ea0e120c6c101589dd26988b04b152",
+      "remote_blob": null,
+      "sha256": "9c5100cf8746aeff9b2cc6cdb0dbc7523099a823fd14979dae74213985282022",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/application-preservation.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "0331585e3ca79e6f2154c93e7a3fecb16bada763",
+      "remote_blob": null,
+      "sha256": "e2697344f387e2866640137701bae630b128a5fe55adab82c2568808c2503092",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/existing-builds.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "991cc51fb00c4d7c7d9c7e539d4cc8ee5c7b518a",
+      "remote_blob": null,
+      "sha256": "fb736360d28be953155e6697705a3add577ea90a150c525e6e90571ebdec9e68",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-fleet/02-second-selected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "c655bc8b63d7a11246ba5193500164a7d665697a",
+      "remote_blob": null,
+      "sha256": "77d0fd2a856f3c4c14ab7bb969c201f82a562a9d0a5c9887c0e07f5b6d07ffca",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-fleet/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2991413bd98241c0799c986cd5eb2f455e663dcd",
+      "remote_blob": null,
+      "sha256": "611f196999140b78996547205ab8740749c782a6539f1458369d7cf9258b94ec",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-single/02-controls-monitor.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "f4ab8011c6b1f91328a7366331e92b27d26d1625",
+      "remote_blob": null,
+      "sha256": "aba7eba923b2d0ed39506641eccd3c5e7038afa1aed74f9e31911ceacd3454a0",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-single/03-telemetry-open.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "455db80e5c6340d208e69362702888936f3736e4",
+      "remote_blob": null,
+      "sha256": "203213cc84bef776e88804ed3502c6a4b448277d070ecdde23c9c2633f1b9005",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-single/04-video-main.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "164aa67f0f0379d5df7708c46f6bc85e9e857430",
+      "remote_blob": null,
+      "sha256": "64490321f81a79d6271a57775c62255c928f8b8739e8f93449a204e8de2bf8ca",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/gui-source-single/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "a961eebab477bbd4afe3f2d0488c31152d44fd5c",
+      "remote_blob": null,
+      "sha256": "fbd40bf21fb4d2ca95a85f10e3c4176a237aa191dcd3cc29b8aaf72fff13e16b",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/historical-exe-e2e.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "0957cf9e26c70f9150883e9d7539e929604f778c",
+      "remote_blob": null,
+      "sha256": "e0be9fbea754b35a868597a5bee575dd1832753997076719feccb52d8a2e382d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/nadir-inspection.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8c451c88fc5580323ee79175ffd6d4646e4dffa1",
+      "remote_blob": null,
+      "sha256": "43019a52e8fd264f239f3fe4ebc96dcc96aad550764c1a86bb75da69466b29e8",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/packaged-runner-followup.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "14b84c1ddbe59fe357b3d543ff55921e6ec898f4",
+      "remote_blob": null,
+      "sha256": "1824df5462ac78bf857119e4d7c8d00cd1c71e81af6f010bd1f8e57655eee839",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/consolidation-20261129/validation-summary.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "94170916091f7996bae90076ab77e27dd6fe73fa",
+      "remote_blob": null,
+      "sha256": "ac3ad299034971e5bf25e512b2f36c1d72e2e0b0ad4c30ac6a66cbfbc2ae25cf",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/README.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "e9668ab9ea94ca9b18c59a84d9f1036924306018",
+      "remote_blob": null,
+      "sha256": "31acf9620c83bf11ffc78d50cec4a12c7b9a0c836b95da2ffb28f9f3d4d5bd58",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/attempt-prearm-rejected/01-two-connected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2b96691c9068d3e76b6a7352283f4dac5b945709",
+      "remote_blob": null,
+      "sha256": "a36ba0cc9f8352018f1d2a3498ebec26d293623581d22c3b2a0e87b087b810d9",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/attempt-prearm-rejected/02-two-assigned-routes.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7c2fa112b9e7fad2cac1dc56b76c7678d7f6ccf6",
+      "remote_blob": null,
+      "sha256": "d643c75602a60b8377a4086556e72d15d883f9d6fe18aad5302e1c432d76629d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/attempt-prearm-rejected/console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "01994a494c3f177e2d75cc14607fb55780b6e855",
+      "remote_blob": null,
+      "sha256": "e6356a4d858dc3249e13c207a8bf50ae9b704d7b36303687110ac5cf20ff7a02",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/attempt-prearm-rejected/failure.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "12f83410c878701851b978c84c1cb9c1d51ca02d",
+      "remote_blob": null,
+      "sha256": "3606fcbf87e3b9f53cdac802c23634ebc369f449c351b8b1d0ac143bbec67936",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/attempt-prearm-rejected/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "529d0d44d9a2ddfe9e5f337cf42461b1a48548ea",
+      "remote_blob": null,
+      "sha256": "a5c86fdd3cf22b744191f2089cae337e8ce4d8bc4e6adf2d458c77189530c134",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/backend-death/observer.jsonl",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "c8ed2488448f03210fbeacb2a03509b5cc9a4a70",
+      "remote_blob": null,
+      "sha256": "52567186ffc0fa7183b59998dc18170acb07b24e6b2adcc488a8249fa45195f5",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/backend-death/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "051fb0c90dfe2c2915bc5b55411d093f47dcdd09",
+      "remote_blob": null,
+      "sha256": "798cedb30acff5ef7eb5dbcf04a8625157774dfa49e8e17721947683840e43b4",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/base-protections-final.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "ca547270a1eb58395873bbaf7dad3cec52e83787",
+      "remote_blob": null,
+      "sha256": "273b4e01e0a21476ab0f3f92387052dd8c85b2ff1fbd5dc886a557a08acbf9f7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/base-protections.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "10583d95e970b692e7648932d26f0943d124660a",
+      "remote_blob": null,
+      "sha256": "659d9ea2136d5d39d42e5f88483ede5cdc8c56ccfd60cf7a28981b5c211416d0",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/clean-checkout-byte-check.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "d121f98f59d13cb27bf6da1ce3ffaa8ca0961adb",
+      "remote_blob": null,
+      "sha256": "137d4d9784522525e567803133035a09c44d8aab0b8a2dbd2d3d09f4d51dda98",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/clean-checkout-tests.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "a5e10d1eab3536614a5b49dfdb88bf937481a66c",
+      "remote_blob": null,
+      "sha256": "60421e4417ee18867559188c0a613d91349f95716aa7055b26b7831f1b45d7bb",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/drone_01-recipient-capture.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8da45af1e03555beed61b001fa685451d313ac57",
+      "remote_blob": null,
+      "sha256": "8e3a50e1c4a8cfd6054bbaedfe9516940dc9ba91e4a889799120f094c945b373",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/drone_02-recipient-capture.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "21c4bd5768dad4736f4765e17b91fc163416e87b",
+      "remote_blob": null,
+      "sha256": "f8e02e2bbcc132cdf70bc3fc00acbcd372573d81ead8187706b71be3280d6ff6",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/inbound-loss/observer.jsonl",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "3342c0d089e2fa723170cfb0d413ab22526a4b0c",
+      "remote_blob": null,
+      "sha256": "13604cab20843047ca2a122c154fe2d0e9177ddbd9dccaaafeaf9872582662a5",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/inbound-loss/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "59dd7118c83b47fdc0b3d49dd83d1317ab97ef47",
+      "remote_blob": null,
+      "sha256": "3633e8e7bf1149707e42175ac4a7445498c2e790417ca96b25f95ebbbb504120",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/parameter-readback.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "0ed34d87d5e1cd0bcb73ac41cde2b834fd52a964",
+      "remote_blob": null,
+      "sha256": "3114bb02556a2854fac0f2a1446ee753fea3e627ffaad24a640e10836ec6e17f",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/public-main-self-check.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "435564d514f51aa07d026cfc060a64a8db5f4591",
+      "remote_blob": null,
+      "sha256": "50daf56ae5cb9a17807bcf8e7502cf71c5f611c429c9ab044d9c9c8619350341",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/public-main-tests.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "b0b910d4f34ea008432a301315eec9b310a2c73a",
+      "remote_blob": null,
+      "sha256": "40be742e957f4dfcf2ef3fe828d71c78b66802701d85eea3a97000c46dac8f60",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/public-main-tests.xml",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "06b2b007f98e0a1859d8d5f736d3c5d496146f63",
+      "remote_blob": null,
+      "sha256": "320ea84836b447d13a1c1c98b49e6de4670649a537115c2abf89c49554e8ef25",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/publication-audit.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "9353695f9f17dfc38a8897a3203aaf50438fe970",
+      "remote_blob": null,
+      "sha256": "2c8b03c3dc4680bad8bef822a8dc162f9abb9e8f4f2a05d58b8ad865161eb95a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/source-integrity-audit.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "461c56f16508d6e0b2a5871c85d1636d504f5158",
+      "remote_blob": null,
+      "sha256": "d26a7b27474569f1017eed2138c5e4f121d864a67e7f5c0054b8b8175a6dded7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/01-two-connected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "99ba8a805d4be8ad0d05622d34127210e70d1e94",
+      "remote_blob": null,
+      "sha256": "dce405c7478667deb379769120437feeec23ab17f941ea68df2aa9c1824d88ea",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/02-two-assigned-routes.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2e020d5bb882f98a695d7e581d2bcecd1b618d44",
+      "remote_blob": null,
+      "sha256": "eae01731a382649375fa280ba36e8a88a95d5b4bc6db19c0af89b6d123a7e6f3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/03-both-airborne.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8abe9813ce2068674354cf708157227e81bc6feb",
+      "remote_blob": null,
+      "sha256": "7df45f0671fe68fe059cfdb933e9e066f01a19197bf28e13d5a129555844c24e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/04-concurrent-guided-paths.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "bbf376a60974c3f2dcda2a49abc24e0b2203980a",
+      "remote_blob": null,
+      "sha256": "e6c647eddbbae7ef0870375ee69d5665acc8e00c4c3f8eeabd766aa0bef34364",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/05-both-routes-completed.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7ecca84e288a112bc45efb80032cd6e97b6f44be",
+      "remote_blob": null,
+      "sha256": "c8bb9af5058adcb8d2c7235ce76e943ac3e70a80d6ac528535f6b9f743201c3d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/06-close-blocked-links-retained.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "426bcda86ea851488f4928f612afa4a13b16d8c6",
+      "remote_blob": null,
+      "sha256": "0d7a142990e8154fde94213fc464406b3564321b76d596811665e8dbbbae0ee2",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/07-individual-disconnect.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "d3ef3ff825c87af85b662dd8b079c61288619606",
+      "remote_blob": null,
+      "sha256": "b17d544fb757f6c67099754ce6b478b106a6c3f1b8e4b758fbcf49f1f1cf108b",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/08-final-disarm.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "cd442d823e5a0cd811c6d1c76a54d1ebb8ceeb4a",
+      "remote_blob": null,
+      "sha256": "5f66440d46fbcb5dc3c434ccf27864cfda4db75e3772cb5b0fceaa41764535e9",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2d472c9a9fcbf0f79d4c3a5af233fd086f5b7e3c",
+      "remote_blob": null,
+      "sha256": "db33f1ff054c799a04b01c75bf135037430328073dba906d044e1b89d6805687",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/drone_01-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "e6f482886c560134b435d97b4670665f2480680b",
+      "remote_blob": null,
+      "sha256": "5e6d8a55a0034e7c88bb0ee00f0afd35192491acb35e03e911efe02fd19b47c1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/drone_01-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "5314c3264974c04e670ad7fecda031024641f8b3",
+      "remote_blob": null,
+      "sha256": "a7d3639dcd93badc076a17d470715812c50c613c03cf9d7bc3f4b2a9293eb35f",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/drone_02-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8d959a8ba5cc4c0472733f4fa7dc9dfb61c49b04",
+      "remote_blob": null,
+      "sha256": "434c87ff3930a901a6c9d66feff3c07290b5cb7e75f5a20904ce1ace56ddaff1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/drone_02-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "80b323f5651c73248bc7cc3205134cbd0ad9b2ef",
+      "remote_blob": null,
+      "sha256": "b7030fbf39ee7d05d71238df543bda55d16abb4dd858281fc59f6e48bad23a15",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/speed-before-transition-fix/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "b5e5f479a4209d9b73cc72eae2e8396eaa804a62",
+      "remote_blob": null,
+      "sha256": "3fdf55d8703e12706b46ba586d535d7193f540255ea268f2da547f28b041e1dd",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-backend-lifetime.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "9b5ec4617946de8fc9dca396e53b676ade84fdb9",
+      "remote_blob": null,
+      "sha256": "c7d0afd8e9be263da199b1b84523bfd645a7a5e87f6e4c1b81a881d40daff6ea",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-before-backend-loss.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "db53669278b488cdfa45e16cb5c810a869cf65e8",
+      "remote_blob": null,
+      "sha256": "3460a65d85bf02cb391a9932aeddd8473bcc8bcec7d2db1367e6e648b7594dfc",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-build-report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "1eed017be3634368f1dc48bca2548c90aca301dc",
+      "remote_blob": null,
+      "sha256": "bf75baf3de1405ca8a2c9130f6f60e8b56e4ce72f898595d91b830ff5d373eb8",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-build.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "72831078e41286fc361ee7be5a1fb1c7aba5de85",
+      "remote_blob": null,
+      "sha256": "2890366976b0e3287df27755227240cd2b717609fd75d5192df7364e3d1359f6",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-environment.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7129c1471e4499c596d40d3db063a74e78cfcbec",
+      "remote_blob": null,
+      "sha256": "520ad7ae8185783788fe9304ab5a1b2ab363477f64bb849af3b589a594d8ea74",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/01-two-connected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "60f339bd759c54fc1e94cd836ce0c4a4fa5dcf97",
+      "remote_blob": null,
+      "sha256": "91efed767ba04519d437ca8ab8d11a1d25757686d4dc9c6bc9a1cf99f50627bb",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/02-two-assigned-routes.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "192bc8c99091948c7c13fe10392da90d72cc4f12",
+      "remote_blob": null,
+      "sha256": "fd2cc45e9fb4ec14177b8a8e5f6358cf6da8ced4f37afa3cd7578c77a775197d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/03-both-airborne.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "31279bf65ce6f3ab7f9b76b4acca958eebf94691",
+      "remote_blob": null,
+      "sha256": "012a5a90d18a7386eceb8fccab903bf9e587ebc468b270c6c16b38fc531dd345",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/04-concurrent-guided-paths.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "af45994342a38d09b4fb4620e6cb1e5a143985aa",
+      "remote_blob": null,
+      "sha256": "0612c198a747219f3078b8cffdfacb821e2c90337ad20c04b6a8e5579177027c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/05-both-routes-completed.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "171b4073cd6d9344bcb8c2fbb28d043e98f9350e",
+      "remote_blob": null,
+      "sha256": "b47a79778adb37b61b9d8886c808917c8cc93c19a9bc557ca93a978bd7df00fb",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/06-close-blocked-links-retained.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "88e79abf39ef0f226413370e13111fbb5b54dbc5",
+      "remote_blob": null,
+      "sha256": "991a43702a8cde7bfc0a81e46fc5ef75b1f30860c477f651ec781a98022b1c21",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/07-individual-disconnect.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "4a82bfc9815d336c4653c5429ae83bb7f6570066",
+      "remote_blob": null,
+      "sha256": "ecdd0bb222afb57d851d9967c6c6a690b5fd9e903ac33a87009855bb4bd609c3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/08-final-disarm.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "9e27efa37c0a2c0fdb00ed9dcfb621ef150ec669",
+      "remote_blob": null,
+      "sha256": "255e715075ed0b86327c1575512833bc56116c8a0208aaed51f2f1bb49a4b16c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "98fc13b68e66927a60ef3e5a3be5f82e9106c456",
+      "remote_blob": null,
+      "sha256": "97ac597878360b35fde7f07f4dddb3adcb4eb8fecd0fd1eed26e1176a2abfbd4",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/derived-summary.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "d5bb06fde1aecd54d49e0fd19d56a5e99f927c1e",
+      "remote_blob": null,
+      "sha256": "c5a1e795b67e23de75f9bff213b903b9f2cac24c14114d8a13f0f62816a33f80",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/drone_01-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "cd28d3e5778caa7bc675cab3eb7943f962bd7139",
+      "remote_blob": null,
+      "sha256": "06010aa594313bb5915103374611f50a57b06b1aef42cd3dd890fa398ac2c25e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/drone_01-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "393a21061c3b6b5b8f1b5130f934fb73546b5087",
+      "remote_blob": null,
+      "sha256": "dc5893be3b408055bee3c7057ddcd09614bb99e994cd79678cc6b809c10cf8b3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/drone_02-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "d8414dddd0a611e089014be5e35f1afb0595b467",
+      "remote_blob": null,
+      "sha256": "91d7a9379a17f7907fa8f4761b288b4487fc0744ef244a5fce0dc742093ca4af",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/drone_02-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "0f4257114a78d8c0fe7efd382d9387b67f4b0641",
+      "remote_blob": null,
+      "sha256": "0a4b568771ccf928e7ef1559bcd7cba1ba768d9a3a60b77b59f08a0bc6a568ba",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "01f706a951b0947c6b2da9675683fcf427ac6993",
+      "remote_blob": null,
+      "sha256": "326e0c1638a8db99f9ad7c6f9e1fe5b628cb5b047efe221183bb27052ae14afe",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/speed-and-altitude.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "fee51655379ff508bc12cbe9770af8dcbb80f601",
+      "remote_blob": null,
+      "sha256": "fee993476a46fb4878694fc6a432ed977191308e73c8241ab471ddc6cbb57b8e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/speed-and-altitude.svg",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "5fc0ff43d34e7b6b60a1d7def0bc6d6f8dd7a2ec",
+      "remote_blob": null,
+      "sha256": "94d9237d44d375632865b821486616380d5305067ea94369befa9b8949ac735e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/trajectories.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "b2e12363a8f3174da553a9a89245065d9e6dc480",
+      "remote_blob": null,
+      "sha256": "08d007a6f28263976e7c07ce704c3f89614a78613991d5614a7293f033fc407d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-final/trajectories.svg",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "55bc438e87e028704ed2cc0d4596f7498c4b331d",
+      "remote_blob": null,
+      "sha256": "9de2ed889f3f794e83cc41d62d57038c5bc5cd181db5896dc6a68348e89d62ab",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/01-two-connected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "41a229abc570d55fd0f2d25c8efb9d3ab19c9d06",
+      "remote_blob": null,
+      "sha256": "89256a24b99959ae69ed223fb064ba237a569d5fe761b8214022698bcc7a87e9",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/02-two-assigned-routes.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "ac355947c6d1841b74d2747e3c4a4bf29b6cf730",
+      "remote_blob": null,
+      "sha256": "972fa7f875730f0dae82b6b743ba6ccf00ec41fffc51f3a5087198395f5a64e5",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "bf71983b575c632523c760123e5c87db769b29f3",
+      "remote_blob": null,
+      "sha256": "9f181f8cd9ceff3f53091781c67f01aece4231932366dc74b998f80c1ae58de1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/drone_01-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7bfe1b04c31a529c97c4fa41e325a2bdea5a12c8",
+      "remote_blob": null,
+      "sha256": "40de7e5d3fecf1dcdf31ef01f39fdcc57e1735f748d0d4ff7b82ba16bbe0432d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/drone_01-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "72e5f2ec84ae7c22169f64ed8c797caf73b88472",
+      "remote_blob": null,
+      "sha256": "d9aa826c6a591ee2f6a09eaf6d502a24739288420017b15843b6cdeb4653193c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/drone_02-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "b2877ef437437fe170f1c7feb25d3afbe66f14f8",
+      "remote_blob": null,
+      "sha256": "0cf5b03b5b068b7c08e803ca6c9e1ffd62d11413fa319ecb5dd30dfa2cb42c57",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/drone_02-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2c2c4c57a79c18502ef59cc9cb1d6e9c35e4dc47",
+      "remote_blob": null,
+      "sha256": "83974a7ece63eed124eb42c4752de4d940d76205efde3a26538d604c2efc058d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-fleet/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "42a99446cfa218f77f6d89fb6834243da8ba7708",
+      "remote_blob": null,
+      "sha256": "c0658414e7c8161aa3ef0e371ea5494ecc313651fa21f88cb2729204dc123e14",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-self-check.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "85c86c3e2554525d20b78598e01629b2131db32c",
+      "remote_blob": null,
+      "sha256": "c56f2f1f142681d7dc69eb73ad14d914f7a79c2fbb6540ed43f3cbfaae62074a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-single/console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "06a6dec6507bfdbcdbf824725c3aff99e4d4dcdf",
+      "remote_blob": null,
+      "sha256": "a7bdb14e81ddd3e1b2348dc622814d10df261469f3516eaf2b9874d37b179d42",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-single/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "54418739734a8b544e39baa606b67a9abf6987b8",
+      "remote_blob": null,
+      "sha256": "8e4722210fa30867937aef26d090144f79bdb25f7d46e5123fdc3996f5952f54",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-packaged-single/single-monitor.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "ab6cbdbe975509529e848398d92ec42ef6ecbd0d",
+      "remote_blob": null,
+      "sha256": "467ca70b81ff1a3e65608871241ae5cc4659f202115953abe05364f37ed82eae",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-stabilization/windows-regressions.xml",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "5f5f653b6c2803485df463525d288c35bb9324be",
+      "remote_blob": null,
+      "sha256": "46e51bc436006c98dd9a467d2ecc567b86cbda35a1ee3248dd87b6ed899013c1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/01-two-connected.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "5addb3fa52d3c55b8301c703351a46cd93e6aa82",
+      "remote_blob": null,
+      "sha256": "f1b76895c7f3e8a9f3bfa93125ffbbeeb2281a9c65ec12c3ec102debe3ec554b",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/02-two-assigned-routes.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "dbd8699faf7e62f73fc95f1081e5927d29ef4786",
+      "remote_blob": null,
+      "sha256": "14ee9bffffb765413b5096c377211a4a1236235a5612b4a44c2b7fc5b85869d1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/03-both-airborne.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "1807f846c3623af7f8b9e6fe221ecd25199d1d61",
+      "remote_blob": null,
+      "sha256": "eac54816102ea1606f8e42842c8f662fbba1de072c4c227e207b74348a6d1734",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/04-concurrent-guided-paths.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "fe61ee2e998098476b41e4679278038be2a050fc",
+      "remote_blob": null,
+      "sha256": "21a9b773adb8699a4c264469cddc2f345a45846cb849e33d22f9d3e157628a72",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/05-both-routes-completed.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "1c86934ce9074ad904934990c99b09554119f0df",
+      "remote_blob": null,
+      "sha256": "18ea3131d234976282e1e904d10291e472b46daa3771d83aebde75cd3dc80009",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/06-close-blocked-links-retained.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "a75693d5a64b66790dfb2871295ac131c75c812d",
+      "remote_blob": null,
+      "sha256": "c2dc5ccfda5601a5f2b282cc53811fca6a84b28b0b281f9ef6b29a58792d501a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/07-individual-disconnect.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "26c2f12b4c26b3e888eaaa60a6214225abb03f8f",
+      "remote_blob": null,
+      "sha256": "7f9888af8123838af8a305e41c99b090c052759f274d3b0e2871ba5b96724663",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/08-final-disarm.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "3ad4fa547e370a4c66533b59fa2b1e08e14f52dc",
+      "remote_blob": null,
+      "sha256": "7bd02a082445289082be6ba03fbf916b9f8dd46c5fc8f3a061f826c860240948",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/drone_01-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "dbd8d66fe9f11df7804e8c89a5dc152fe77de71b",
+      "remote_blob": null,
+      "sha256": "1bd9a2d096870d2a397f6afedcc9c0a4fd39ed9656340de19b567449067ed819",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/drone_01-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "c7ece5a3876db272e02c471b875239476ab46bc4",
+      "remote_blob": null,
+      "sha256": "a2cc5c43d4ef0dd339183909f2ca2e3df3717da0a1aed2e933085c552e3fcbd8",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/drone_02-events.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "497ebf04bb698127a6bd010accfcc13c56261be8",
+      "remote_blob": null,
+      "sha256": "f959731e6d8e47a7f73b03b35526706e9254421dabcb7fee9c92f00cfc00f196",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/drone_02-metrics.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "dd27d90e2cbce64d1b8c7f15ed57c0a88d060a5a",
+      "remote_blob": null,
+      "sha256": "c58068ae1db6f8a6c713d0347b9b30a187f2fb0b858a2b7920a433cd76169266",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "13debc2b1134b79e511f3ee368d3777919e34230",
+      "remote_blob": null,
+      "sha256": "501a9fa20f416e4e2461cb5849e6840cb155d260f8f8cf6766df91d304e5f83c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/trajectories-and-altitude.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2f4694070293e7f92cc340226e898009cdefecd8",
+      "remote_blob": null,
+      "sha256": "1940cd0cc1cd1e995a655ff510cccae59a8b561b9c2eeb062b2c329de7d82616",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/trajectories-and-altitude.svg",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "15819f425f2410d47fac7a91b5530e1bfb91332c",
+      "remote_blob": null,
+      "sha256": "7a9d901a74beb6804c52c913fe76978a39444b5c15a1d255a88ce39c85fa2e26",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/README.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "cd8f3284f813b270825351807ef29145420d7b29",
+      "remote_blob": null,
+      "sha256": "4e05b4eacafc2dc73fe937ff97bd3a808a168fb01d2045405e19ce479d4921c1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/base-protections.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "de9f86b02eee21cf1d0617790efd12f4d1e3d38d",
+      "remote_blob": null,
+      "sha256": "65dd2b25fa5e0acd2c2606ef92875959b1108cd3df2d0c79cbf84cf0890426c3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/isolation.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "1e0e32cca156a04e00b8319499ae524ca7f731e9",
+      "remote_blob": null,
+      "sha256": "00a3fd45563380effd07ac74222fff960e9b7756259c5a87a927246cc5cbadf7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/regressions.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "aa455ac17b5b7465ceff5f1c365ce05ba84792e7",
+      "remote_blob": null,
+      "sha256": "054f0a9ecdcc33b96cd4f8e590304d9259cf13ffc0441a0ecf14b44ad0785f37",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/source-manifest.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7e2b6d1402f46033815bcd21e00ef2b356200d3c",
+      "remote_blob": null,
+      "sha256": "52b920dba51700dcb0c8d541bb089f3af6640622b3571084edc73ce6538ca5a6",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/02-synthetic-authorization.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "d81f98af76d343cec840819e0252351d441b5c44",
+      "remote_blob": null,
+      "sha256": "da76ea9452c35bf6b78ff5c055a35456009cb62a63f2de20f23bc584adde1793",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/03-synthetic-two-paths.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "3e1d47409de7ab95eadbda0074f85dfe6a69fcc5",
+      "remote_blob": null,
+      "sha256": "5baba53cc16156a756e731e914cd8dae6068164af04e93c11e51b6ebc2d8945a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/04-ui-reopened.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "23b91b06eb08f26e39aa2daabdcbcf7e67d26a36",
+      "remote_blob": null,
+      "sha256": "35b4bfe8f33901db6bbd7e3267a736cbbdefa748d9c6dc384413585fc140ae02",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/05-windows-native-two-sitl.png",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "cca0cbb92d42d7e2f84c50f8019817ff717bacc5",
+      "remote_blob": null,
+      "sha256": "f96c0385bdabb8bc0285cdceea6cfe2d7ae08516f90885d416a1bd5f76fc4538",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/README.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "bda9ac94b1dcaea72a119d19dd331c6418a291a6",
+      "remote_blob": null,
+      "sha256": "cfd9f1010b942c2fb0dbf4ca28a7c621a8192a5e6932cef6d97057d347f4ee55",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/gui-report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "3d4bfa55aee40d71d3b15b548ccbc74cb149ed6f",
+      "remote_blob": null,
+      "sha256": "4d2fc3b7d8688a8d6ba1b8d7533996d08e56b9bad195f24b92ec95ffc1b979ad",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/isolation.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "e597cef5a0f67b8627ee7e53479692764f5517a2",
+      "remote_blob": null,
+      "sha256": "e57be2890ff93e89c73a1bb983deb8cdbf358a93a863dfde299ea86253e3e2ee",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/linux-test-environment.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7c605a03960ec1631229e9af187e8c58901a0c0d",
+      "remote_blob": null,
+      "sha256": "90880f2dd657ebe94590bfdab41df2cad9568279e36e56a897c2047073f8e407",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/review-original.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7c414a7e8ec9bfe6bf9e551d9cd660e2d17a357f",
+      "remote_blob": null,
+      "sha256": "f3e5ce2065dbaf3917ae12074df3c0ee36a297ad2e97dcf9aaea50c63804a4bb",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/sitl-console.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "643e7375d3cd95044d60aba102a3f0bdc3ed3959",
+      "remote_blob": null,
+      "sha256": "ea55313b19fbe54218fca87f1d4a038da24b98476fcaa238088e00ae77b9b306",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/sitl-logs/drone_01.jsonl",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "6741bb5d3c1c6ce01d4336eec3cfd816c7ed9ce3",
+      "remote_blob": null,
+      "sha256": "e13ae2326800623f49845ad5c869c8f997db9fe2c8fc6309d77f1c6bd64c92b4",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/sitl-logs/drone_02.jsonl",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "c13b6d7ebd918954d9f73743d6469534a9e96898",
+      "remote_blob": null,
+      "sha256": "a6418766af73728350cb3f105255a79b1638c6d1ac07c279882bfb8dbdf316c9",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/sitl-report.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "8825bc9acd6f9ddbc58bbc033c7ae1dde4d969ec",
+      "remote_blob": null,
+      "sha256": "d9b5730317a8c720b8806614fe10336459f2f3fcc290fd94827e0bddca495723",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/source-manifest.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "39591cb53b7a145324f728bb2e7571f98c795b2c",
+      "remote_blob": null,
+      "sha256": "28d63811c013343c2060ff57c31ea40c072ed92ef9413f4d6bc29c7c7edb5672",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/test-summary.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "4a5438f62fefc39e7a625729e4ec8107233e331b",
+      "remote_blob": null,
+      "sha256": "4cbbd5c2379e31537bae57fc1fac7adc0d116f8537ca00435dc91e420c4d0904",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/multidrone/windows-smoke.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "ed754c4cc2645ade9510f6f6d25a8f280406c1ce",
+      "remote_blob": null,
+      "sha256": "934a0508711111497ecc95442ee414f5cb24ca3ba151cd59fcf17a54c193e1ea",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/evaluation/validation-matrix.md",
+      "change": "M",
+      "group": "documentation-evidence",
+      "local_blob": "fbfbf378bbdc13d7c4ae4c5792083af7d91d80e9",
+      "remote_blob": "783585ec7a244f1d23aef1e103079f753e9b0234",
+      "sha256": "7ba62e4a667807214468465358488d1eb3d691ea8e0ef16ccd68af7e5e07a74e",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "docs/integration/qgc-plan-compatibility.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "251e9aa609f666d48b2d370f5c8e397058e41b6a",
+      "remote_blob": null,
+      "sha256": "6d56e0cf31273846086cfeae9ba5a1601cf993c8b5e6aae0dbed1e71db9aa073",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/integration/sitl-producer-guide.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "db7cf108144818a75ea295b9742b617596612289",
+      "remote_blob": null,
+      "sha256": "af6c6a5571bf944351993cdd36ac8527a8be455a7e1282be6a903721d79f8e39",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/integration/supervisor-view.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "6462c8b6570140672d74d28d1363c10f61f9394d",
+      "remote_blob": null,
+      "sha256": "15420a441c6fb901a1f54bd49de0acb6faf29ea17fa1383b454b9df1dc99fa41",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/integration/tfg-readonly-contract.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "1ed2a17d900396f51c3b1861faa6c3694c9af526",
+      "remote_blob": null,
+      "sha256": "bc72768c5817ac997d294354de9960af46d73c459c2e21c9dcc68723539654bf",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/operations/delivery-comparison.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "88ed4d84cd540ed2ebd667dbb7a8bac524c2c8d0",
+      "remote_blob": null,
+      "sha256": "168bb4a6f82a330daa4c99c0bdfe13db33ba6362718b32c3117b56b21eb6eddc",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/operations/multidrone-windows.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "76d3a6d904f95af48f648cac09d6de85423d0669",
+      "remote_blob": null,
+      "sha256": "a0eb5d20d21c0f4b44125bd1c9597285cb8f7df5b7bf464ce9e72d8a47714168",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/operations/single-view-visual-validation.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "7ff22d5580cd2d5a41d841f97d4e13bec2a2a724",
+      "remote_blob": null,
+      "sha256": "50eb6beb1668226a705168d38cf2b8283e59ec953cb7a7b21616ac7aeac2ad23",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/operations/source-publication.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "2e2ea22737f7b0a8681460dce1b67998862a358e",
+      "remote_blob": null,
+      "sha256": "152e3f0dba874852fe1e4c7949f03cfa458d83c4ebbc9ac848b22b63c7681af1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "docs/operations/windows-student.md",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "799253c43102a5b18b9285ef7b1a68a02dbf12dd",
+      "remote_blob": null,
+      "sha256": "d1192c58db0ccffbaf8c5100cdddd01e7b6fd28708a703e603ceeeb4e9beb96f",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/CommandGuard.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "e3b160ff3272d260538258e1f5be75a2ab48101a",
+      "remote_blob": "afeb22ed459e233af591654c7ebd0792eb39947b",
+      "sha256": "f1a3665c515d8985aaadf42f3382a11474ad8ef7007e79070f141d09ffeab8a8",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "models/DroneConnection.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "0333905d98bc8599992d1298277a8111c845aa77",
+      "remote_blob": "a26c9c423d69257043e2ef415dcdf84cb153c76a",
+      "sha256": "1460ec7fdec642707e06780d190f9cfb777179dcdb6493c8e11a812bfb03b1fc",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "models/DroneManager.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "12b8ff93602506d0f8a3d6215eca432f6909fc4f",
+      "remote_blob": "4778f37a4dabb65a5edce994df33ad1166b30101",
+      "sha256": "62edd10bca0adb1c307d37a39d8f71663797d575dd5bd0b0630655f83ca4970c",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "models/Fleet.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "7ea8c446a6144a53c277ebe9ce66c036745d8696",
+      "remote_blob": null,
+      "sha256": "73d0f1fd7cdc0fe09e7bb5db7b01d8b0784c0225248252314bb8264adf6ef3f3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/FleetVideo.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "d2d763e72a0cad0eb115ea05adaacd37f6323a47",
+      "remote_blob": null,
+      "sha256": "1f54203c388fdd5b73f3c0e70dad25fce2b3abd0eebdcb0d136a08b173592a52",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/FlightConditions.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "41841a3616a325ae344ed2baf2074c0c832f4134",
+      "remote_blob": null,
+      "sha256": "bf350e96a3ec3d81f7814dce65f1d64b1c6eb5086be27367c5d43b124a6b9938",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/IsolatedConnection.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "7b2a357f9a36f905888abc3b6aa3db0109fdae9d",
+      "remote_blob": null,
+      "sha256": "a72c1de51b59bfaa22c34f5c159451ac698912c867eacda58d4f91dab6ac9bfe",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/KeyboardController.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "710d564d2c93c09697cd409f5bc0a354d04d19f1",
+      "remote_blob": "5df6e233426171e9e503884a1de0ba8101582d53",
+      "sha256": "f346f6ff286c4c2a2375f0e792f33d409338dc4434f70035c6bd85ff61986c53",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "models/MissionPlan.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "f8bde5b1600833bc39b4f6b4bfdae1f8a4ebf6d4",
+      "remote_blob": null,
+      "sha256": "d4d39800287fe5158c26d7012d97c908c47f0f6f74ea6c1fb82f9c2936595848",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/NativeLifetime.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "41bff5bb523114834927b84c0a2142cc581d9e00",
+      "remote_blob": null,
+      "sha256": "806f1c029d8dd999a7f2b9bba5a96f46cebbb95e926e4a72b42fec9f9d27a29b",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/SimulationProvenance.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "f33fc5493ff03f9d49a07874c448ee6a599bd26c",
+      "remote_blob": null,
+      "sha256": "e773453bfefa0f93fcbf79d16e1cacc3b02f37419a44de34a9ffdc51306c9efc",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/SitlResult.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "99a1915d34a1930e6ef2ab6b3a23dd285e89d75a",
+      "remote_blob": null,
+      "sha256": "0e7cb772a2d7b4f560149ad17e0474adffc0f59725ed793364abc37a9af0621e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/SitlTrust.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "217bb30a5f72012908d58eea8f237b025d162c78",
+      "remote_blob": null,
+      "sha256": "7c4be8e76475911047a7e3d14115ec19251c37bc73e2a6318423137916e18a1f",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/SupervisorFleetAdapter.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "7e14c362acba7f0261384dce820abe5f64509951",
+      "remote_blob": null,
+      "sha256": "49ade93d8b82510886daf31524a61e94b0d915054188d24bc3333a453f7d19cd",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "models/TrajectoryController.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "e10ec2e7ecff2b6b133c8e213ba1425e1f087ebf",
+      "remote_blob": "71ed84b6ca3c0305d49192396ea03c0a88501079",
+      "sha256": "6bc109e3562bcbcbf7a45f1b8cce81d222034c730fc0d5ad27d01a9720d5cf3d",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "packaging/desktop/SafeFlightDesktop.spec",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6456b03bc62e70ff63b72eeac5511f061fdbc5fe",
+      "remote_blob": "8f13a59e8caaa46e867aa26c8b395375c16f89df",
+      "sha256": "0695302d68fccd874efd63c4333b3dff85180a687226e8755fb38274ee401153",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "packaging/publication-excludes.txt",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "082b7adfa0b0774d9f45c7eeb90be738c1066850",
+      "remote_blob": null,
+      "sha256": "e705bb8a0887fa8b1cc35ef5a16fc4a8eda869f60d3b1b660abeca0f585979fa",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "provenance/initial-source-inventory.json",
+      "change": "A",
+      "group": "documentation-evidence",
+      "local_blob": "b216b28a55b6f624065551dcc7037cf83425805f",
+      "remote_blob": null,
+      "sha256": "d69de583bec4264c2d5f1dec99958e63144a41dd7d7044d34193ef3ce49d2b66",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "pytest.ini",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "54969d83bfc0ff2c8677160e331ee45057be39d3",
+      "remote_blob": "840f7e05d4a7263c57767bc4c04ab34fcb1d9fc2",
+      "sha256": "6527888ba8143d17a4c3538f1aa5ef71666582124951b7fd025965dc1b544439",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "requirements-windows-py312.lock.txt",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "9dabc5c4bf66ef0c9221b5d966503b6a463782c6",
+      "remote_blob": null,
+      "sha256": "4941ceb8a9f10324c54d87d561d599471e381e1fe3f80e8473e05e791447c277",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "requirements.txt",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "29804389fd2b7653447e8654faa72d8eeff689ba",
+      "remote_blob": "a199bd28f2a5184c8e426b3e00dd17bde38aedf7",
+      "sha256": "070731dfc78c55d8d3982a8b1d38e8bfae4e4f5e489bd3fbc27aca0d40550ade",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "scripts/check_mission_compat.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6cc58a4f2f8c27cb7e497dfc6a3f87bd7ae12b11",
+      "remote_blob": null,
+      "sha256": "1efd6b5d9e7dbdf2e1cbc6e93d9eff21dcf23eb9a26eb0d4f7479adb65fd344d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/export_source.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "3dddbc77e209177a3cfefaae219aa6d862d2ff26",
+      "remote_blob": null,
+      "sha256": "9e00178f4b5aa73c0ded988ae82099e75bba6d2ba188ecf53ffcb7ee67c8210c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_failsafe_probe.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "846d0bd1db32a7e45a570cc024cb2346e90e7123",
+      "remote_blob": null,
+      "sha256": "3ec38e6eaed8f648fe12cfc8c9c5e6a3967f8056508e926073fcf8301cfb6893",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_preflight.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "77b7b56a2c8608816706e2cc854492c1998637d4",
+      "remote_blob": null,
+      "sha256": "0abc32747326b4e570d73011bbe1705d442147026b2ffa799e8b6282c661b56d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_sitl.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "5e558da038e11bcb124e1f57b029661ec43940b5",
+      "remote_blob": null,
+      "sha256": "b573afd64ca27a44967f4ba2a109adf1a11ef71c1ae0686732732360dfe41424",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_sitl_validate.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "135d3e6edb7f282a53ce2e2fdd4b0c0ae90af175",
+      "remote_blob": null,
+      "sha256": "b19654fee40827def1ed86b1035964ad2eaa9b7dea2a3b78f72cfc0e8d4d2ade",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_synthetic.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "b89895ada482872ce824ad90fb26d63ed4cfb3bf",
+      "remote_blob": null,
+      "sha256": "bf6b1a6a214bd8351e34ca29c710e3d62203197ca97b35c9b980446acbf3457e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_ui.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "1b640c8c28506c920add9ee971bc7c704f8fdcc5",
+      "remote_blob": null,
+      "sha256": "fda18ee97597840a7f0d3bcc37f38c4d0461768ccd93c8f1ab71a3699194ddc8",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/fleet_windows_smoke.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "d35cdf106df7966bbee407a39fd9547e6729608d",
+      "remote_blob": null,
+      "sha256": "31ee98b6b00e9e539e8605922e02e71e3e34348d626463709c76a2c3b294498a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/plot_fleet_windows_evidence.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6bce8cf65648fa99b4d31bf6a9656a22ccbb57e0",
+      "remote_blob": null,
+      "sha256": "4b44778360708c7cfece25461a8a15ad80a94724ce1b107a4627ac4eb3296810",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "scripts/sitl_observer.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "01ab5cca94c31eead4cca5c5ee40c4dd87bb4b9e",
+      "remote_blob": null,
+      "sha256": "cd92af5c768b32f45d4a08b26056d6b8a38a7e10a19c912187a36592c686b0eb",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "shared/README.md",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "62ac2fee0eefe3c741ca87ee72353ea99bd3c421",
+      "remote_blob": "00eac3379e0de174db97095f89bd17d9cc3f9f96",
+      "sha256": "08b314a64fb79960127396374a5e9e34b777a25ff87171d55e9376b1f9e3a658",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "shared/examples/sitl-receipt.test-vector.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "bd7cd062b846152690d5f5dc49bca7e5de6743ea",
+      "remote_blob": null,
+      "sha256": "462d8b9b416a9b30d9c60ad7bdaeb2268036a6d9e3e438813fddf0e9748a2779",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "shared/protocols/sitl-result-contract.md",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "0e7b8f1247bbed086df17853bb2e8cb8b8e6d677",
+      "remote_blob": null,
+      "sha256": "7fe649449544796ca10b0a633091012ff61f8898ae40cee05532f08d4af530b3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "shared/schemas/sitl-result.schema.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "58ca2c3e2a74357e576a7fd36780b7e390076b29",
+      "remote_blob": null,
+      "sha256": "69b62f79afb5973ff798a7b9a5f29a8cca35ecd23cd94ce6dd654fa2a39c958a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/missions/arducopter_agent_export.plan",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "0d2fb723b6ff5ceb1afc6415668f53f80205a4c2",
+      "remote_blob": null,
+      "sha256": "a1464d923c07d8f773f75eb3eb9e62c6e485258029e72ff06a8f390922dcc70c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/missions/ardurover_waypoints.plan",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "75992e25d131328935574006de2fc51a5f69509a",
+      "remote_blob": null,
+      "sha256": "fe6c9f817b333adf9faaf087d402ff9a91bcfd41f454b0d30442765e764e2394",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_fail/evidence/executor.log",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "ed1861042a09100f0cc030b9d20307a28af55942",
+      "remote_blob": null,
+      "sha256": "0332aeda33e2c242760bb4a5bebcfbc565e5c8ddc96c47b99f0189b5af2945c2",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_fail/evidence/mission_readback.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6a1ff773e6bb66acc2ed27bce7c4d27a3a40d6b3",
+      "remote_blob": null,
+      "sha256": "d5bad504785f126058dd4bd7c576603bfe2f4bddd4cdefa6098b3abf9aca3cd7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_fail/result.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "a70b4773f4cbb60def9e8a5eedef42945123c323",
+      "remote_blob": null,
+      "sha256": "594cc8d1a83d2fa52b415f7d56ee85b03f6d464d46a96b633e8edb42b45a07bf",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_pass/evidence/executor.log",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "e97450a1318c88b45a24889ffb1d2ad8f119a368",
+      "remote_blob": null,
+      "sha256": "159b60ac33621ec594d44665e7d5d593187c6442cff53a879df9e206c0a2a5f3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_pass/evidence/mission_readback.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6a1ff773e6bb66acc2ed27bce7c4d27a3a40d6b3",
+      "remote_blob": null,
+      "sha256": "d5bad504785f126058dd4bd7c576603bfe2f4bddd4cdefa6098b3abf9aca3cd7",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_pass/result.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "87e0d09276cecfc3962b85d035cd788368600b9b",
+      "remote_blob": null,
+      "sha256": "917ff2f233ac8372cc9447c1bab47a65818a5e89c931c9108d29a0f865883764",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/arducopter_pass/result.receipt.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "0a6bf7f366f317a661312ea7c697cd32133c893b",
+      "remote_blob": null,
+      "sha256": "e724b94319ece27a5fae021e1886b9de887ce744f051b292e7a094f05cca842d",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/ardurover_pass/evidence/executor.log",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "edbb21e720ba507002329b3beb04724b2987b9ab",
+      "remote_blob": null,
+      "sha256": "f669bc1363559b90c26a505e0fd2f1aae0585dcd1962600788c5ccd0b18585c1",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/ardurover_pass/evidence/mission_readback.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "c19d604eaa13b207f5884a2059d565f3e80de1f2",
+      "remote_blob": null,
+      "sha256": "b892c1305214379bcd0fb2742a112135dc252548dbff483db359204f777f818c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/fixtures/sitl/ardurover_pass/result.json",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "2fb80fa4368cbbe7103f8ae6ba9890cce06d84dd",
+      "remote_blob": null,
+      "sha256": "bdadabc3782ad550d279a4851476abcb9a1be133770a0b6dc562631e6a2d2de3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/test_build_script.py",
+      "change": "M",
+      "group": "runtime-tests-contracts",
+      "local_blob": "1ca8946e3c7f4d37d28d07556d504d219147a26f",
+      "remote_blob": "84b9c637887009cb5e86663a6ac4bc14e0867311",
+      "sha256": "4e568b4a4c4c1a6f6601d42324d9d62dbc930f29f38b61e4a343c71c47d8b235",
+      "resolution": "reviewed additive extension; retain remote behavior"
+    },
+    {
+      "path": "tests/desktop/test_mission_compat.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "16e52e6ee68112d09dfe5c0024cd4281665a2101",
+      "remote_blob": null,
+      "sha256": "a7e4bb7534ca0d372fc9217dc56ef377effb9f7b895d1fc03527172a5340af10",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/test_mission_plan.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "0bc87328c49ed71879be93d198742b8ff2ac190b",
+      "remote_blob": null,
+      "sha256": "e38bf3072a69f3571b8536aa626a9845c5e5acec19f2ba2defde2f8dde3d292a",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/test_sitl_authorization.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "db5c5935c9a79794e447141221f57e20166bf3ae",
+      "remote_blob": null,
+      "sha256": "4e8cf06982cffef6114f62fd3e847bba49d81c8903f41aa62c21cf470498446c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/test_sitl_result.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "28e331565b2190e4b221ea66cf2bcf23b2aff3d9",
+      "remote_blob": null,
+      "sha256": "f9392947b821f914f7de5e8c7566dbcc93fc9554b50ff465867fafad710b0103",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/desktop/test_sitl_trust.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "3f3ecbe4b610a375fd5ecd58ff16f7f7d3758199",
+      "remote_blob": null,
+      "sha256": "90f86116d529db60cec3f09d81bd85cd04c080e629c24ae25a649230c262fc9e",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_adapter.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "055278e3ecf0784380a04fa207c7f4f1088690a4",
+      "remote_blob": null,
+      "sha256": "794db9461b1fbf4d3dbfc023be144d50580692033d0cf31b2838d1a528cc70dc",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_final_regressions.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "ab3cf3cb2973d8f431ea7ed7e8567c9b2b2f0ced",
+      "remote_blob": null,
+      "sha256": "9bbb8db7eda9eeef8acfca8ad18cc6269cb73134f861bee28d0aaaf363b8b0cf",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_fleet.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "7dfee6077bfd67824054ae7eb339a33f62f61c2b",
+      "remote_blob": null,
+      "sha256": "2f04ad18bdd2fb16ee5a31956ccbf83a36862d3d60b78761df215cd7594de5aa",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_flight_conditions.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "28564af80e73397487d69bf41dbc3ffaf79d3f10",
+      "remote_blob": null,
+      "sha256": "cb397d42b956c8da17cc6251aba8a7327fd04918b92c56108fcced3eb172a014",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_transport_matrix.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "9d4489bff435ff05f028e2be428251a60ea200a8",
+      "remote_blob": null,
+      "sha256": "3296098b52d3e91c181758e4cff15c3df80b7534c7dec75ac17f464539ddbfed",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/fleet/test_video_lifecycle.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "97f1f3129c1dc4dbc9061810a58c107951081ce8",
+      "remote_blob": null,
+      "sha256": "208ea4b027d774f6975105a56547437236ed16aabd77e602716aa897345dc486",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_backend_lifetime.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "a4a1aafee197441baab22e857b68529db8e78e69",
+      "remote_blob": null,
+      "sha256": "eb7c00ac2ecd1175de8c12ad45454934a8a5cf0e4d826d725d96f8ee8c9c5b4c",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_fleet_validation.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "eb712cdc214075375d9c284376ea03d53e64e59f",
+      "remote_blob": null,
+      "sha256": "105d9bdae0fb53948d4c3abd8703f8310d75a51bb898c93571c035d08bd1f7c3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_fleet_windows_e2e.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "c1ab18eaf39fc2de9feae9ac0137e3cb7e864bb4",
+      "remote_blob": null,
+      "sha256": "fa60cce710425232232dabda7f77cfdfa5cccd9f5d0858920b396accb7503524",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_fleet_windows_smoke.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "9ad9aee6c765d7e5c21f1c6aa14d217f07611820",
+      "remote_blob": null,
+      "sha256": "7884759985bc61ca122b67aabff7e0c2cc11f2f66bc7007f2bbdb783ffd97871",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_mission_validation.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "23f4fbd59e1fc1ee968d8dd648ea388795a54086",
+      "remote_blob": null,
+      "sha256": "f5826af4217d3265f1aa5619ec4311cad2c3f0259ff8394d4aba83b7c118db51",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_single_visuals_windows.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "6214dc9c106c716ef0e5b8cb7cdf7ad07ab2001e",
+      "remote_blob": null,
+      "sha256": "3393ec891b83c1686dd3445c67260a6868a428f41e02fabd51c4a29ea5cb44e3",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "tests/gui/desktop_single_windows_smoke.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "a87b3ea55934e7fde7ad53c99007364c395bcd7f",
+      "remote_blob": null,
+      "sha256": "e43c19caa317eca95bf48fed4e3953e63cc81eadc548acd63938b7a088fcc081",
+      "resolution": "incorporate local module or immutable evidence"
+    },
+    {
+      "path": "ui/FleetApp.py",
+      "change": "A",
+      "group": "runtime-tests-contracts",
+      "local_blob": "864a7633bc1ad14545924091d5eb25ba85003142",
+      "remote_blob": null,
+      "sha256": "48483ea0d2aa9bb88790f42725d5eef82a5c23dfbbf95b33618ae429f9c394ff",
+      "resolution": "incorporate local module or immutable evidence"
+    }
+  ],
+  "limits": "Definition presence and byte preservation are structural checks, not proof of behavior; Windows regression and GUI checks are required separately."
+}

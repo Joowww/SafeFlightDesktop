@@ -1,0 +1,37 @@
+{
+  "attempts": [
+    {
+      "directory": "validation/main-consolidation-20261129/gui-main-exe-single",
+      "report_sha256": "d2068d3b79baa1dc293945d7bf9be287c9cd7ffec9995fdf5dd2d4f358c618e6",
+      "completed": false,
+      "error": "AssertionError: LAND, RTL and trajectory controls did not scroll into the visible sidebar",
+      "exe_sha256": "8a8e0d5d3b4f31bd5afd3437e22aeef9c437c00d7f26a63e3d0193fcf0990679",
+      "flight_requested": false,
+      "captures_unavailable": [
+        "01-icons-rendered",
+        "02-connect-monitor",
+        "failure"
+      ]
+    },
+    {
+      "directory": "validation/main-consolidation-20261129/gui-exe-single-focused",
+      "report_sha256": "742a91ec9e210871ab808a10183b2f0e252c98b038a8390d53dca76cb100b8ab",
+      "completed": false,
+      "error": "TimeoutError: Native visual condition timed out",
+      "exe_sha256": "8a8e0d5d3b4f31bd5afd3437e22aeef9c437c00d7f26a63e3d0193fcf0990679",
+      "flight_requested": false,
+      "captures_unavailable": []
+    },
+    {
+      "directory": "validation/main-consolidation-20261129/gui-exe-single-native-focus",
+      "report_sha256": "8e5ffcab0b4a319d70001c836b39c1f6e4d740946fe08bf4c1fc809acd28d559",
+      "completed": false,
+      "error": "error: (0, 'SetForegroundWindow', 'No error message is available')",
+      "exe_sha256": "8a8e0d5d3b4f31bd5afd3437e22aeef9c437c00d7f26a63e3d0193fcf0990679",
+      "flight_requested": false,
+      "captures_unavailable": []
+    }
+  ],
+  "production_code_changed": false,
+  "scope": "Native test foreground handling only; original reports retained outside source"
+}

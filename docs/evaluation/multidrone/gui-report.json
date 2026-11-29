@@ -1,0 +1,11 @@
+{
+  "web_flet": true,
+  "synthetic_only": true,
+  "two_links": true,
+  "two_videos": true,
+  "two_assigned_paths": true,
+  "wrong_sysid_rejected": true,
+  "authorization_and_revoke": true,
+  "reopen_monitor": true,
+  "flight_execution": false
+}

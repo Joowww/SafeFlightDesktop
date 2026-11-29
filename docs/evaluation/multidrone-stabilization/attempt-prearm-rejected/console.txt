@@ -1,0 +1,21 @@
+DEBUG ENV VAR: protocol_whitelist;file,crypto,data,udp,rtp,tcp
+Dronekit Patch: interceptor de modos activado.
+[LOG] Registro de sesión: C:\Users\joelm\AppData\Local\Temp\SafeFlight-stabilization-20261127\source\build\windows-e2e\20261127T134459Z\logs\safeflight-20261127-144506.log
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+CRITICAL:autopilot:PreArm: Need Position Estimate
+CRITICAL:autopilot:Arm: Need Position Estimate
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+[LINK] Conectando: fleet
+[LINK] Conectando: fleet
+Point added 'drone_01 GUIDED': Point(41.3877897, 2.1689, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.3877897, 2.1689958, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.3876999, 2.1689958, 3.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.38701, 2.16812, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.38701, 2.1682158, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870998, 2.1682158, 4.0, name=None)

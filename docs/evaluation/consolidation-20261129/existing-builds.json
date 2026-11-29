@@ -1,0 +1,61 @@
+[
+  {
+    "report": "artifacts/windows/SafeFlightDesktop-0.3.0-windows-x64.build-report.json",
+    "commit": "2838304d574bf32868e5e44012193ae8d358b0d3",
+    "dirty": false,
+    "test_summary": null,
+    "tests": "skipped",
+    "sha256_zip": "fd523f38420f5aa84c09222fe7210d82e2ee361b0a1ef949952c08c2251b8e79",
+    "zip_matches_report": true,
+    "exe_sha256": "5167115d41f1c286b7e484d15e6e0e4ebbb7ef527adb0cecf840016d8c948928"
+  },
+  {
+    "report": "artifacts/windows-single-visuals/SafeFlightDesktop-0.3.0-windows-x64.build-report.json",
+    "commit": "7d107f4c70a069ffea085be936707eee58bf32dc",
+    "dirty": false,
+    "test_summary": {
+      "tests": 385,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 385
+    },
+    "tests": "passed",
+    "sha256_zip": "c592a206322c7428807da5bb65aadfd3138c02c4a06dd4df99b7e63b1381fa81",
+    "zip_matches_report": true,
+    "exe_sha256": "d83a9390eff0f172b3093dc03c2301297b483679f4b6cb91ff719e744ad44cf4"
+  },
+  {
+    "report": "artifacts/windows-single-visuals-final/SafeFlightDesktop-0.3.0-windows-x64.build-report.json",
+    "commit": "5997aee3687aa96fa8210031cc48e50514b1ef38",
+    "dirty": false,
+    "test_summary": {
+      "tests": 385,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 385
+    },
+    "tests": "passed",
+    "sha256_zip": "846164d6a47c87eeaf6b91fd4fe27b26f540363add34d903a5157c894af91d39",
+    "zip_matches_report": true,
+    "exe_sha256": "8a83ea20bd83b0548518c07caa08e6f836ae090fd0c4befdceddd07e042b0e00",
+    "distribution_members_verified": 2249
+  },
+  {
+    "report": "artifacts/windows-validated/SafeFlightDesktop-0.3.0-windows-x64.build-report.json",
+    "commit": "fe42e3559c265689674c099cc4ae3e89a6e2de7c",
+    "dirty": false,
+    "test_summary": {
+      "tests": 385,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 385
+    },
+    "tests": "passed",
+    "sha256_zip": "517efdcf5ac1811bfcfb1fb62165d0ee37e4bb61a52cc8d574eb32003c4cde06",
+    "zip_matches_report": true,
+    "exe_sha256": "95947a84f5d5b76f2c4412732e908fa3c69c79ee43ef47337e0a2d815bbc4fe4"
+  }
+]

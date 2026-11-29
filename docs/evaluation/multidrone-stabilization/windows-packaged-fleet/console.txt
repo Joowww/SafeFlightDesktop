@@ -1,0 +1,16 @@
+DEBUG ENV VAR: protocol_whitelist;file,crypto,data,udp,rtp,tcp
+Dronekit Patch: interceptor de modos activado.
+[LOG] Registro de sesión: C:\Users\joelm\AppData\Local\Temp\SafeFlight-stabilization-20261127\validated-source\build\windows-e2e\20261127T183549Z\logs\safeflight-20261127-193555.log
+WARNING:autopilot:GCS Failsafe Cleared
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:GCS Failsafe Cleared
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+[LINK] Conectando: fleet
+[LINK] Conectando: fleet
+Point added 'drone_01 GUIDED': Point(41.387789, 2.1690922, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.387789, 2.169188, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.3876992, 2.169188, 3.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870099, 2.16812, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870099, 2.1682158, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870997, 2.1682158, 4.0, name=None)

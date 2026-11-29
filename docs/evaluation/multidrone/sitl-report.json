@@ -1,0 +1,195 @@
+{
+  "simulation_only": true,
+  "steps": [
+    {
+      "step": "independent TCP connections",
+      "ok": true,
+      "detail": {},
+      "time": 1795772431.251071
+    },
+    {
+      "step": "two identities and telemetry",
+      "ok": true,
+      "detail": {
+        "identities": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ]
+      },
+      "time": 1795772432.2872484
+    },
+    {
+      "step": "SITL provenance and prearm",
+      "ok": true,
+      "detail": {
+        "evidence": [
+          {
+            "board_version": 0,
+            "vendor_id": 0,
+            "product_id": 0,
+            "uid": 0,
+            "sim_speedup": 1.0,
+            "source_hosts": "{'127.0.0.1'}",
+            "autopilots": "{(1, 1)}",
+            "prearm_ok": true,
+            "fs_gcs_enable": 1.0
+          },
+          {
+            "board_version": 0,
+            "vendor_id": 0,
+            "product_id": 0,
+            "uid": 0,
+            "sim_speedup": 1.0,
+            "source_hosts": "{'127.0.0.1'}",
+            "autopilots": "{(2, 1)}",
+            "prearm_ok": true,
+            "fs_gcs_enable": 1.0
+          }
+        ]
+      },
+      "time": 1795772432.2879088
+    },
+    {
+      "step": "monitor mode blocks ARM",
+      "ok": true,
+      "detail": {},
+      "time": 1795772433.2891574
+    },
+    {
+      "step": "authorize drone_01",
+      "ok": true,
+      "detail": {
+        "reason": "Sesi\u00f3n de control SITL autorizada (simulaci\u00f3n verificada)"
+      },
+      "time": 1795772433.2898443
+    },
+    {
+      "step": "authorize drone_02",
+      "ok": true,
+      "detail": {
+        "reason": "Sesi\u00f3n de control SITL autorizada (simulaci\u00f3n verificada)"
+      },
+      "time": 1795772433.2904952
+    },
+    {
+      "step": "concurrent GUIDED ARM TAKEOFF",
+      "ok": true,
+      "detail": {
+        "errors": [
+          "",
+          ""
+        ],
+        "altitudes": [
+          3.083,
+          3.885
+        ]
+      },
+      "time": 1795772440.299802
+    },
+    {
+      "step": "start path drone_01",
+      "ok": true,
+      "detail": {},
+      "time": 1795772440.3007529
+    },
+    {
+      "step": "start path drone_02",
+      "ok": true,
+      "detail": {},
+      "time": 1795772440.3015778
+    },
+    {
+      "step": "both GUIDED paths complete while drone_02 selected",
+      "ok": true,
+      "detail": {
+        "progress": [
+          {
+            "is_active": false,
+            "finished": true,
+            "current_index": 3,
+            "total_points": 3
+          },
+          {
+            "is_active": false,
+            "finished": true,
+            "current_index": 3,
+            "total_points": 3
+          }
+        ]
+      },
+      "time": 1795772446.505266
+    },
+    {
+      "step": "independent LAND and RTL",
+      "ok": true,
+      "detail": {},
+      "time": 1795772446.7586715
+    },
+    {
+      "step": "both landed and disarmed",
+      "ok": true,
+      "detail": {
+        "altitudes": [
+          0.006,
+          -0.008
+        ]
+      },
+      "time": 1795772488.420865
+    },
+    {
+      "step": "second concurrent takeoff",
+      "ok": true,
+      "detail": {},
+      "time": 1795772496.9286842
+    },
+    {
+      "step": "link loss revokes drone_01 only during trajectory",
+      "ok": true,
+      "detail": {},
+      "time": 1795772498.5768788
+    },
+    {
+      "step": "lost path stopped, other path supervised",
+      "ok": true,
+      "detail": {},
+      "time": 1795772498.5773451
+    },
+    {
+      "step": "link recovers without auto-authorisation",
+      "ok": true,
+      "detail": {},
+      "time": 1795772499.0281727
+    },
+    {
+      "step": "LAND drone_02 after peer loss",
+      "ok": true,
+      "detail": {},
+      "time": 1795772499.2791836
+    },
+    {
+      "step": "failsafe or LAND returns both to disarmed",
+      "ok": true,
+      "detail": {
+        "modes": [
+          "RTL",
+          "LAND"
+        ]
+      },
+      "time": 1795772554.36514
+    },
+    {
+      "step": "UI detach revokes all sessions",
+      "ok": true,
+      "detail": {},
+      "time": 1795772554.365932
+    }
+  ]
+}

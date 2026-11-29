@@ -1,0 +1,21 @@
+{
+  "source_commit": "5997aee3687aa96fa8210031cc48e50514b1ef38",
+  "application_files_unchanged": true,
+  "host": "Windows 11 x64",
+  "python": "3.12.1",
+  "passed": 384,
+  "skipped": 1,
+  "skipped_reason": "Optional RTSP test server absent on loopback 18554",
+  "original_junit_sha256": "193574431dcef1e10d0258aa9069b5dc6a8fb49f7acb541a6e754eadc4bfcdfd",
+  "original_log_sha256": "dc78e1ff8cef7960674c6e24ab48307cd74f65e7b026c9aafa05216a1ef2c335",
+  "gui_single_completed": true,
+  "gui_fleet_completed": true,
+  "flight_requested": false,
+  "mavlink_connection_requested": false,
+  "initial_fleet_attempt": {
+    "completed": false,
+    "cause": "Selection timeout with lost native foreground; unrelated screenshot excluded",
+    "report_sha256": "0119f814a825b1be6e5894c294f7655f3a9d866a232ca6624f3be322fed2dcb6",
+    "raw_evidence": "validation/main-consolidation-20261129/gui-exe-fleet; local only"
+  }
+}

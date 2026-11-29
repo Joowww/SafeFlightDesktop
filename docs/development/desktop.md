@@ -17,7 +17,8 @@ python -m pip install -r requirements.txt -r requirements-build.txt
 ## Ejecutar desde código
 
 ```bash
-python App_flet.py               # interfaz
+python App_flet.py               # interfaz individual
+python App_flet.py --fleet       # flota SITL, sin conexión/autorización automática
 python App_flet.py --self-check  # verificación sin interfaz (JSON + código de salida)
 ```
 
@@ -33,7 +34,7 @@ está `validated`.
 ## Pruebas
 
 ```bash
-python -m pytest                 # tests/desktop
+python -m pytest                 # tests/desktop y tests/fleet
 python -m pytest -m "not integration"   # sin sockets locales
 ```
 
@@ -78,3 +79,6 @@ no completa `connect()` hasta iniciar la descarga de parámetros.
 
 Perfiles en `connection_profiles.json` (ver [arquitectura](../architecture/desktop.md#4-configuración-y-persistencia)).
 `SAFEFLIGHT_CONFIG_DIR` y `SAFEFLIGHT_LOG_DIR` redirigen configuración y logs.
+
+La [guía PowerShell para estudiantes](../operations/windows-student.md) distingue
+el main público, la rama local multidrón, build, pruebas GUI y publicación.

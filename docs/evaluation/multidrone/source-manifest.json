@@ -1,0 +1,43 @@
+{
+  "source_commit": "0b1bb5f9c328a4324914ae03e613d124b46dc457",
+  "base_commit": "1e6e9b7",
+  "date": "2026-11-27",
+  "timezone": "Europe/Madrid",
+  "simulation_only": true,
+  "source_sha256": {
+    "App_flet.py": "e65f09337c3ee9a25cd971117a643d6c48f27c1045c97e47fdeaff90de1b54fb",
+    "models/CommandGuard.py": "2a0a9577294d16cd161947d0e015fc1387090a5d672d95d84b98ccc22721cc61",
+    "models/DroneManager.py": "dbcb271e8761634d7045c39c3b4b8daa0dd107f304ba465874201c937b35eaac",
+    "models/Fleet.py": "b807f4ea9a70ae25957a0c38cf2a678773cfacddb5e01305a400afe8cc232082",
+    "models/IsolatedConnection.py": "867741fa66202813fc44eddd172f79dec38983a2b53830108e0452681fc63df1",
+    "models/FleetVideo.py": "714407aa37a3bd884d4e405c04832772630a770a1ee66372f376430b45e76cdf",
+    "models/SupervisorFleetAdapter.py": "360f29b3bcddec4b3ed5a0322df35b6f21586177a77f7ebbbe9153a9a37fa6f1",
+    "ui/FleetApp.py": "18cd9510bd0f2ca5d64cf4a1008b221a71b17eb4ae9596b56e49b641a99fd0b2",
+    "scripts/fleet_sitl.py": "82a28e27c6ab3cbbb8c5cf70c891f42a695090f67628520d8e35b9254f942afc",
+    "scripts/fleet_sitl_validate.py": "b19654fee40827def1ed86b1035964ad2eaa9b7dea2a3b78f72cfc0e8d4d2ade",
+    "scripts/fleet_synthetic.py": "bbe9563ce3a1bb8b2c3e9b547168239355f7820689b57b7cca8bc2fb3bca7b56",
+    "scripts/fleet_ui.py": "fda18ee97597840a7f0d3bcc37f38c4d0461768ccd93c8f1ab71a3699194ddc8",
+    "tests/fleet/test_fleet.py": "32120c5fb3e13baf82404f13b233a2a6eb4e7c7a9dcd3930be38765226cbd4f4",
+    "tests/fleet/test_adapter.py": "ed3eece1ce2c1b9bfe768bf4110ba84b3b4a0c8583b070c24d6ecd5412b5ec9c",
+    "tests/gui/desktop_fleet_validation.py": "105d9bdae0fb53948d4c3abd8703f8310d75a51bb898c93571c035d08bd1f7c3",
+    "scripts/fleet_windows_smoke.py": "31ee98b6b00e9e539e8605922e02e71e3e34348d626463709c76a2c3b294498a"
+  },
+  "evidence_sha256": {
+    "gui-report.json": "4d2fc3b7d8688a8d6ba1b8d7533996d08e56b9bad195f24b92ec95ffc1b979ad",
+    "linux-test-environment.txt": "90880f2dd657ebe94590bfdab41df2cad9568279e36e56a897c2047073f8e407",
+    "test-summary.txt": "4cbbd5c2379e31537bae57fc1fac7adc0d116f8537ca00435dc91e420c4d0904",
+    "tests.xml": "c2676eac4f49b30c0983d0e308f4a07424638c31bbee6e3377c1287c73b6477d",
+    "sitl-report.json": "d9b5730317a8c720b8806614fe10336459f2f3fcc290fd94827e0bddca495723",
+    "self-check.json": "c8b91c31a4946c698a0fea90f7273608a5000644045ea7358b35ae0d819b971e",
+    "03-synthetic-two-paths.png": "5baba53cc16156a756e731e914cd8dae6068164af04e93c11e51b6ebc2d8945a",
+    "sitl-console.txt": "ea55313b19fbe54218fca87f1d4a038da24b98476fcaa238088e00ae77b9b306",
+    "isolation.json": "e57be2890ff93e89c73a1bb983deb8cdbf358a93a863dfde299ea86253e3e2ee",
+    "04-ui-reopened.png": "35b4bfe8f33901db6bbd7e3267a736cbbdefa748d9c6dc384413585fc140ae02",
+    "05-windows-native-two-sitl.png": "f96c0385bdabb8bc0285cdceea6cfe2d7ae08516f90885d416a1bd5f76fc4538",
+    "02-synthetic-authorization.png": "da76ea9452c35bf6b78ff5c055a35456009cb62a63f2de20f23bc584adde1793",
+    "windows-smoke.json": "934a0508711111497ecc95442ee414f5cb24ca3ba151cd59fcf17a54c193e1ea",
+    "sitl-logs/drone_01.jsonl": "e13ae2326800623f49845ad5c869c8f997db9fe2c8fc6309d77f1c6bd64c92b4",
+    "sitl-logs/drone_02.jsonl": "a6418766af73728350cb3f105255a79b1638c6d1ac07c279882bfb8dbdf316c9"
+  },
+  "evidence_normalization": "Windows JSON line endings normalised to LF; values unchanged"
+}

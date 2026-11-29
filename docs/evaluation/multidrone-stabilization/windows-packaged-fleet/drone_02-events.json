@@ -1,0 +1,1222 @@
+[
+  {
+    "time": 1795804555.9863117,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TRAJECTORY",
+    "detail": {
+      "name": "drone_02 GUIDED",
+      "points": []
+    }
+  },
+  {
+    "time": 1795804556.0764294,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804557.1032894,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804558.134819,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804559.2050567,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804560.211826,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804560.4326375,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795804561.2527466,
+    "vehicle_id": "drone_02",
+    "connection_id": "",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804561.561579,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "COMMAND",
+    "detail": "[CMD] FILTRO INSTALADO: Comandos de control bloqueados salvo permiso explícito"
+  },
+  {
+    "time": 1795804562.2608373,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": {
+        "lat": 41.3870996,
+        "lon": 2.16812,
+        "alt": 0.007
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804562.6087575,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "CONNECT",
+    "detail": {
+      "ok": true,
+      "endpoint": {
+        "transport": "tcp",
+        "host": "127.0.0.1",
+        "port": 15761,
+        "local_port": 0
+      }
+    }
+  },
+  {
+    "time": 1795804563.2615094,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": 0.75,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870996,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804564.2927616,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7660000000032596,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804565.2934737,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7809999999590218,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804566.298816,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7969999999622814,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804567.306376,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7969999999622814,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804568.1351736,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "SELECT",
+    "detail": "Vehículo seleccionado para control manual"
+  },
+  {
+    "time": 1795804568.3152142,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.7820000000065193,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.006
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.294,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804569.356156,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8119999999762513,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.007
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.293,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804570.3552957,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.8589999999967404,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.007
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.293,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  {
+    "time": 1795804570.6077173,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TRAJECTORY",
+    "detail": {
+      "name": "drone_02 GUIDED",
+      "points": [
+        {
+          "x": 41.3870099,
+          "y": 2.16812,
+          "z": 4.0,
+          "name": null
+        },
+        {
+          "x": 41.3870099,
+          "y": 2.1682158,
+          "z": 4.0,
+          "name": null
+        },
+        {
+          "x": 41.3870997,
+          "y": 2.1682158,
+          "z": 4.0,
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "time": 1795804571.3758998,
+    "vehicle_id": "drone_02",
+    "connection_id": "fcae13359464442bb5fe95558864a79d",
+    "event": "TELEMETRY",
+    "detail": {
+      "snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.875,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "position": {
+        "lat": 41.3870997,
+        "lon": 2.16812,
+        "alt": 0.007
+      },
+      "prearm": {
+        "is_armable": true,
+        "ekf_ok": true
+      },
+      "trajectory": {
+        "is_active": false,
+        "finished": false,
+        "current_index": 0,
+        "total_points": 0
+      },
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": 0.01414213562373095,
+        "vertical_up_mps": -0.0,
+        "maximum_mps": 0.01414213562373095,
+        "guided_maximum_mps": 0.0,
+        "requested_mps": 1.0,
+        "excess": false,
+        "sustained": false,
+        "note": "Consigna solicitada; no es un límite físico garantizado",
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": true,
+        "relative_target_m": 0.3,
+        "conservative_upper_m": 15.0,
+        "climb_m": 0.293,
+        "ceiling_m": null,
+        "compatible": true,
+        "reason": "Sin techo de ensayo validado; la estimación no garantiza seguridad física",
+        "fence": "desactivada; no constituye límite validado",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {
+        "FS_GCS_ENABLE": 1.0,
+        "RTL_ALT_M": 15.0,
+        "RTL_CLIMB_MIN_M": 0.0,
+        "RTL_ALT_TYPE": 0.0,
+        "RTL_CONE_SLOPE": 3.0,
+        "RALLY_TOTAL": 0.0,
+        "FENCE_ENABLE": 0.0,
+        "FENCE_TYPE": 7.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_MARGIN": 2.0,
+        "WP_SPD": 10.0,
+        "WP_SPD_UP": 2.5,
+        "WP_SPD_DN": 1.5,
+        "WP_ACC": 2.5,
+        "RTL_SPEED_MS": 0.0,
+        "FS_GCS_TIMEOUT": 5.0,
+        "FS_OPTIONS": 16.0
+      },
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "native_windows": true,
+  "flight_requested": false,
+  "completed": true,
+  "backend_pid": 31052,
+  "frontend_pid": 41532,
+  "initial_states": {
+    "drone_01": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso m\u00c3\u00adnimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    },
+    "drone_02": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso m\u00c3\u00adnimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  "orphan_window": false
+}

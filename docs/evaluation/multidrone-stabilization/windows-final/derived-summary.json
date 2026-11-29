@@ -1,0 +1,62 @@
+{
+  "derived_analysis": true,
+  "application_commit": "de954f0",
+  "campaign": "windows-final",
+  "inputs_sha256": {
+    "report.json": "326e0c1638a8db99f9ad7c6f9e1fe5b628cb5b047efe221183bb27052ae14afe",
+    "drone_01-events.json": "06010aa594313bb5915103374611f50a57b06b1aef42cd3dd890fa398ac2c25e",
+    "drone_01-metrics.json": "dc5893be3b408055bee3c7057ddcd09614bb99e994cd79678cc6b809c10cf8b3",
+    "drone_02-events.json": "91d7a9379a17f7907fa8f4761b288b4487fc0744ef244a5fce0dc742093ca4af",
+    "drone_02-metrics.json": "0a4b568771ccf928e7ef1559bcd7cba1ba768d9a3a60b77b59f08a0bc6a568ba"
+  },
+  "vehicles": {
+    "drone_01": {
+      "observed_mode_transitions": [
+        "GUIDED",
+        "LAND"
+      ],
+      "final_snapshot": {
+        "connected": true,
+        "system_id": 1,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.25,
+        "armed": false,
+        "mode": "LAND",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "nearest_guided_sample_to_waypoint_m": [
+        0.793626391942521,
+        0.7952310743287011,
+        0.03780021266753602
+      ],
+      "sampling_note": "1 Hz samples; minima are not exact waypoint acceptance events",
+      "final_disarm_confirmed": true
+    },
+    "drone_02": {
+      "observed_mode_transitions": [
+        "GUIDED",
+        "RTL"
+      ],
+      "final_snapshot": {
+        "connected": true,
+        "system_id": 2,
+        "component_id": 1,
+        "vehicle_type": "2",
+        "heartbeat_age_s": 0.5,
+        "armed": false,
+        "mode": "RTL",
+        "gps_fix": 6,
+        "satellites": 10
+      },
+      "nearest_guided_sample_to_waypoint_m": [
+        0.7255266296139752,
+        0.8343471811701525,
+        0.02643537430229553
+      ],
+      "sampling_note": "1 Hz samples; minima are not exact waypoint acceptance events",
+      "final_disarm_confirmed": true
+    }
+  }
+}

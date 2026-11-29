@@ -1,0 +1,57 @@
+{
+  "control_commit": "8a7765745c73bd61f165f71a8d19edd0bbd9086a",
+  "validated_run": "20261127T125602Z",
+  "native_python": "C:\\Users\\joelm\\SafeFlightDesktop-GitHub\\.venv\\Scripts\\python.exe",
+  "native_python_version": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "source_sha256": {
+    "App_flet.py": "e65f09337c3ee9a25cd971117a643d6c48f27c1045c97e47fdeaff90de1b54fb",
+    "models/CommandGuard.py": "bd2e8c807be9a8ec2f89a11b1937a303376e16019d2876a7ee858c864a71b402",
+    "models/DroneManager.py": "18d3ef104a57eb291f823f52ba2bc5f89bfd793b50d7c9c974292070a75381da",
+    "models/Fleet.py": "ca99db7898f1f5f5d9dabdcf677b5149201110e45bcec60f61027d164b712dfa",
+    "ui/FleetApp.py": "04b45463f2690c55c05fc96b3155aba430626c7f098f7297cfeab44461d34283",
+    "scripts/fleet_sitl.py": "b573afd64ca27a44967f4ba2a109adf1a11ef71c1ae0686732732360dfe41424",
+    "tests/fleet/test_final_regressions.py": "9bbb8db7eda9eeef8acfca8ad18cc6269cb73134f861bee28d0aaaf363b8b0cf",
+    "tests/gui/desktop_fleet_windows_e2e.py": "663cdd5d08a81a16b79991d95a672f2e8b569749773bc2ce594a22035ae8778a",
+    "scripts/plot_fleet_windows_evidence.py": "4b44778360708c7cfece25461a8a15ad80a94724ce1b107a4627ac4eb3296810"
+  },
+  "evidence_sha256": {
+    "attempts-summary.json": "521a356ead11381a9bd0f2fdce5dc12860531718da7adf5606ae357798ff063f",
+    "regressions.txt": "054f0a9ecdcc33b96cd4f8e590304d9259cf13ffc0441a0ecf14b44ad0785f37",
+    "README.md": "ad77874797a9af0222bc07966a3111dffa0153cbc729a86b0311ca70729fe889",
+    "isolation.json": "00a3fd45563380effd07ac74222fff960e9b7756259c5a87a927246cc5cbadf7",
+    "base-protections.json": "65dd2b25fa5e0acd2c2606ef92875959b1108cd3df2d0c79cbf84cf0890426c3",
+    "regressions.xml": "709c4495767085e354c737e81c0f6077191659d859e24d09ed870aedcf4a4774",
+    "20261127T125602Z/05-both-routes-completed.png": "18ea3131d234976282e1e904d10291e472b46daa3771d83aebde75cd3dc80009",
+    "20261127T125602Z/trajectories-and-altitude.png": "1940cd0cc1cd1e995a655ff510cccae59a8b561b9c2eeb062b2c329de7d82616",
+    "20261127T125602Z/console.txt": "4512b24f2878877ab019de33f00e2159b2c57d2a27913b080160d6d0f1322878",
+    "20261127T125602Z/08-final-disarm.png": "7bd02a082445289082be6ba03fbf916b9f8dd46c5fc8f3a061f826c860240948",
+    "20261127T125602Z/drone_01-metrics.json": "a2cc5c43d4ef0dd339183909f2ca2e3df3717da0a1aed2e933085c552e3fcbd8",
+    "20261127T125602Z/03-both-airborne.png": "eac54816102ea1606f8e42842c8f662fbba1de072c4c227e207b74348a6d1734",
+    "20261127T125602Z/04-concurrent-guided-paths.png": "21a9b773adb8699a4c264469cddc2f345a45846cb849e33d22f9d3e157628a72",
+    "20261127T125602Z/06-close-blocked-links-retained.png": "c2dc5ccfda5601a5f2b282cc53811fca6a84b28b0b281f9ef6b29a58792d501a",
+    "20261127T125602Z/drone_01-events.json": "1bd9a2d096870d2a397f6afedcc9c0a4fd39ed9656340de19b567449067ed819",
+    "20261127T125602Z/02-two-assigned-routes.png": "14ee9bffffb765413b5096c377211a4a1236235a5612b4a44c2b7fc5b85869d1",
+    "20261127T125602Z/07-individual-disconnect.png": "7f9888af8123838af8a305e41c99b090c052759f274d3b0e2871ba5b96724663",
+    "20261127T125602Z/drone_02-events.json": "f959731e6d8e47a7f73b03b35526706e9254421dabcb7fee9c92f00cfc00f196",
+    "20261127T125602Z/01-two-connected.png": "f1b76895c7f3e8a9f3bfa93125ffbbeeb2281a9c65ec12c3ec102debe3ec554b",
+    "20261127T125602Z/drone_02-metrics.json": "c58068ae1db6f8a6c713d0347b9b30a187f2fb0b858a2b7920a433cd76169266",
+    "20261127T125602Z/trajectories-and-altitude.svg": "7a9d901a74beb6804c52c913fe76978a39444b5c15a1d255a88ce39c85fa2e26",
+    "20261127T125602Z/report.json": "501a9fa20f416e4e2461cb5849e6840cb155d260f8f8cf6766df91d304e5f83c"
+  },
+  "text_normalisation": [
+    {
+      "path": "20261127T125602Z/console.txt",
+      "raw_sha256": "f5cd06e707d4fb8434357b9a6f6a3a89c8fb692ab696c43f98b5b06d028765d1",
+      "normalisation": "CRLF to LF; Windows console decoded CP1252 to UTF-8 if necessary"
+    },
+    {
+      "path": "20261127T125602Z/trajectories-and-altitude.svg",
+      "raw_sha256": "1ca6a959edd5cfb50bef2b89d9a117134365da2ae7ccafad6e01267e92158db9",
+      "normalisation": "CRLF to LF; Windows console decoded CP1252 to UTF-8 if necessary"
+    },
+    {
+      "path": "20261127T125602Z/trajectories-and-altitude.svg",
+      "normalisation": "Removed trailing whitespace from generated SVG; geometry unchanged"
+    }
+  ]
+}

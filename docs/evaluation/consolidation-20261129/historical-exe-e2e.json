@@ -1,0 +1,14 @@
+{
+  "source": "validation/final-20261128/exe-e2e/20261128T084347Z/report.json",
+  "source_sha256": "cdea826d7d748e4d38b38f77c81f19e2251a3d50089e357ac501ae969887727e",
+  "executed_now": false,
+  "simulation_only": true,
+  "completed": true,
+  "executable_sha256": "95947a84f5d5b76f2c4412732e908fa3c69c79ee43ef47337e0a2d815bbc4fe4",
+  "checks": 25,
+  "passed": 25,
+  "final_disarm": {
+    "drone_01": true,
+    "drone_02": true
+  }
+}

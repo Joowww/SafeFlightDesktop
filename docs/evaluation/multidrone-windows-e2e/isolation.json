@@ -1,0 +1,41 @@
+{
+  "simulation_only": true,
+  "binary_sha256": "e213616417bb432d3c68586887c1c507f6f00c0b33e763ebde2d0cbae71dfffd",
+  "configuration_reused": true,
+  "parameter_sha256": {
+    "vehicle-2.parm": "0f2d43a4ea89f0ef68a338249dfa06cbf26b98be99c2608ffb8315d67a87cf14",
+    "copter.parm": "5e01345b45d1c6190b28bece5638bbdd4cf1cce35e05bbbf480ab24d2b51aa0e",
+    "vehicle-1.parm": "cca09c4666f98bec46aad5943a841739928b85cec976f8a7c3c9113b291d7144"
+  },
+  "image": "sha256:869ac8d2841b68f239befdf5d2a55bd55793323180622b4510febd855728712a",
+  "containers": [
+    {
+      "name": "safeflight-fleet-demo-1",
+      "id": "4c308ccad10ace1863a01e3458f3d0e993a7279259efc5eac628d3ada5cddbf1",
+      "ports": {
+        "5760/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "15760"
+          }
+        ]
+      },
+      "network": "safeflight-fleet-demo-1",
+      "devices": []
+    },
+    {
+      "name": "safeflight-fleet-demo-2",
+      "id": "8085ae18d65d2ae1138dbaf26c924df55101134bc32031214d2a29c4b9195944",
+      "ports": {
+        "5760/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "15761"
+          }
+        ]
+      },
+      "network": "safeflight-fleet-demo-2",
+      "devices": []
+    }
+  ]
+}

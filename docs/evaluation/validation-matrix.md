@@ -53,8 +53,13 @@ Correspondencia con la terminología de la memoria del TFG:
 | Paquete macOS | COMPILADO EN CI (arm64 y x64, incluye *smoke test* del ejecutable en el runner); validación en Mac real pendiente | T-22 |
 | SafeFlight Android en SIYI MK32 | BLOCKED (sin hardware) | [deployment/mk32.md](../deployment/mk32.md) |
 | Enlace de datos SIYI real (Raspberry ↔ unidad aérea) | BLOCKED (sin hardware); no implementado en la Raspberry | — |
-| Telemetría de un autopiloto real o ArduPilot SITL | NOT_TESTED (solo generador sintético) | — |
-| Despegue/aterrizaje de Desktop | NOT_TESTED (excluido por seguridad) | — |
+| Telemetría de ArduPilot SITL (ArduCopter 4.8.0-dev) por MAVProxy y UDP | VERIFIED (26/11/2026, código de control de Desktop sin interfaz; harness del proyecto TFG) | `tools/safeflight_sitl` del TFG, run `safeflight_sitl_20261126T194805Z_full` |
+| Sesión de control SITL (procedencia verificada por el enlace) | VERIFIED en SITL y en pruebas unitarias; rechazo en vivo con un emisor no local | `tests/desktop/test_sitl_authorization.py`; mismo run |
+| GUIDED, ARM, TAKEOFF, trayectoria de 3 puntos, LAND, RTL y DISARM en SITL | VERIFIED en SITL (sin interfaz); vuelo manual con interfaz P1–P4 alcanzado pero sin LAND (incidente de cierre de página, corregido) | TFG `evaluation/safeflight_gui_flight_20261126_P1P4/INCIDENT.md` |
+| Cierre/recarga de la página durante el vuelo | Corregido: el enlace se conserva y la sesión queda suspendida (pruebas unitarias y SITL) | `DroneManager.retain_link_on_ui_close` |
+| Failsafe GCS del autopiloto con MAVProxy en medio | NO GARANTIZADO: MAVProxy envía su propio HEARTBEAT; si solo se pierde el tramo hasta Windows, el autopiloto no detecta la pérdida | Incidente P1–P4 |
+| Telemetría de un autopiloto real (Cube Orange) | Telemetría observada por el operador; sin pruebas registradas | — |
+| Despegue/aterrizaje de Desktop con hardware | NOT_TESTED (excluido por seguridad) | — |
 
 ## 3. Interpretación
 

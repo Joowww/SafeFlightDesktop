@@ -1,60 +1,61 @@
 # SafeFlight
 
-Estaciones de control para la supervisión de vehículos autónomos (ArduPilot) del
-TFG sobre planificación y ejecución de misiones con IA agéntica.
+Aplicación de escritorio para supervisar vehículos ArduPilot y ejecutar recorridos **GUIDED en SITL local**, con vistas individual y de flota, mapa, telemetría, vídeo y controles protegidos. Incluye una línea Android independiente de monitorización, con órdenes físicas bloqueadas.
 
-| Aplicación | Plataformas | Tecnología | Ubicación |
-|---|---|---|---|
-| **SafeFlight Desktop** | Windows · macOS · Linux | Python, Flet, DroneKit, PyAV | raíz (`App_flet.py`, `models/`, `ui/`) |
-| **SafeFlight Android** | Android 8+ · objetivo SIYI MK32 | Kotlin, Jetpack Compose, Media3 | [`android/`](android/) |
+La fuente Windows de referencia está en `C:\Users\joelm\Development\SafeFlightDesktop\candidate`, rama local `main` tras la consolidación. El directorio padre, los clones de compilación y los EXE no son fuentes alternativas de desarrollo. main parte del historial público e incorpora selectivamente el multidrón y las correcciones visuales de la consolidación local `828a8bc`. Las referencias originales se conservan para recuperación; no se unen ni reescriben las dos historias independientes.
 
-Ambas aplicaciones son independientes y comparten contratos verificados por pruebas
-en [`shared/`](shared/): perfiles de conexión, interpretación de MAVLink y vectores de prueba.
+## Inicio Windows
 
-## Inicio rápido
+CPython 3.12 x64 y Git; entorno comprobado 3.12.1/Flet 0.82.0:
 
-```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt -r requirements-build.txt
-
-python App_flet.py                 # ejecutar Desktop desde el código
-python build.py                    # pruebas + paquete Desktop del SO actual
-python build.py --target android   # pruebas + lint + APK de depuración
-python build.py --help
+```powershell
+Set-Location C:\Users\joelm\Development\SafeFlightDesktop\candidate
+git switch main
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-build.txt -c requirements-windows-py312.lock.txt
+& .\.venv\Scripts\python.exe App_flet.py --self-check
+& .\.venv\Scripts\python.exe App_flet.py
+# Cerrar la ventana individual antes de abrir flota:
+& .\.venv\Scripts\python.exe App_flet.py --fleet
 ```
 
-Los artefactos y sus informes (pruebas, *smoke test*, SHA-256) quedan en `dist/artifacts/`.
+La apertura no conecta ni autoriza automáticamente. Las instrucciones para CONNECT, laboratorio y órdenes de vuelo están diferenciadas en los manuales. No ejecutar demostraciones de control contra hardware físico.
 
-## Configuración sin recompilar
+## Documentación principal
 
-Las direcciones IP, puertos y fuentes de vídeo se gestionan con **perfiles de
-conexión** editables desde la aplicación: *SIYI LOCAL*, *5G / VPN*, *SITL / SIMULACIÓN*
-y perfiles propios. Ver [ADR-0005](docs/adr/ADR-0005-connection-profiles.md).
-
-## Seguridad
-
-* SafeFlight Android **no envía comandos de vuelo**: los controles están bloqueados por
-  diseño hasta completar validación SITL, análisis de seguridad y autorización
-  ([ADR-0008](docs/adr/ADR-0008-flight-commands-disabled.md)).
-* El radiocontrol del mando es independiente de SafeFlight.
-* Las funciones de despegue/aterrizaje heredadas de Desktop no están validadas en vuelo físico.
-
-## Documentación
-
-| Tema | Documento |
+| Documento | Contenido |
 |---|---|
-| Arquitectura global y estado de cada componente | [docs/architecture/overview.md](docs/architecture/overview.md) |
-| Desktop · Android · Comunicaciones | [desktop](docs/architecture/desktop.md) · [android](docs/architecture/android.md) · [communications](docs/architecture/communications.md) |
-| Compilación, CI y despliegue | [docs/architecture/build-and-deployment.md](docs/architecture/build-and-deployment.md) |
-| Integración con el sistema multiagente (propuesta) | [docs/architecture/integration-points.md](docs/architecture/integration-points.md) |
-| Decisiones arquitectónicas | [docs/adr/](docs/adr/) |
-| Desarrollo Desktop · macOS · Android | [desktop](docs/development/desktop.md) · [macos](docs/development/macos.md) · [android](docs/development/android.md) |
-| Despliegue en SIYI MK32 | [docs/deployment/mk32.md](docs/deployment/mk32.md) |
-| Validación y evidencias | [matriz](docs/evaluation/validation-matrix.md) · [registro](docs/evaluation/test-log.md) |
+| [Guía completa](docs/GUIA_COMPLETA_SAFEFLIGHT.md) | Objetivo, arquitectura, interfaz, comunicaciones, mapa, misiones, telemetría y vídeo |
+| [Inventario técnico](docs/INVENTARIO_TECNICO.md) | Módulos, dependencias, entradas/salidas, interfaces y ejecución |
+| [Manual Windows](docs/MANUAL_WINDOWS.md) | Instalación, configuración, logs, tests, EXE y diagnóstico |
+| [Manual multidrón](docs/MANUAL_MULTIDRON.md) | Dos SITL, identidades/puertos, selección, GUIDED, recuperación y aislamiento |
+| [Integración Agentic Mission Control](docs/INTEGRACION_AGENTIC_MISSION_CONTROL.md) | Snapshot v2 existente de solo lectura y contratos pendientes |
+| [Cámaras virtuales y agricultura](docs/CAMARAS_VIRTUALES_Y_AGRICULTURA.md) | Inspección de nadir-cam, límites y adaptador mínimo propuesto |
+| [Estado final y roadmap](docs/ESTADO_FINAL_Y_ROADMAP.md) | Matriz de implementación/pruebas/evidencias y prioridades académicas |
+| [Consolidación](docs/CONSOLIDACION_REPOSITORIO.md) | Git, copias, builds, hashes, tests, remoto y recuperación |
 
-## Estado (v0.3.0)
+## Alcance probado
 
-Desktop compilado y verificado en Windows; macOS y Linux se compilan en GitHub
-Actions y están pendientes de validación en equipos reales. Android verificado en
-emulador con telemetría y vídeo de prueba; validación en el SIYI MK32 pendiente de
-hardware. Detalle en la [matriz de validación](docs/evaluation/validation-matrix.md).
+- Vistas Windows individual y flota, iconos nativos y paneles; [evidencias de consolidación](docs/evaluation/consolidation-20261129/README.md).
+- Sesiones/UUID, SYSID/COMPID y peers independientes; pruebas Python de TCP/UDP, reconexión, autorización y rechazo de órdenes cruzadas.
+- [E2E histórico desde fuente](docs/evaluation/multidrone-windows-e2e/README.md) y [estabilización](docs/evaluation/multidrone-stabilization/README.md); vuelo histórico 25/25 desde EXE fe42e35 localizado y vinculado a su hash. No se atribuye al EXE visual posterior ni a un vuelo nuevo.
+- Código/construcción Windows, importación `.plan` y recibos/resultados SITL. Importar y visualizar no equivale a subir una misión AUTO.
+
+Sin validación física nueva, AUTO acreditado, dos cámaras físicas, fotografías virtuales integradas ni cobertura agrícola medida. Los dos vídeos sintéticos de prueba están marcados SIMULADO. La integración de agentes es un archivo de estado de solo lectura, sin autoridad de vuelo.
+
+## Tests y empaquetado
+
+```powershell
+& .\.venv\Scripts\python.exe -m pytest tests\desktop tests\fleet -q
+& .\.venv\Scripts\python.exe build.py --target desktop
+```
+
+384 pruebas correctas y una RTSP omitida en la comprobación de consolidación; revisar los resultados del build propio. El paquete está en `dist/desktop/windows-x64/SafeFlightDesktop`, con ZIP/reporte en `dist/artifacts`. El informe conserva el commit y hashes de **esa** compilación. Conservar `_internal`; no redistribuir solo el EXE. Un EXE histórico no se convierte en un build del HEAD actual al cambiar de rama.
+
+## Android y documentación histórica
+
+`android/`: Kotlin/Compose/Media3, minSdk26; código, vectores compartidos, build y emulador API36 históricos. APK/hardware MK32 deben verificarse por separado; la instalación en SIYI MK32 permanece pendiente. No se incorpora aquí otro desarrollo Android. [Desarrollo Android](docs/development/android.md), [despliegue MK32](docs/deployment/mk32.md), [contratos compartidos](shared/README.md).
+
+Las guías anteriores de [arquitectura](docs/architecture/overview.md), [ADR](docs/adr/) y [validación](docs/evaluation/validation-matrix.md) conservan el contexto de sus revisiones; la guía completa y el roadmap anteriores son la referencia actual. Los originales de diagnóstico excluidos se describen en [ARCHIVED-EVIDENCE.md](ARCHIVED-EVIDENCE.md), sin alterar sus hashes ni atribuirles pruebas nuevas.
+
+Repositorio oficial: [Joowww/SafeFlightDesktop](https://github.com/Joowww/SafeFlightDesktop). La [matriz de integración y recuperación](docs/INTEGRACION_HISTORIA_PUBLICA.md) documenta la incorporación sobre `4470f0d`, los archivos conservados y los controles previos al push. Las pruebas históricas no se convierten en pruebas nuevas al integrar. La validación gráfica manual del EXE definitivo sigue pendiente; el commit de cada artefacto se comprueba en su build-report.

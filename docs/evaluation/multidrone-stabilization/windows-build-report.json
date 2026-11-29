@@ -1,0 +1,26 @@
+{
+  "target": "desktop",
+  "version": "0.3.0",
+  "platform": "windows",
+  "arch": "x64",
+  "python": "3.12.1",
+  "commit": "de954f0f67627e0ccbbeb753afa99088124c2374",
+  "dirty_worktree": false,
+  "source_kind": "portable_export",
+  "changed_source_files": [],
+  "tests": "passed",
+  "smoke_test": "passed",
+  "validated": true,
+  "artifact": "dist\\artifacts\\SafeFlightDesktop-0.3.0-windows-x64.zip",
+  "sha256": "2fa0d1bf3e803cee16ee384de50e519e67e0fc9fd66623a73504fcc00f3e0fed",
+  "test_summary": {
+    "tests": 385,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 384
+  },
+  "smoke_test_platform": "Windows-11-10.0.26300-SP0",
+  "status": "success",
+  "duration_s": 206.4
+}

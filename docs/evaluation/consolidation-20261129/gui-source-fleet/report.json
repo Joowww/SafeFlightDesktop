@@ -1,0 +1,143 @@
+{
+  "native_windows": true,
+  "entrypoint": "App_flet.py --fleet",
+  "flight_requested": false,
+  "mavlink_connection_requested": false,
+  "completed": true,
+  "executable_sha256": null,
+  "configuration_sha256": "04afaac3c5f21ae266fdc262e78e1b3d41b0ebfdcd5a58f4b592e5337132b2b3",
+  "window_before_restore": {
+    "rectangle": [
+      12,
+      12,
+      1612,
+      912
+    ],
+    "minimized": false,
+    "visible": true
+  },
+  "window_after_restore": {
+    "rectangle": [
+      -9,
+      -9,
+      1929,
+      1029
+    ],
+    "minimized": false,
+    "visible": true
+  },
+  "initial_frame_hashes": {
+    "drone_01": "6c29825e809729a2e336310c99b0a404e0f97408dcd0075189a10ef82aa7ce67",
+    "drone_02": "784245c7383e935c0d7fda02bffd8e9e84615fe44cb4b41b7c96e20d88c4ee83"
+  },
+  "later_frame_hashes": {
+    "drone_01": "e711000f33f6dba3c0e62c053360aa075070442f0bfb061bbbbf3cb724e4959f",
+    "drone_02": "86ab4bbbc820e831d58cdf221980249ce7cfd36de4284b8937a0fc31ba9437d8"
+  },
+  "final_states": {
+    "drone_01": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso m\u00ednimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    },
+    "drone_02": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso m\u00ednimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  "saved_configuration_loaded": true,
+  "configuration_unchanged": true,
+  "selection_changed": true,
+  "two_simulated_videos_changing": true,
+  "working_directory_contains_no_source_resources": true,
+  "exit_code": 0
+}

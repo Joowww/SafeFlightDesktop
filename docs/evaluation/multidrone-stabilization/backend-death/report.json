@@ -1,0 +1,104 @@
+{
+  "simulation_only": true,
+  "case": "backend-death",
+  "completed": true,
+  "simulator_paused": false,
+  "recovery_commands_sent": false,
+  "isolation": {
+    "simulation_only": true,
+    "binary_sha256": "e213616417bb432d3c68586887c1c507f6f00c0b33e763ebde2d0cbae71dfffd",
+    "configuration_reused": true,
+    "parameter_sha256": {
+      "vehicle-2.parm": "0f2d43a4ea89f0ef68a338249dfa06cbf26b98be99c2608ffb8315d67a87cf14",
+      "copter.parm": "5e01345b45d1c6190b28bece5638bbdd4cf1cce35e05bbbf480ab24d2b51aa0e",
+      "vehicle-1.parm": "cca09c4666f98bec46aad5943a841739928b85cec976f8a7c3c9113b291d7144"
+    },
+    "image": "sha256:869ac8d2841b68f239befdf5d2a55bd55793323180622b4510febd855728712a",
+    "containers": [
+      {
+        "name": "safeflight-fleet-demo-1",
+        "id": "6ea9c0dde02554e8f37a4d9b66e63e54ed533e291fd704f03a831131fe056515",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15760"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-1",
+        "devices": []
+      },
+      {
+        "name": "safeflight-fleet-demo-2",
+        "id": "ccac1ab8f3ffd1d75f2158c08a6ffa708c538c1408cf33487d2188cad4377e7e",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15761"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-2",
+        "devices": []
+      }
+    ]
+  },
+  "started_at": 1795786848.3373234,
+  "before_loss": {
+    "pid": 53885,
+    "time": 1795786896.9273517,
+    "snapshot": {
+      "connected": true,
+      "system_id": 1,
+      "component_id": 1,
+      "vehicle_type": "2",
+      "heartbeat_age_s": 0.17332797500057495,
+      "armed": true,
+      "mode": "GUIDED",
+      "gps_fix": 6,
+      "satellites": 10
+    },
+    "parameters": {
+      "FS_GCS_ENABLE": 1.0,
+      "RTL_ALT_M": 15.0,
+      "RTL_CLIMB_MIN_M": 0.0,
+      "RTL_ALT_TYPE": 0.0,
+      "RTL_CONE_SLOPE": 3.0,
+      "RALLY_TOTAL": 0.0,
+      "FENCE_ENABLE": 0.0,
+      "FENCE_TYPE": 7.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_MARGIN": 2.0,
+      "WP_SPD": 10.0,
+      "WP_SPD_UP": 2.5,
+      "WP_SPD_DN": 1.5,
+      "WP_ACC": 2.5,
+      "FS_OPTIONS": 16.0,
+      "FS_GCS_TIMEOUT": 5.0,
+      "RTL_SPEED_MS": 0.0
+    }
+  },
+  "loss_at": 1795786896.995954,
+  "final_disarm": {
+    "received_at": 1795786916.7303991,
+    "message": {
+      "mavpackettype": "HEARTBEAT",
+      "type": 2,
+      "autopilot": 3,
+      "base_mode": 81,
+      "custom_mode": 6,
+      "system_status": 5,
+      "mavlink_version": 3
+    }
+  },
+  "autopilot_elapsed_ms": 19700,
+  "observed_modes": [
+    4,
+    6
+  ],
+  "maximum_relative_altitude_m": 3.07,
+  "parameters_preserved": true,
+  "finished_at": 1795786916.784247
+}

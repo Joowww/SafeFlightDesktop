@@ -1,0 +1,386 @@
+{
+  "simulation_only": true,
+  "native_windows": true,
+  "entrypoint": "App_flet.py --fleet",
+  "python": "C:\\Users\\joelm\\SafeFlightDesktop-GitHub\\.venv\\Scripts\\python.exe",
+  "python_version": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "started_at": 1795784162.3449702,
+  "steps": [
+    {
+      "step": "isolation accredited; no serial hardware or flight bridge",
+      "ok": true,
+      "elapsed_s": 3.09,
+      "detail": {
+        "serial_ports": [],
+        "other_flight_processes": [],
+        "parameters_preserved": true
+      }
+    },
+    {
+      "step": "open native App_flet.py --fleet",
+      "ok": true,
+      "elapsed_s": 9.22,
+      "detail": {
+        "pid": 36664
+      }
+    },
+    {
+      "step": "two concurrent telemetry streams with valid GPS",
+      "ok": true,
+      "elapsed_s": 16.39,
+      "detail": {
+        "snapshots": {
+          "drone_01": {
+            "connected": true,
+            "system_id": 1,
+            "component_id": 1,
+            "vehicle_type": "2",
+            "heartbeat_age_s": 0.7660000000032596,
+            "armed": false,
+            "mode": "STABILIZE",
+            "gps_fix": 6,
+            "satellites": 10
+          },
+          "drone_02": {
+            "connected": true,
+            "system_id": 2,
+            "component_id": 1,
+            "vehicle_type": "2",
+            "heartbeat_age_s": 0.7339999999967404,
+            "armed": false,
+            "mode": "STABILIZE",
+            "gps_fix": 6,
+            "satellites": 10
+          }
+        }
+      }
+    },
+    {
+      "step": "assign independent route via native field drone_01",
+      "ok": true,
+      "elapsed_s": 19.25,
+      "detail": {
+        "points": [
+          {
+            "x": 41.38778983152098,
+            "y": 2.1688999,
+            "z": 3
+          },
+          {
+            "x": 41.38778983152098,
+            "y": 2.168995687974043,
+            "z": 3
+          },
+          {
+            "x": 41.3877,
+            "y": 2.168995687974043,
+            "z": 3
+          }
+        ]
+      }
+    },
+    {
+      "step": "assign independent route via native field drone_02",
+      "ok": true,
+      "elapsed_s": 22.32,
+      "detail": {
+        "points": [
+          {
+            "x": 41.38701006847902,
+            "y": 2.1681199,
+            "z": 4
+          },
+          {
+            "x": 41.38701006847902,
+            "y": 2.1682156870899494,
+            "z": 4
+          },
+          {
+            "x": 41.3870999,
+            "y": 2.1682156870899494,
+            "z": 4
+          }
+        ]
+      }
+    },
+    {
+      "step": "independent native authorization drone_01",
+      "ok": true,
+      "elapsed_s": 29.39,
+      "detail": {
+        "connection_id": "d9eca8148c654fc7a30774045de8c495"
+      }
+    },
+    {
+      "step": "authorizing drone_01 does not authorize drone_02",
+      "ok": true,
+      "elapsed_s": 29.41,
+      "detail": {}
+    },
+    {
+      "step": "independent native authorization drone_02",
+      "ok": true,
+      "elapsed_s": 35.75,
+      "detail": {
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc"
+      }
+    },
+    {
+      "step": "native GUIDED ARM TAKEOFF clicked drone_01",
+      "ok": true,
+      "elapsed_s": 40.68,
+      "detail": {}
+    },
+    {
+      "step": "native GUIDED ARM TAKEOFF clicked drone_02",
+      "ok": true,
+      "elapsed_s": 45.87,
+      "detail": {}
+    },
+    {
+      "step": "both takeoff altitudes confirmed",
+      "ok": true,
+      "elapsed_s": 51.31,
+      "detail": {
+        "altitudes": {
+          "drone_01": 2.996,
+          "drone_02": 4.056
+        }
+      }
+    },
+    {
+      "step": "drone_01 continues navigating while drone_02 selected",
+      "ok": true,
+      "elapsed_s": 56.16,
+      "detail": {
+        "movement_m": 7.202415230941439
+      }
+    },
+    {
+      "step": "drone_02 continues navigating while drone_01 selected",
+      "ok": true,
+      "elapsed_s": 58.31,
+      "detail": {
+        "movement_m": 5.082648213848272
+      }
+    },
+    {
+      "step": "both native-started GUIDED routes completed",
+      "ok": true,
+      "elapsed_s": 64.6,
+      "detail": {
+        "progress": {
+          "drone_01": {
+            "is_active": false,
+            "finished": true,
+            "current_index": 3,
+            "total_points": 3
+          },
+          "drone_02": {
+            "is_active": false,
+            "finished": true,
+            "current_index": 3,
+            "total_points": 3
+          }
+        }
+      }
+    },
+    {
+      "step": "native close during armed flight retains both links and revokes sessions",
+      "ok": true,
+      "elapsed_s": 67.76,
+      "detail": {}
+    },
+    {
+      "step": "explicit recovery authorization drone_01",
+      "ok": true,
+      "elapsed_s": 74.24,
+      "detail": {
+        "connection_id": "d9eca8148c654fc7a30774045de8c495"
+      }
+    },
+    {
+      "step": "explicit recovery authorization drone_02",
+      "ok": true,
+      "elapsed_s": 80.43,
+      "detail": {
+        "connection_id": "bbbb404ce3c744039fe8dbe2786845fc"
+      }
+    },
+    {
+      "step": "native LAND and DISARM drone_01",
+      "ok": true,
+      "elapsed_s": 90.8,
+      "detail": {
+        "snapshot": {
+          "connected": true,
+          "system_id": 1,
+          "component_id": 1,
+          "vehicle_type": "2",
+          "heartbeat_age_s": 0.28100000001722947,
+          "armed": false,
+          "mode": "LAND",
+          "gps_fix": 6,
+          "satellites": 10
+        }
+      }
+    },
+    {
+      "step": "disconnect drone_01 preserves armed authorized drone_02",
+      "ok": true,
+      "elapsed_s": 93.18,
+      "detail": {}
+    },
+    {
+      "step": "native RTL and DISARM drone_02",
+      "ok": true,
+      "elapsed_s": 140.98,
+      "detail": {
+        "snapshot": {
+          "connected": true,
+          "system_id": 2,
+          "component_id": 1,
+          "vehicle_type": "2",
+          "heartbeat_age_s": 0.3119999999762513,
+          "armed": false,
+          "mode": "RTL",
+          "gps_fix": 6,
+          "satellites": 10
+        }
+      }
+    },
+    {
+      "step": "failsafe parameter files unchanged; no PARAM_SET flight path",
+      "ok": true,
+      "elapsed_s": 141.21,
+      "detail": {}
+    },
+    {
+      "step": "window closes safely after both DISARM",
+      "ok": true,
+      "elapsed_s": 142.15,
+      "detail": {}
+    }
+  ],
+  "flight_requested": true,
+  "completed": true,
+  "isolation": {
+    "simulation_only": true,
+    "binary_sha256": "e213616417bb432d3c68586887c1c507f6f00c0b33e763ebde2d0cbae71dfffd",
+    "configuration_reused": true,
+    "parameter_sha256": {
+      "vehicle-2.parm": "0f2d43a4ea89f0ef68a338249dfa06cbf26b98be99c2608ffb8315d67a87cf14",
+      "copter.parm": "5e01345b45d1c6190b28bece5638bbdd4cf1cce35e05bbbf480ab24d2b51aa0e",
+      "vehicle-1.parm": "cca09c4666f98bec46aad5943a841739928b85cec976f8a7c3c9113b291d7144"
+    },
+    "image": "sha256:869ac8d2841b68f239befdf5d2a55bd55793323180622b4510febd855728712a",
+    "containers": [
+      {
+        "name": "safeflight-fleet-demo-1",
+        "id": "4c308ccad10ace1863a01e3458f3d0e993a7279259efc5eac628d3ada5cddbf1",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15760"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-1",
+        "devices": []
+      },
+      {
+        "name": "safeflight-fleet-demo-2",
+        "id": "8085ae18d65d2ae1138dbaf26c924df55101134bc32031214d2a29c4b9195944",
+        "ports": {
+          "5760/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "15761"
+            }
+          ]
+        },
+        "network": "safeflight-fleet-demo-2",
+        "devices": []
+      }
+    ]
+  },
+  "final_disarm_evidence": {
+    "drone_01": {
+      "time": 1795784253.043523,
+      "vehicle_id": "drone_01",
+      "connection_id": "d9eca8148c654fc7a30774045de8c495",
+      "event": "TELEMETRY",
+      "detail": {
+        "snapshot": {
+          "connected": true,
+          "system_id": 1,
+          "component_id": 1,
+          "vehicle_type": "2",
+          "heartbeat_age_s": 0.28100000001722947,
+          "armed": false,
+          "mode": "LAND",
+          "gps_fix": 6,
+          "satellites": 10
+        },
+        "position": {
+          "lat": 41.3877002,
+          "lon": 2.1689955,
+          "alt": -0.014
+        },
+        "trajectory": {
+          "is_active": false,
+          "finished": true,
+          "current_index": 3,
+          "total_points": 3
+        },
+        "controller_mode": "IDLE",
+        "authorization": {
+          "state": "AUTHORIZED",
+          "system_id": 1,
+          "connection_id": "d9eca8148c654fc7a30774045de8c495",
+          "recovery_only": true
+        }
+      }
+    },
+    "drone_02": {
+      "time": 1795784303.168312,
+      "vehicle_id": "drone_02",
+      "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+      "event": "TELEMETRY",
+      "detail": {
+        "snapshot": {
+          "connected": true,
+          "system_id": 2,
+          "component_id": 1,
+          "vehicle_type": "2",
+          "heartbeat_age_s": 0.3119999999762513,
+          "armed": false,
+          "mode": "RTL",
+          "gps_fix": 6,
+          "satellites": 10
+        },
+        "position": {
+          "lat": 41.3870998,
+          "lon": 2.1681202,
+          "alt": -0.009
+        },
+        "trajectory": {
+          "is_active": false,
+          "finished": true,
+          "current_index": 3,
+          "total_points": 3
+        },
+        "controller_mode": "IDLE",
+        "authorization": {
+          "state": "AUTHORIZED",
+          "system_id": 2,
+          "connection_id": "bbbb404ce3c744039fe8dbe2786845fc",
+          "recovery_only": true
+        }
+      }
+    }
+  },
+  "prepare_only_pass": false,
+  "finished_at": 1795784304.5042634
+}

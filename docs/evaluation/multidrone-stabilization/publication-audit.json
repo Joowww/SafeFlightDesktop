@@ -1,0 +1,38 @@
+{
+  "source_commit": "ae8b8cd4bf3fecb57b3c31523fa80dd7d5d85d4c",
+  "source_files_scanned": 268,
+  "content_or_path_findings": [],
+  "originals_preserved": [
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/20261127T125602Z/console.txt",
+      "sha256": "4512b24f2878877ab019de33f00e2159b2c57d2a27913b080160d6d0f1322878",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/attempts-summary.json",
+      "sha256": "521a356ead11381a9bd0f2fdce5dc12860531718da7adf5606ae357798ff063f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evaluation/multidrone-windows-e2e/regressions.xml",
+      "sha256": "709c4495767085e354c737e81c0f6077191659d859e24d09ed870aedcf4a4774",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evaluation/multidrone/self-check.json",
+      "sha256": "c8b91c31a4946c698a0fea90f7273608a5000644045ea7358b35ae0d819b971e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evaluation/multidrone/tests.xml",
+      "sha256": "c2676eac4f49b30c0983d0e308f4a07424638c31bbee6e3377c1287c73b6477d",
+      "unchanged": true
+    }
+  ],
+  "history_rewritten": false,
+  "active_branch": "feature/desktop-multidrone-stabilization",
+  "git_identity": {
+    "name": "Joel Moreno",
+    "email": "joelmoreno2000@hotmail.com"
+  }
+}

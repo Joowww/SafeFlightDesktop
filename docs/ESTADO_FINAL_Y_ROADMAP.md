@@ -1,0 +1,36 @@
+# Estado final y roadmap
+
+Fecha de referencia: 29/11/2026. «Implementada» no significa validada en hardware. «Demostrada» identifica el entorno de su evidencia. P0 es imprescindible para la entrega actual; P1 es el siguiente incremento académico; P2 es ampliación. La main integrada parte de `4470f0d` e incorpora el desarrollo local `828a8bc` mediante commits nuevos; los binarios conservan el commit de su propio reporte. La validación gráfica manual del EXE definitivo sigue pendiente. Véase [matriz de incorporación](INTEGRACION_HISTORIA_PUBLICA.md).
+
+| FUNCIONALIDAD | IMPLEMENTADA | PROBADA | DEMOSTRADA | PARCIAL | PENDIENTE | PRIORIDAD | EVIDENCIA |
+|---|---|---|---|---|---|---|---|
+| GUI individual | Sí | Python + GUI nativa | Windows, iconos/paneles/mapa-vídeo | No vuelo físico | Revisión humana estética opcional | P0 | [capturas actuales](evaluation/consolidation-20261129/README.md) |
+| GUI de flota | Sí | Lógica, GUI y E2E histórico | Dos SITL / vídeos sintéticos | Solo simulación local | Ensayos en más equipos | P0 | [campañas](evaluation/multidrone-stabilization/README.md) |
+| Dos conexiones MAVLink | Sí | TCP/UDP, identidad/peer/UUID | Dos autopilotos SITL | No router arbitrario ni hardware | Pruebas por topología futura | P0 | tests/fleet/test_transport_matrix.py |
+| Selector de dron | Sí | Captura de destinatario y GUI | Sin perder el otro enlace | No certificación universal | — | P0 | tests/fleet/test_final_regressions.py |
+| Mapa multidrón | Sí | UI/marcadores/rutas | Windows/SITL | Fondo depende de teselas externas | Operación offline opcional | P0 | [E2E](evaluation/multidrone-windows-e2e/README.md) |
+| GUIDED | Sí | Guardas/controladores/E2E | 24 checks fuente y 25 EXE históricos | No físico | Nuevos ensayos al cambiar control | P0 | validation/final-20261128/exe-e2e (externo) |
+| AUTO | No acreditado | Bloqueos/modos | No misión AUTO | Modo puede mostrarse en telemetría | Upload/contrato/seguridad si se elige | P2 | [compatibilidad](integration/qgc-plan-compatibility.md) |
+| `.plan` | Importador/validador | Casos soportados/rechazados | Inspección/mapa/hash | No upload/AUTO ni exportación general | Decidir cadena agrícola de ejecución | P0/P1 | models/MissionPlan.py |
+| Cámara individual | Receptor RTP/RTSP | RTP local, RTSP histórico | Patrones de prueba | Sin nueva cámara física | Verificar fuente real bajo autorización | P1 | tests/desktop/test_video_receiver.py |
+| Cámaras múltiples | Receptores por vehículo | Dos fuentes sim: cambiantes | Vídeos sintéticos | No dos cámaras físicas acreditadas | Dos RTSP independientes con pose | P1 | models/FleetVideo.py |
+| Fotografías virtuales | No integrada | Código externo inspeccionado | No | Diseño mínimo | Licencia/geometría/PoC aislada | P1 | [diseño](CAMARAS_VIRTUALES_Y_AGRICULTURA.md) |
+| Fotografías georreferenciadas | No | No | No | Sidecar propuesto | Pose/AGL/datum/huella/hash | P1 | diseño de cámara |
+| Cobertura agrícola | No | No | No | Fórmulas y métricas propuestas | Huellas/parcela/solape y referencia | P1 | diseño de cámara |
+| Simulador integrado | Launcher/verificación laboratorio | Evidencias aisladas | ArduCopter SITL | Binario/imagen externos, no instalador embebido | Portabilidad del laboratorio | P0/P1 | scripts/fleet_sitl.py |
+| Interfaz con agentes | Snapshot v2 solo lectura | Adaptador/unidades/identidad/tiempo | Tests con snapshots | No sesión viva última rama TFG ni ejecución | Adaptador productor y prueba integrada | P1 | [contrato](INTEGRACION_AGENTIC_MISSION_CONTROL.md) |
+| Windows EXE | Sí | Build/self-check/GUI | Builds con commit propio | No equivalencia automática con HEAD posterior | Construir cada nueva revisión | P0 | [consolidación](CONSOLIDACION_REPOSITORIO.md) |
+| Android | Código/contratos/build histórico | 25 unitarios y emulador históricos | API36 con datos de prueba | Rama independiente, APK antiguo dirty | Revalidar su revisión por separado | P2 | docs/evaluation/evidence/android-api36/report.json |
+| SIYI MK32 | Objetivo | No físico | No | Procedimiento de instalación | Equipo, red, APK y pruebas reales | P2 | deployment/mk32.md |
+| Hardware físico | Bloqueos/checklist existentes | Sin nuevo ensayo | No vuelo acreditado aquí | Recepción previa no equivale a vuelo | Campaña y autorización separadas | P2 | operations/flight-test-checklist.md |
+
+## Orden académico recomendado
+
+1. **Cerrar P0:** main limpia, procedencia de fuentes/builds, tests y GUI, aislamiento de identidad y documentación de límites. No ampliar AUTO para terminar esta consolidación.
+2. **Conectar lectura del productor:** un snapshot v2 auténtico por misión y versión, estados/errores y reemplazo de plan, sin importar autorizaciones. Medir frescura y comprobar identidad.
+3. **Una captura virtual:** resolver licencia, geometría y pose/AGL; generar imagen bajo demanda en worker aislado con metadatos y hash. No streaming.
+4. **Dos cámaras virtuales:** asociación estable de cada cámara/vehículo y pruebas de contaminación cruzada, snapshots/clock y cancelación.
+5. **Misión agrícola evaluable:** parcela/huellas, cobertura/solape, coste y limitaciones de las ortofotos. Comparar con referencias geométricas; no inferir estado agronómico real.
+6. **Extensiones opcionales:** AUTO/upload si es necesario, múltiples streams reales, fotogrametría, Android/MK32 y hardware con campaña propia. Cada una exige otro alcance de seguridad y validación.
+
+La validación actual de RTSP puede quedar omitida si falta el servidor local; las fuentes históricas se etiquetan con su versión. Los resultados y el fallo inicial de foco del runner se conservan en el [informe de consolidación](CONSOLIDACION_REPOSITORIO.md), sin presentar capturas de otra ventana como evidencia.

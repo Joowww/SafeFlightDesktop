@@ -1,0 +1,16 @@
+{
+  "telemetry_samples": 124,
+  "max_altitude_m": 15.002,
+  "approximate_distance_m": 36.68629416977238,
+  "armed_first_seen": 1795784207.162352,
+  "armed_last_seen": 1795784302.1570754,
+  "connection_ids": [
+    "bbbb404ce3c744039fe8dbe2786845fc"
+  ],
+  "telemetry_sample_period_s": 1,
+  "mode_sequence": [
+    "STABILIZE",
+    "GUIDED",
+    "RTL"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "app": "SafeFlight Desktop",
+  "python": "3.12.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "frozen": false,
+  "checks": {
+    "assets": {
+      "ok": true,
+      "detail": "C:\\Users\\joelm\\AppData\\Local\\Temp\\SafeFlight-stabilization-20261127\\main-readonly\\assets\\drone_icon.png"
+    },
+    "stream_sdp_template": {
+      "ok": true,
+      "detail": "C:\\Users\\joelm\\AppData\\Local\\Temp\\SafeFlight-stabilization-20261127\\main-readonly\\stream.sdp"
+    },
+    "pyav": {
+      "ok": true,
+      "detail": "av 19.0.2, h264 decoder available"
+    },
+    "opencv": {
+      "ok": true,
+      "detail": "4.13.0"
+    },
+    "mavlink_dialects": {
+      "ok": true,
+      "detail": "MAVLink 1 and MAVLink 2 ardupilotmega dialects available"
+    },
+    "flet": {
+      "ok": true,
+      "detail": "0.82.0"
+    },
+    "profile_store": {
+      "ok": true,
+      "detail": [
+        "siyi-local",
+        "cellular-vpn",
+        "raspberry-lab",
+        "sitl"
+      ]
+    },
+    "user_config_dir": {
+      "ok": true,
+      "detail": "C:\\Users\\joelm\\AppData\\Roaming\\SafeFlightDesktop"
+    }
+  },
+  "ok": true
+}

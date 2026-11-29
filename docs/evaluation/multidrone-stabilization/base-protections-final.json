@@ -1,0 +1,31 @@
+{
+  "base": "1e6e9b7",
+  "current_commit": "c42d4d0ddc7c299d651a3e19824c3fb5379a6c74",
+  "preserved": {
+    "App_flet.py:_build_authorize_dialog": true,
+    "App_flet.py:_on_closing": true,
+    "models/DroneManager.py:retain_link_on_ui_close": true,
+    "models/SimulationProvenance.py": true,
+    "tests/desktop/fixtures/missions/arducopter_agent_export.plan": true,
+    "tests/desktop/fixtures/missions/ardurover_waypoints.plan": true,
+    "tests/desktop/fixtures/sitl/arducopter_fail/result.json": true,
+    "tests/desktop/fixtures/sitl/arducopter_pass/result.json": true,
+    "tests/desktop/fixtures/sitl/arducopter_pass/result.receipt.json": true,
+    "tests/desktop/fixtures/sitl/ardurover_pass/result.json": true,
+    "tests/desktop/fixtures/sitl/arducopter_fail/evidence/mission_readback.json": true,
+    "tests/desktop/fixtures/sitl/arducopter_fail/evidence/executor.log": true,
+    "tests/desktop/fixtures/sitl/arducopter_pass/evidence/mission_readback.json": true,
+    "tests/desktop/fixtures/sitl/arducopter_pass/evidence/executor.log": true,
+    "tests/desktop/fixtures/sitl/ardurover_pass/evidence/mission_readback.json": true,
+    "tests/desktop/fixtures/sitl/ardurover_pass/evidence/executor.log": true
+  },
+  "fixture_attribute_rule_preserved": true,
+  "evidence_attribute_rule_added": true,
+  "application_code_commit": "de954f0",
+  "physical_default_control_blocked": true,
+  "required_ancestors": {
+    "270841e": true,
+    "d1b0609": true,
+    "2b469c3": true
+  }
+}

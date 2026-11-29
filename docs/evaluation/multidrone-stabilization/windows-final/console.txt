@@ -1,0 +1,159 @@
+DEBUG ENV VAR: protocol_whitelist;file,crypto,data,udp,rtp,tcp
+Dronekit Patch: interceptor de modos activado.
+[LOG] Registro de sesión: C:\Users\joelm\AppData\Local\Temp\SafeFlight-stabilization-20261127\validated-source\build\windows-e2e\20261127T183056Z\logs\safeflight-20261127-193103.log
+WARNING:autopilot:GCS Failsafe Cleared
+WARNING:autopilot:GCS Failsafe Cleared
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+WARNING:autopilot:DDS: No ping response, exiting
+[LINK] Conectando: fleet
+[LINK] Conectando: fleet
+Point added 'drone_01 GUIDED': Point(41.3877893, 2.1689961, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.3877893, 2.1690919, 3.0, name=None)
+Point added 'drone_01 GUIDED': Point(41.3876995, 2.1690919, 3.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870094, 2.1681205, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870094, 2.1682163, 4.0, name=None)
+Point added 'drone_02 GUIDED': Point(41.3870992, 2.1682163, 4.0, name=None)
+[CMD] Altitud alcanzada: 3.1 m
+[CMD] Altitud alcanzada: 4.0 m
+TrajectoryFollower detenido.
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+TrajectoryFollower activado.
+Modo seguimiento de trayectoria activado.
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+TrajectoryFollower detenido.
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+TrajectoryFollower activado.
+Modo seguimiento de trayectoria activado.
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 1: lat=41.3877893, lon=2.1689961, alt=3.0
+Waypoint 1 alcanzado.
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 1: lat=41.3870094, lon=2.1681205, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Waypoint 1 alcanzado.
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 2: lat=41.3877893, lon=2.1690919, alt=3.0
+Waypoint 2 alcanzado.
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 2: lat=41.3870094, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Waypoint 2 alcanzado.
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3876995, lon=2.1690919, alt=3.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Waypoint 3 alcanzado.
+TrajectoryFollower detenido.
+Trayectoria completada.
+Trayectoria finalizada. Quedando en GUIDED_STATIONARY.
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Enviando WP 3: lat=41.3870992, lon=2.1682163, alt=4.0
+Waypoint 3 alcanzado.
+TrajectoryFollower detenido.
+Trayectoria completada.
+Trayectoria finalizada. Quedando en GUIDED_STATIONARY.
+TrajectoryFollower detenido.
+TrajectoryFollower detenido.

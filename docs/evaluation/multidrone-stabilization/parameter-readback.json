@@ -1,0 +1,90 @@
+{
+  "drone_01": {
+    "snapshot": {
+      "connected": true,
+      "system_id": 1,
+      "component_id": 1,
+      "vehicle_type": "2",
+      "heartbeat_age_s": 0.9549485900006403,
+      "armed": false,
+      "mode": "STABILIZE",
+      "gps_fix": 0,
+      "satellites": 0
+    },
+    "parameters": {
+      "FS_GCS_ENABLE": 1.0,
+      "RTL_ALT_M": 15.0,
+      "RTL_CLIMB_MIN_M": 0.0,
+      "RTL_ALT_TYPE": 0.0,
+      "RTL_CONE_SLOPE": 3.0,
+      "RALLY_TOTAL": 0.0,
+      "FENCE_ENABLE": 0.0,
+      "FENCE_TYPE": 7.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_MARGIN": 2.0,
+      "WP_SPD": 10.0,
+      "WP_SPD_UP": 2.5,
+      "WP_SPD_DN": 1.5,
+      "WP_ACC": 2.5,
+      "FS_OPTIONS": 16.0,
+      "FS_GCS_TIMEOUT": 5.0,
+      "RTL_SPEED_MS": 0.0
+    },
+    "forecast": {
+      "known": true,
+      "relative_target_m": 15.0,
+      "conservative_upper_m": 15.0,
+      "climb_m": 15.0,
+      "ceiling_m": null,
+      "compatible": true,
+      "reason": "Sin techo de ensayo validado; la estimaci\u00f3n no garantiza seguridad f\u00edsica",
+      "fence": "desactivada; no constituye l\u00edmite validado",
+      "reference": "HOME relativa; no altitud absoluta MSL"
+    },
+    "provenance": "SITL_VERIFIED"
+  },
+  "drone_02": {
+    "snapshot": {
+      "connected": true,
+      "system_id": 2,
+      "component_id": 1,
+      "vehicle_type": "2",
+      "heartbeat_age_s": 0.0011992160016234266,
+      "armed": false,
+      "mode": "STABILIZE",
+      "gps_fix": 0,
+      "satellites": 0
+    },
+    "parameters": {
+      "FS_GCS_ENABLE": 1.0,
+      "RTL_ALT_M": 15.0,
+      "RTL_CLIMB_MIN_M": 0.0,
+      "RTL_ALT_TYPE": 0.0,
+      "RTL_CONE_SLOPE": 3.0,
+      "RALLY_TOTAL": 0.0,
+      "FENCE_ENABLE": 0.0,
+      "FENCE_TYPE": 7.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_MARGIN": 2.0,
+      "WP_SPD": 10.0,
+      "WP_SPD_UP": 2.5,
+      "WP_SPD_DN": 1.5,
+      "WP_ACC": 2.5,
+      "FS_OPTIONS": 16.0,
+      "FS_GCS_TIMEOUT": 5.0,
+      "RTL_SPEED_MS": 0.0
+    },
+    "forecast": {
+      "known": true,
+      "relative_target_m": 15.0,
+      "conservative_upper_m": 15.0,
+      "climb_m": 15.0,
+      "ceiling_m": null,
+      "compatible": true,
+      "reason": "Sin techo de ensayo validado; la estimaci\u00f3n no garantiza seguridad f\u00edsica",
+      "fence": "desactivada; no constituye l\u00edmite validado",
+      "reference": "HOME relativa; no altitud absoluta MSL"
+    },
+    "provenance": "SITL_VERIFIED"
+  }
+}

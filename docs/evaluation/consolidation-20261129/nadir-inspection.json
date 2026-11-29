@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/jlopezr/nadir-cam",
+  "commit": "f814059d8dabe4ffa02aedc064b3b6b50d924754",
+  "files": {
+    "example-madrid.bat": "186b93c75201c6f36fb9b323326bc73458dea44f23ced178f653707192e979b0",
+    "terrain_cam.py": "8364425caf560be8dbdef53ccba4e1a99a4890d7a05bb30ce7fe2c4b51e70055",
+    "example-montserrat.bat": "048c8fe686eff821bccd6ec832b80cf8e719b6ffaa44ed666543c64cd424567f",
+    "example.bat": "67be90cb383d4954f480cb33b021732fae08727120990c3d054e215bb94b6841",
+    "README.md": "04fea3147db7a8c6edbcf8ab46827f74fc9bb5be29e033976fcf451bfe0d2879",
+    "nadir_cam.py": "c8e5183efc92ed58085dfaf8ec96bc63dd129725561f9e174bd84d4120609853",
+    "example.sh": "e2039a676cc64f5d4a75c2feeb28a6c2c5dcdc9bb36ee4933988816889e60567",
+    ".gitignore": "de011f4a1dd75957c1d2340a38a8c88405f857c66a59fed5b97f178c0e153194",
+    "requirements.txt": "b121c99f98a47faa4709dce3131d4577701438c7b65407ae1b2363269200a55c",
+    "example-pirineos.bat": "c0bf0d581761ab5da7d003231bb177a6a3c45186fe30e1a9b96656fb34ba5d9d",
+    "TODO.md": "d15b0977b33286f6bdfb6545678d36dfffe98bc8b2cb2e5d9f178bbc99d1be2c"
+  },
+  "license_file_found": false,
+  "external_code_modified": false,
+  "images_or_performance_tested": false
+}

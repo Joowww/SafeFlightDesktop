@@ -1,0 +1,35 @@
+{
+  "simulation_only": true,
+  "binary_sha256": "e213616417bb432d3c68586887c1c507f6f00c0b33e763ebde2d0cbae71dfffd",
+  "image": "sha256:869ac8d2841b68f239befdf5d2a55bd55793323180622b4510febd855728712a",
+  "containers": [
+    {
+      "name": "safeflight-fleet-demo-1",
+      "id": "1ca767bf514f26ccd5e9321a0bfbe1abf1dde42993318a31555564a94d27e2e1",
+      "ports": {
+        "5760/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "15760"
+          }
+        ]
+      },
+      "network": "safeflight-fleet-demo-1",
+      "devices": []
+    },
+    {
+      "name": "safeflight-fleet-demo-2",
+      "id": "962510a76d20962b828a228c4ce334ff7161ff0716c8a3fd3dd1c3dd51410586",
+      "ports": {
+        "5760/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "15761"
+          }
+        ]
+      },
+      "network": "safeflight-fleet-demo-2",
+      "devices": []
+    }
+  ]
+}
