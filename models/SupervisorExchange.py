@@ -21,6 +21,40 @@ class ExchangeRejected(ValueError):
     pass
 
 
+def open_snapshot_descriptor(path):
+    """Read-only handle that allows the publisher's atomic replace on Windows.
+
+    FILE_SHARE_DELETE shares rename/delete operations; it grants no write/delete
+    access to this reader and changes no ACL. Reparse points remain rejected.
+    See Microsoft's CreateFileW / GetFileInformationByHandleEx documentation.
+    """
+    if os.name != 'nt':
+        return os.open(path,os.O_RDONLY | getattr(os,'O_NOFOLLOW',0) | getattr(os,'O_NONBLOCK',0))
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    create=kernel.CreateFileW
+    create.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+    create.restype=wintypes.HANDLE
+    close=kernel.CloseHandle;close.argtypes=[wintypes.HANDLE];close.restype=wintypes.BOOL
+    handle=create(str(path),0x80000000,0x1|0x2|0x4,None,3,0x00200000|0x08000000,None)
+    if handle==ctypes.c_void_p(-1).value:raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        class Attributes(ctypes.Structure):
+            _fields_=[('attributes',wintypes.DWORD),('reparse_tag',wintypes.DWORD)]
+        query=kernel.GetFileInformationByHandleEx
+        query.argtypes=[wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD];query.restype=wintypes.BOOL
+        info=Attributes()
+        if not query(handle,9,ctypes.byref(info),ctypes.sizeof(info)):raise ctypes.WinError(ctypes.get_last_error())
+        if info.attributes & 0x400:raise ExchangeRejected('CURRENT_LINK_OR_REPARSE_POINT')
+        fd=msvcrt.open_osfhandle(handle,os.O_RDONLY|os.O_BINARY|os.O_NOINHERIT)
+    except BaseException:
+        close(handle)
+        raise
+    return fd # fdopen owns and closes both descriptor and native handle
+
+
 def parse_exchange(data, *, now=None):
     if len(data) > MAX_BYTES:
         raise ExchangeRejected('FILE_TOO_LARGE')
@@ -81,10 +115,13 @@ class ExchangeReader:
     adapter, whose monotonic timestamp and identity checks remain authoritative.
     Only current.json is opened; no directory scan, temporaries or sidecar paths.
     """
-    def __init__(self, directory):
+    def __init__(self, directory, *, filename='current.json', document_parser=parse_exchange):
         if not directory or not Path(directory).is_absolute():
             raise ExchangeRejected('EXCHANGE_DIR_EXPLICIT_ABSOLUTE_REQUIRED')
         self.directory = Path(directory)
+        if filename not in ('current.json','observation.json'):
+            raise ExchangeRejected('EXCHANGE_FILENAME_NOT_SUPPORTED')
+        self.filename, self.document_parser = filename, document_parser
         self.last_digest = None
 
     def read(self):
@@ -96,12 +133,11 @@ class ExchangeReader:
             raise ExchangeRejected('EXCHANGE_DIR_WRITABLE_BY_OTHER_ACCOUNTS')
         note = ('ACL de Windows: revisar quién puede sustituir current.json' if windows_access else
                 'Directorio POSIX sin escritura de grupo/otros; identidad del escritor no autenticada')
-        path = self.directory/'current.json'
+        path = self.directory/self.filename
         metadata = path.lstat()
         if stat.S_ISLNK(metadata.st_mode) or getattr(metadata, 'st_file_attributes', 0) & 0x400:
             raise ExchangeRejected('CURRENT_LINK_OR_REPARSE_POINT')
-        flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-        fd = os.open(path, flags)
+        fd = open_snapshot_descriptor(path)
         with os.fdopen(fd, 'rb') as source:
             current = os.fstat(source.fileno())
             if not stat.S_ISREG(current.st_mode):
@@ -112,7 +148,7 @@ class ExchangeReader:
         digest = hashlib.sha256(data).hexdigest()
         if digest == self.last_digest:
             return ExchangeRead(None, digest, note)
-        document = parse_exchange(data)
+        document = self.document_parser(data)
         # Invalid candidates are retried and remain errors. Adapter rejections
         # also stay visible; a duplicate never becomes another accepted update.
         self.last_digest = digest
