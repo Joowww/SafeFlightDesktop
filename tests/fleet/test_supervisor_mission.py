@@ -171,7 +171,8 @@ def test_flet_file_callback_retains_local_state_and_rejection_message(tmp_path):
 
 
 @pytest.mark.parametrize('name',['approved_test_key.json','completed_real_sitl.json'])
-def test_actual_flet_controls_stay_disabled_from_local_guard_after_external_state(tmp_path,monkeypatch,name):
+@pytest.mark.parametrize('via_exchange',[False,True],ids=['manual','exchange'])
+def test_actual_flet_controls_stay_disabled_from_local_guard_after_external_state(tmp_path,monkeypatch,name,via_exchange):
     import importlib
     module=importlib.import_module('ui.FleetApp')
     class Video:
@@ -187,7 +188,15 @@ def test_actual_flet_controls_stay_disabled_from_local_guard_after_external_stat
         update=lambda:setattr(holder['ui'],'closed',True))
     ui=module.FleetApp(page,a.fleet);holder['ui']=ui
     d=fixture(name);ui.adapter.clock=lambda:timestamp(d['timestamp'])+10
-    before=local_state(a.fleet);ui.adapter.ingest(d)
+    before=local_state(a.fleet)
+    if via_exchange:
+        from models.SupervisorExchange import ExchangeReader
+        from test_supervisor_exchange import sealed
+        path=tmp_path/'current.json';path.write_bytes(sealed(d));ui.exchange_reader=ExchangeReader(tmp_path)
+        asyncio.run(ui.poll_exchange_once());assert ui.exchange_updates==1
+        ui.closed=False # page.update above stops the loop after one refresh in this test
+    else:
+        ui.adapter.ingest(d)
     for button in ui.normal_buttons:button.disabled=False # prove the refresh enforces the local guard
     asyncio.run(ui.refresh())
     assert all(button.disabled is True for button in ui.normal_buttons+ui.emergency_buttons)

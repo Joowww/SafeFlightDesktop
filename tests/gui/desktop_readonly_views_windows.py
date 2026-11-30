@@ -24,7 +24,7 @@ TITLE = "SafeFlight Desktop · Flota SITL"
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(source, output, album, mission_directory=None, executable=None):
+def run(source, output, album, mission_directory=None, executable=None, exchange_directory=None):
     assert sys.platform == 'win32'
     assert not Desktop(backend='uia').windows(title=TITLE), 'Existing fleet window'
     output = output.resolve(); output.mkdir(parents=True, exist_ok=False)
@@ -52,11 +52,14 @@ def run(source, output, album, mission_directory=None, executable=None):
     cfg=config/'fleet.json';cfg.write_text(json.dumps(dict(schema=1,vehicles=vehicles)),encoding='utf-8')
     original_config=hashlib.sha256(cfg.read_bytes()).hexdigest()
     env={**os.environ,'ENV_MODE':'dev','SAFEFLIGHT_CONFIG_DIR':str(config),'SAFEFLIGHT_LOG_DIR':str(output/'logs')}
+    env.pop('TFG_SAFEFLIGHT_EXCHANGE_DIR',None)
+    if exchange_directory:env['TFG_SAFEFLIGHT_EXCHANGE_DIR']=str(exchange_directory.resolve())
     for name in ('SIM_conn_str','REAL_conn_str'):env.pop(name,None)
     report=dict(completed=False,flight_requested=False,mavlink_connections=connections,mavlink_frames=traffic,steps=[])
     source_root=source.resolve().parent if source else ROOT
     report['source_sha256'] = {p:hashlib.sha256((source_root/p).read_bytes()).hexdigest()
-        for p in ('App_flet.py','ui/FleetApp.py','models/VirtualPhotoAlbum.py','models/SupervisorFleetAdapter.py','models/SupervisorMission.py')
+        for p in ('App_flet.py','ui/FleetApp.py','models/VirtualPhotoAlbum.py','models/SupervisorFleetAdapter.py',
+                  'models/SupervisorMission.py','models/SupervisorExchange.py','models/CameraTelemetry.py','models/SupervisorObservation.py')
         if (source_root/p).exists()}
     if executable:report['executable_sha256']=hashlib.sha256(executable.read_bytes()).hexdigest()
     process=None;window=None
@@ -148,12 +151,15 @@ def run(source, output, album, mission_directory=None, executable=None):
             assert not any('drone_01 · SYSID 1 · OK' in t for t in texts())
             shot('02-invalid-album-cleared')
             report['steps'].append('Invalid album clears old images and shows rejection')
-            if mission_directory:
-                mission_directory=mission_directory.resolve()
+            if mission_directory or exchange_directory:
+                mission_directory=(exchange_directory or mission_directory).resolve()
                 click('Misión del Supervisor')
-                enter('Archivo de estado del supervisor TFG',str(mission_directory/'planned.json'))
-                click('Cargar estado TFG (solo lectura)')
+                if not exchange_directory:
+                    enter('Archivo de estado del supervisor TFG',str(mission_directory/'planned.json'))
+                    click('Cargar estado TFG (solo lectura)')
                 wait(lambda:any('OFFLINE · PLANNED · SUP-' in t for t in texts()))
+                if exchange_directory:
+                    assert any('Intercambio aceptado · actualización 1 · PLANNING_STATE' in t for t in texts())
                 assert any('drone_01 · SYSID 1 · PLANNED' in t for t in texts())
                 assert any('rover · SYSID 3 · PLANNED' in t for t in texts())
                 shot('03-supervisor-planned')
@@ -161,10 +167,13 @@ def run(source, output, album, mission_directory=None, executable=None):
                 # Test-only handshake with the separate producer process. The
                 # application itself only reads the selected snapshot file.
                 (mission_directory/'request-completed').write_text(json.dumps(dict(planned_rendered_at=time.time())),encoding='utf-8')
-                wait(lambda:(mission_directory/'completed.json').is_file(),60)
-                enter('Archivo de estado del supervisor TFG',str(mission_directory/'completed.json'))
-                click('Cargar estado TFG (solo lectura)')
+                if not exchange_directory:
+                    wait(lambda:(mission_directory/'completed.json').is_file(),60)
+                    enter('Archivo de estado del supervisor TFG',str(mission_directory/'completed.json'))
+                    click('Cargar estado TFG (solo lectura)')
                 wait(lambda:any('HISTÓRICA · COMPLETED · SUP-' in t for t in texts()))
+                if exchange_directory:
+                    assert any('Intercambio aceptado · actualización 2 · HISTORICAL_RECORD' in t for t in texts())
                 assert 'Ensayo 2 · SYSID 2' in texts()
                 wait(lambda:enabled_flags()==report['native_control_flags_before'],5)
                 report['native_control_flags_after']=enabled_flags()
@@ -194,14 +203,25 @@ def run(source, output, album, mission_directory=None, executable=None):
                 shot('05b-supervisor-timeline-end')
                 report['steps'].append('Actual producer historical COMPLETED file, evidence and original timeline rendered; no LIVE claim')
                 external_top()
-                enter('Archivo de estado del supervisor TFG',str(mission_directory/'invalid.json'))
-                click('Cargar estado TFG (solo lectura)')
-                wait(lambda:any('Snapshot RECHAZADO' in t and 'MISSION_FIELDS' in t for t in texts()))
-                shot('06-supervisor-invalid-rejected')
-                enter('Archivo de estado del supervisor TFG',str(mission_directory/'completed.json'))
-                click('Cargar estado TFG (solo lectura)')
-                wait(lambda:any('Snapshot RECHAZADO' in t and 'repetido' in t for t in texts()))
-                report['steps'].append('Invalid and repeated mission files rejected atomically')
+                if exchange_directory:
+                    (mission_directory/'request-corrupt').write_text('fault-injection requested by test only',encoding='utf-8')
+                    wait(lambda:any('Intercambio RECHAZADO' in t and 'CONTENT_HASH_MISMATCH' in t for t in texts()))
+                    assert any('HISTÓRICA · COMPLETED · SUP-' in t for t in texts())
+                    assert any('RUN_END' in t for t in texts())
+                    assert 'Ensayo 2 · SYSID 2' in texts()
+                    report['automatic_exchange']=True
+                    report['steps'].append('Periodic current.json updates rendered PLANNED and historical COMPLETED without manual imports; corrupt update rejected, previous mission/timeline retained')
+                    shot('06-supervisor-invalid-rejected')
+                    click('Detener observación')
+                else:
+                    enter('Archivo de estado del supervisor TFG',str(mission_directory/'invalid.json'))
+                    click('Cargar estado TFG (solo lectura)')
+                    wait(lambda:any('Snapshot RECHAZADO' in t and 'MISSION_FIELDS' in t for t in texts()))
+                    shot('06-supervisor-invalid-rejected')
+                    enter('Archivo de estado del supervisor TFG',str(mission_directory/'completed.json'))
+                    click('Cargar estado TFG (solo lectura)')
+                    wait(lambda:any('Snapshot RECHAZADO' in t and 'repetido' in t for t in texts()))
+                    report['steps'].append('Invalid and repeated mission files rejected atomically')
             click('Operación local');wait(lambda:'Ensayo 2 · SYSID 2' in texts())
             assert not any('Error displaying' in t for t in texts())
             time.sleep(.5)
@@ -244,4 +264,5 @@ if __name__=='__main__':
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--album',type=Path,default=ROOT/'docs/evaluation/virtual-camera-20261129/orthophoto/report.json')
     parser.add_argument('--mission-directory',type=Path)
-    args=parser.parse_args();run(args.source,args.output,args.album,args.mission_directory,args.executable)
+    parser.add_argument('--exchange-directory',type=Path)
+    args=parser.parse_args();run(args.source,args.output,args.album,args.mission_directory,args.executable,args.exchange_directory)

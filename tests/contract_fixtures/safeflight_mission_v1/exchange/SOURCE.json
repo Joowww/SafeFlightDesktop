@@ -1,0 +1,60 @@
+{
+  "source_repository": "Agentic_Drone_Mission_Control",
+  "source_commit": "2e6ef8301d6362d560c9203d4430b757e7d64ff0",
+  "original_exchange_commit": "8d65e1f8e762ffa6f3ec2a7c9a6fef79298c1658",
+  "notes": "Later source adds owner-only file access; exchange schema and fixtures remain the real contract. Reference bytes frozen without edits.",
+  "files": [
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/SHA256SUMS",
+      "sha256": "78701670fe9e3e581f748b5b4a8aa151040538b2d12b5dd617527e52e820d816",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/SHA256SUMS"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/completed/current.json",
+      "sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/completed/current.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/index.json",
+      "sha256": "1ff48b90d7b52646887788cfd0e77f98a224d875cb5e511eedae93c28c06fe68",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/index.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/planned/current.json",
+      "sha256": "34bb90f0ee417642c9c45c5c5188af822fa72d1e3be29e88daaaaf9abe5350f1",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/planned/current.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/claims_live_telemetry.json",
+      "sha256": "75cc7c897ec56b6590a6027e6e552e01f2f052439a889e6fdd98816a7b09065f",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/claims_live_telemetry.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/edited_without_new_hash.json",
+      "sha256": "9e31e55234ac21063360ad550a38a83a357b32364854e89222a60fab4e3b50bb",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/edited_without_new_hash.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/truncated.json",
+      "sha256": "0db8a6256dd1def22bd5fd007cb5ed380e848fceb053aeb22455147b2b7643db",
+      "destination": "tests/contract_fixtures/safeflight_mission_v1/exchange/rejected/truncated.json"
+    },
+    {
+      "source_path": "docs/contracts/safeflight-mission-v1.md",
+      "sha256": "17430f7f54994ab5cedc9e1769202e0dae5980f3a3f899c007b8bdd335f67668",
+      "destination": "docs/contracts/safeflight-exchange-v1.reference.md"
+    },
+    {
+      "source_path": "multiagent/supervisor/safeflight_exchange.py",
+      "sha256": "428ab6b84124ad717e2f02c8805b26f195b9084ae6cc6a555eacece342990d62",
+      "destination": null
+    }
+  ],
+  "reviewed_publishers": [
+    {
+      "source_commit": "0df9012fb3c61888b3be6789d6319e91466b1140",
+      "sha256": "e5f07e2bd020fc1f85d540e25a366812f7e18f2dd64a08a0ce76ec790ceaf09e",
+      "review": "Only atomic replacement helper generalized for separate observation.json; current.json publisher defaults and mission fixtures unchanged."
+    }
+  ]
+}

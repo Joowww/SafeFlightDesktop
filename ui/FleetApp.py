@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import io
 import base64
+import os
 from dataclasses import replace
 
 import flet as ft
@@ -21,6 +22,7 @@ from models.MapView import vehicle_position
 from models.SupervisorFleetAdapter import SupervisorFleetAdapter
 from models.VirtualPhotoAlbum import read_photo_report
 from models.SupervisorMission import read_snapshot_file
+from models.SupervisorExchange import ExchangeReader
 
 COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
 _shared_fleet = None
@@ -87,6 +89,17 @@ class FleetApp:
         self.video = ft.TextField(label="Vídeo · sim:etiqueta / RTSP / archivo SDP", dense=True, on_change=lambda e: None)
         self.supervisor_path = ft.TextField(label="Archivo de estado del supervisor TFG", dense=True, on_change=lambda e: None)
         self.mission_import_status = ft.Text("Sin snapshot de misión importado", selectable=True)
+        exchange_directory = os.environ.get('TFG_SAFEFLIGHT_EXCHANGE_DIR', '')
+        self.exchange_path = ft.TextField(label="Directorio de intercambio TFG", value=exchange_directory, dense=True)
+        self.exchange_reader = None
+        self.exchange_status = ft.Text("Observación detenida · solo se lee current.json · sin autoridad ni LIVE", selectable=True, size=12)
+        self.exchange_updates = 0
+        if exchange_directory:
+            try:
+                self.exchange_reader = ExchangeReader(exchange_directory)
+                self.exchange_status.value = "Observación configurada por TFG_SAFEFLIGHT_EXCHANGE_DIR · esperando current.json"
+            except ValueError as exc:
+                self.exchange_status.value = "Intercambio RECHAZADO · " + str(exc)
         self.mission_title = ft.Text(size=19, weight=ft.FontWeight.BOLD, selectable=True)
         self.mission_basis = ft.Text(selectable=True, size=12)
         self.mission_vehicle_cards = ft.Row(wrap=True, vertical_alignment=ft.CrossAxisAlignment.START)
@@ -94,6 +107,9 @@ class FleetApp:
         self.mission_view = ft.Column(expand=True, visible=False, scroll=ft.ScrollMode.AUTO, controls=[
             ft.Text("Misión del Supervisor · datos externos", size=20, weight=ft.FontWeight.BOLD),
             ft.Text("SOLO LECTURA · sin autoridad local · ningún snapshot habilita ARM o TAKEOFF", color="#fbbf24"),
+            self.exchange_path, ft.Row(wrap=True, controls=[
+                ft.Button("Observar current.json", on_click=self.start_exchange),
+                ft.Button("Detener observación", on_click=self.stop_exchange)]), self.exchange_status,
             self.supervisor_path, ft.Button("Cargar estado TFG (solo lectura)", on_click=self.load_supervisor),
             self.mission_import_status, self.mission_title, self.mission_basis, self.mission_vehicle_cards,
             ft.Text("Timeline de evidencias · timestamps originales", size=16, weight=ft.FontWeight.BOLD), self.mission_timeline])
@@ -144,6 +160,7 @@ class FleetApp:
         self.load_selected()
         fleet.start()
         page.run_task(self.refresh)
+        page.run_task(self.watch_exchange)
 
     def add_card(self, key, session, index):
         buffer = io.BytesIO()
@@ -448,6 +465,8 @@ class FleetApp:
             self.show(exc)
 
     async def load_supervisor(self,e=None):
+        if getattr(self, 'exchange_reader', None) is not None:
+            self.stop_exchange()
         try:
             snapshot = await asyncio.to_thread(read_snapshot_file, self.supervisor_path.value)
             self.adapter.ingest(snapshot)
@@ -458,6 +477,52 @@ class FleetApp:
         except Exception as exc:
             self.mission_import_status.value = "Snapshot RECHAZADO · " + str(exc) + " · se conserva la última vista válida"
             self.page.update()
+
+    def start_exchange(self, e=None):
+        try:
+            reader = ExchangeReader(self.exchange_path.value)
+            self.exchange_reader = reader
+            self.exchange_status.value = "Observando current.json cada 2 s · emisor no autenticado · sin LIVE ni autoridad"
+        except ValueError as exc:
+            self.exchange_reader = None
+            self.exchange_status.value = "Intercambio RECHAZADO · " + str(exc)
+        self.page.update()
+
+    def stop_exchange(self, e=None):
+        self.exchange_reader = None
+        self.exchange_status.value = "Observación detenida · última vista válida conservada"
+        if not self.closed:
+            self.page.update()
+
+    async def poll_exchange_once(self):
+        reader = self.exchange_reader
+        if reader is None:
+            return
+        try:
+            result = await asyncio.to_thread(reader.read)
+            # A stopped/replaced reader cannot commit its in-flight result.
+            if self.closed or reader is not self.exchange_reader:
+                return
+            if result.document is None:
+                return  # unchanged bytes; retain any previous rejection
+            self.adapter.ingest(result.document)
+            self.exchange_updates += 1
+            self.exchange_status.value = (f"Intercambio aceptado · actualización {self.exchange_updates} · "
+                f"{result.document['exchange']['content']} · SHA-256 {result.sha256}\n"
+                f"{result.access_note} · hash de consistencia, no autentica al productor · NO LIVE")
+            self.mission_import_status.value = "Snapshot aceptado desde current.json · solo lectura"
+            self._mission_render_key = None
+            self.render_mission()
+            self.page.update()
+        except Exception as exc:
+            if not self.closed and reader is self.exchange_reader:
+                self.exchange_status.value = "Intercambio RECHAZADO · " + str(exc)[:300] + " · se conserva la última vista válida"
+                self.page.update()
+
+    async def watch_exchange(self):
+        while not self.closed:
+            await self.poll_exchange_once()
+            await asyncio.sleep(2)
 
     def render_mission(self):
         view = self.adapter.mission_view()
