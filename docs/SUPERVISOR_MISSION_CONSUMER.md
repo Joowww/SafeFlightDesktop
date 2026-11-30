@@ -1,7 +1,7 @@
 # Cámaras Flet y consumidor de misión del Supervisor
 
-Incremento local sobre la main publicada `cd82787`, continuando desde
-`feature/virtual-nadir-camera` @ `f07acbd`. No publicado. El panel de cámaras
+Paneles publicados en `d3d4d9f`, desarrollados sobre `cd82787`, continuando desde
+`feature/virtual-nadir-camera` @ `f07acbd`. El incremento posterior de [intercambio periódico y entradas de cámara](SUPERVISOR_EXCHANGE_AND_CAMERA_INPUTS.md) es local, pendiente de publicación. El panel de cámaras
 se incorporó primero en `4c440a7`; el consumidor y la prueba entre proyectos,
 después en `f65fb42`. Las evidencias de los dos repositorios se consultan sin
 modificar el TFG, sus políticas ni sus vuelos históricos.

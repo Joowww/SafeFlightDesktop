@@ -1,11 +1,11 @@
 # Fotografías virtuales bajo demanda
 
-Incremento experimental separado de la main publicada `cd82787`. El proveedor
+Proveedor y panel publicados en `d3d4d9f`, manteniendo sus evidencias experimentales. El proveedor
 `models/VirtualCamera.py` ejecuta el script externo fijado de nadir-cam y entrega
 PNG más JSON. No importa Flet, DroneKit ni pymavlink. La demostración genera dos
 capturas independientes y una galería HTML local; la vista de flota contiene un panel de importación de fotografías, descrito en
 [la guía de paneles y misión](SUPERVISOR_MISSION_CONSUMER.md). No hay streaming, conexión de vehículos,
-órdenes de vuelo. El EXE publicado cd82787 no incluye estos incrementos; cada binario local posterior debe identificarse por su build-report.
+órdenes de vuelo. Cada binario debe identificarse por su build-report; los ejecutables históricos cd82787 no incluyen estos paneles. La [preparación nueva de entradas SITL](SUPERVISOR_EXCHANGE_AND_CAMERA_INPUTS.md) conserva AGL desconocida y no genera fotos desde datos sin referencia.
 
 [Resultados, imágenes y metadatos](evaluation/virtual-camera-20261129/REPORT.md).
 

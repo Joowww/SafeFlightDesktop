@@ -1,0 +1,7 @@
+{
+  "compared_vehicles": 2,
+  "coordinate_and_relative_altitude_match": true,
+  "clock_domain_match": true,
+  "source": "Actual TFG task_observer.recorded, read-only; files outside TFG",
+  "limitation": "Camera reader additionally reports receipt UTC regressions; no evidence edited and no freshness accreditation inferred from observer acceptance"
+}

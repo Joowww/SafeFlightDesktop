@@ -1,0 +1,98 @@
+[
+  {
+    "stage": "planned",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_exchange",
+      "publish",
+      "--exchange-dir",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission"
+    ],
+    "started_at": 1796025338.20709,
+    "finished_at": 1796025338.383081,
+    "returncode": 0,
+    "stdout": "{\n  \"status\": \"PUBLISHED\",\n  \"path\": \"/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130/current.json\",\n  \"run_id\": \"SUP-20261128T143626Z-cfd65e71bf\",\n  \"timestamp\": \"2026-11-28T14:36:26Z\",\n  \"mission_state\": \"PLANNED\",\n  \"content\": \"PLANNING_STATE\",\n  \"content_sha256\": \"2d55ca14e5a0770d2c05535a00449c61718f1077d6ee224079289085bb22eacb\",\n  \"file_sha256\": \"34bb90f0ee417642c9c45c5c5188af822fa72d1e3be29e88daaaaf9abe5350f1\",\n  \"file_mode\": \"0777\",\n  \"requested_mode\": \"0600\",\n  \"mode_enforced\": false\n}\n",
+    "stderr": "",
+    "file_sha256": "34bb90f0ee417642c9c45c5c5188af822fa72d1e3be29e88daaaaf9abe5350f1",
+    "matches_reference_bytes": true
+  },
+  {
+    "stage": "completed",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_exchange",
+      "publish",
+      "--exchange-dir",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission",
+      "--run",
+      "evaluation/first_agent_sitl_flight_20261128/runs/SUP-20261128T143626Z-cfd65e71bf__EXE-240672bc97e8",
+      "--approvals",
+      "evaluation/first_agent_sitl_flight_20261128/approvals"
+    ],
+    "started_at": 1796025360.323876,
+    "finished_at": 1796025360.4894977,
+    "returncode": 0,
+    "stdout": "{\n  \"status\": \"PUBLISHED\",\n  \"path\": \"/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130/current.json\",\n  \"run_id\": \"EXE-240672bc97e8\",\n  \"timestamp\": \"2026-11-28T14:45:20.583403Z\",\n  \"mission_state\": \"COMPLETED\",\n  \"content\": \"HISTORICAL_RECORD\",\n  \"content_sha256\": \"7e20f2aa692578ee9cfb2b89cdbee6f23bfa99c74fdd98469cd66783cc8f7903\",\n  \"file_sha256\": \"2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d\",\n  \"file_mode\": \"0777\",\n  \"requested_mode\": \"0600\",\n  \"mode_enforced\": false\n}\n",
+    "stderr": "",
+    "file_sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d",
+    "matches_reference_bytes": true
+  },
+  {
+    "stage": "older-refused",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_exchange",
+      "publish",
+      "--exchange-dir",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission"
+    ],
+    "started_at": 1796025360.5083199,
+    "finished_at": 1796025360.6274443,
+    "returncode": 3,
+    "stdout": "{\n  \"status\": \"REFUSED\",\n  \"reason\": \"OLDER_THAN_PUBLISHED: 2026-11-28T14:36:26Z <= 2026-11-28T14:45:20.583403Z (timestamps are evidence times and are never moved forward)\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "fault-injection",
+    "kind": "TEST_ONLY_NOT_PRODUCER",
+    "at": 1796025365.9387827,
+    "file_sha256": "a20c0306d81fc4d5219ff38a5ae7e682bab2db0894f13c550c22ca12cfd6e882"
+  },
+  {
+    "stage": "restored-completed",
+    "command": [
+      "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+      "-B",
+      "-m",
+      "multiagent.supervisor.safeflight_exchange",
+      "publish",
+      "--exchange-dir",
+      "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130",
+      "--mission",
+      "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission",
+      "--run",
+      "evaluation/first_agent_sitl_flight_20261128/runs/SUP-20261128T143626Z-cfd65e71bf__EXE-240672bc97e8",
+      "--approvals",
+      "evaluation/first_agent_sitl_flight_20261128/approvals"
+    ],
+    "started_at": 1796025372.18933,
+    "finished_at": 1796025372.366162,
+    "returncode": 0,
+    "stdout": "{\n  \"status\": \"PUBLISHED\",\n  \"path\": \"/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/supervisor-auto-20261130/current.json\",\n  \"run_id\": \"EXE-240672bc97e8\",\n  \"timestamp\": \"2026-11-28T14:45:20.583403Z\",\n  \"mission_state\": \"COMPLETED\",\n  \"content\": \"HISTORICAL_RECORD\",\n  \"content_sha256\": \"7e20f2aa692578ee9cfb2b89cdbee6f23bfa99c74fdd98469cd66783cc8f7903\",\n  \"file_sha256\": \"2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d\",\n  \"file_mode\": \"0777\",\n  \"requested_mode\": \"0600\",\n  \"mode_enforced\": false\n}\n",
+    "stderr": "",
+    "file_sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d",
+    "matches_reference_bytes": true
+  }
+]

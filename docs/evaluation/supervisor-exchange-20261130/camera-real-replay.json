@@ -1,0 +1,235 @@
+{
+  "schema": "safeflight.camera-replay-result/1",
+  "snapshots": [
+    {
+      "schema": "safeflight.camera-telemetry/1",
+      "vehicle_id": "drone_01",
+      "system_id": 1,
+      "component_id": 1,
+      "connection_origin": "recorded tcp:5760; namespace drone1",
+      "connection_id": null,
+      "connection_id_status": "NOT_RECORDED; source digest identifies a recording, not a live connection UUID",
+      "mission_id": "SUP-20261128T143626Z-cfd65e71bf",
+      "execution_id": "EXE-240672bc97e8",
+      "plan_sha256": "44210be1876e0394ab1481f387b4358c6f515e62f84b78f1b501ee1a6b40ae5d",
+      "provenance": "REPLAY_RECORDED_SITL",
+      "recorded_kind": "REAL_SITL",
+      "source": {
+        "path": "drone_01.tlog",
+        "sha256": "249f7e89b834bdcfcb38e2d5d212c4e2cee9911564596910ad597e10ccf84791"
+      },
+      "clock": {
+        "domain": "HOST_UTC",
+        "source": "TLOG_RECEIPT",
+        "replay_at_utc": "2026-11-28T14:44:20Z",
+        "receipt_regressions": [
+          {
+            "previous_receipt_s": 1795876994.005336,
+            "receipt_s": 1795876992.865684,
+            "backward_s": 1.1396520137786865
+          },
+          {
+            "previous_receipt_s": 1795877025.085924,
+            "receipt_s": 1795877023.978156,
+            "backward_s": 1.1077678203582764
+          },
+          {
+            "previous_receipt_s": 1795877056.080284,
+            "receipt_s": 1795877054.96112,
+            "backward_s": 1.119164228439331
+          }
+        ]
+      },
+      "live": false,
+      "heartbeat": {
+        "classification": "OBSERVED",
+        "message": "HEARTBEAT",
+        "received_utc": "2026-11-28T14:44:19.842300+00:00",
+        "age_s": 0.1577000617980957,
+        "value": {
+          "autopilot": 3,
+          "mav_type": 2
+        }
+      },
+      "gps": {
+        "classification": "OBSERVED",
+        "message": "GPS_RAW_INT",
+        "received_utc": "2026-11-28T14:44:19.845416+00:00",
+        "age_s": 0.15458393096923828,
+        "value": {
+          "fix_type": 6
+        }
+      },
+      "position": {
+        "classification": "OBSERVED",
+        "message": "GLOBAL_POSITION_INT",
+        "received_utc": "2026-11-28T14:44:19.843072+00:00",
+        "age_s": 0.15692806243896484,
+        "value": {
+          "latitude_deg": -35.3633485,
+          "longitude_deg": 149.1650911,
+          "altitudes": [
+            {
+              "metres": 589.08,
+              "reference": "AMSL",
+              "source": "GLOBAL_POSITION_INT.alt"
+            },
+            {
+              "metres": 5.001,
+              "reference": "RELATIVE_HOME",
+              "source": "GLOBAL_POSITION_INT.relative_alt"
+            }
+          ],
+          "time_boot_ms": 74037,
+          "clock_domain": "VEHICLE_BOOT_MS"
+        }
+      },
+      "attitude": {
+        "classification": "OBSERVED",
+        "message": "ATTITUDE",
+        "received_utc": "2026-11-28T14:44:19.842772+00:00",
+        "age_s": 0.1572279930114746,
+        "value": {
+          "roll_rad": 0.002371059497818351,
+          "pitch_rad": -0.10399302840232849,
+          "yaw_rad": -2.8213295936584473,
+          "frame": "NED_FRD_RADIANS",
+          "time_boot_ms": 74037,
+          "clock_domain": "VEHICLE_BOOT_MS"
+        }
+      },
+      "valid_at_replay_cut": false,
+      "problems": [
+        "RECEIPT_CLOCK_REGRESSION; freshness cannot be accredited across a clock step"
+      ],
+      "agl": {
+        "classification": "UNKNOWN",
+        "reason": "Neither AMSL nor RELATIVE_HOME is AGL; no verified terrain/range reference"
+      },
+      "camera_mount": null,
+      "capture_ready": false,
+      "capture_blockers": [
+        "RECEIPT_CLOCK_REGRESSION; freshness cannot be accredited across a clock step",
+        "AGL_NOT_VERIFIED",
+        "CAMERA_MOUNT_NOT_RECORDED"
+      ],
+      "commands_sent": 0,
+      "execution_authorized": false
+    },
+    {
+      "schema": "safeflight.camera-telemetry/1",
+      "vehicle_id": "drone_02",
+      "system_id": 2,
+      "component_id": 1,
+      "connection_origin": "recorded tcp:5770; namespace drone2",
+      "connection_id": null,
+      "connection_id_status": "NOT_RECORDED; source digest identifies a recording, not a live connection UUID",
+      "mission_id": "SUP-20261128T143626Z-cfd65e71bf",
+      "execution_id": "EXE-240672bc97e8",
+      "plan_sha256": "5c605392f294404b1cf93ed216c5d4d41abe81e4aefeefd674a077998572e3a6",
+      "provenance": "REPLAY_RECORDED_SITL",
+      "recorded_kind": "REAL_SITL",
+      "source": {
+        "path": "drone_02.tlog",
+        "sha256": "e0195f65b137f86eda9cad6103088c05b5cfa42ce2ef6e4b0797d3ea5db14ce8"
+      },
+      "clock": {
+        "domain": "HOST_UTC",
+        "source": "TLOG_RECEIPT",
+        "replay_at_utc": "2026-11-28T14:44:20Z",
+        "receipt_regressions": [
+          {
+            "previous_receipt_s": 1795876994.005144,
+            "receipt_s": 1795876992.86522,
+            "backward_s": 1.1399238109588623
+          },
+          {
+            "previous_receipt_s": 1795877025.086388,
+            "receipt_s": 1795877023.972992,
+            "backward_s": 1.113396167755127
+          },
+          {
+            "previous_receipt_s": 1795877056.079972,
+            "receipt_s": 1795877054.9609,
+            "backward_s": 1.1190719604492188
+          }
+        ]
+      },
+      "live": false,
+      "heartbeat": {
+        "classification": "OBSERVED",
+        "message": "HEARTBEAT",
+        "received_utc": "2026-11-28T14:44:19.841720+00:00",
+        "age_s": 0.1582798957824707,
+        "value": {
+          "autopilot": 3,
+          "mav_type": 2
+        }
+      },
+      "gps": {
+        "classification": "OBSERVED",
+        "message": "GPS_RAW_INT",
+        "received_utc": "2026-11-28T14:44:19.848556+00:00",
+        "age_s": 0.1514439582824707,
+        "value": {
+          "fix_type": 6
+        }
+      },
+      "position": {
+        "classification": "OBSERVED",
+        "message": "GLOBAL_POSITION_INT",
+        "received_utc": "2026-11-28T14:44:19.842068+00:00",
+        "age_s": 0.15793204307556152,
+        "value": {
+          "latitude_deg": -35.3632603,
+          "longitude_deg": 149.1654011,
+          "altitudes": [
+            {
+              "metres": 589.08,
+              "reference": "AMSL",
+              "source": "GLOBAL_POSITION_INT.alt"
+            },
+            {
+              "metres": 5.001,
+              "reference": "RELATIVE_HOME",
+              "source": "GLOBAL_POSITION_INT.relative_alt"
+            }
+          ],
+          "time_boot_ms": 74037,
+          "clock_domain": "VEHICLE_BOOT_MS"
+        }
+      },
+      "attitude": {
+        "classification": "OBSERVED",
+        "message": "ATTITUDE",
+        "received_utc": "2026-11-28T14:44:19.842020+00:00",
+        "age_s": 0.15797996520996094,
+        "value": {
+          "roll_rad": -0.0004381889884825796,
+          "pitch_rad": -0.08524119853973389,
+          "yaw_rad": -3.1399834156036377,
+          "frame": "NED_FRD_RADIANS",
+          "time_boot_ms": 74037,
+          "clock_domain": "VEHICLE_BOOT_MS"
+        }
+      },
+      "valid_at_replay_cut": false,
+      "problems": [
+        "RECEIPT_CLOCK_REGRESSION; freshness cannot be accredited across a clock step"
+      ],
+      "agl": {
+        "classification": "UNKNOWN",
+        "reason": "Neither AMSL nor RELATIVE_HOME is AGL; no verified terrain/range reference"
+      },
+      "camera_mount": null,
+      "capture_ready": false,
+      "capture_blockers": [
+        "RECEIPT_CLOCK_REGRESSION; freshness cannot be accredited across a clock step",
+        "AGL_NOT_VERIFIED",
+        "CAMERA_MOUNT_NOT_RECORDED"
+      ],
+      "commands_sent": 0,
+      "execution_authorized": false
+    }
+  ]
+}
