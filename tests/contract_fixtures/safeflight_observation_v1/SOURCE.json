@@ -1,0 +1,56 @@
+{
+  "source_repository": "Agentic_Drone_Mission_Control",
+  "source_commit": "0df9012fb3c61888b3be6789d6319e91466b1140",
+  "files": [
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/SHA256SUMS",
+      "sha256": "38099755405be856fabab6c1fae30f45e4dca7add82abdc4d83c11843f971500",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/SHA256SUMS"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/index.json",
+      "sha256": "8363e92c374fc8a597d01f782f1c94c8ddbb006e20e09521d5726b1cc96d0258",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/index.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/rejected/claims_mission_record.json",
+      "sha256": "fb7445d1e939a365db5e3589e15889b2874ff190b20220aa256617ac2661231e",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/rejected/claims_mission_record.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/rejected/edited_without_new_hash.json",
+      "sha256": "5b51bc27ef1080227274caccab9950d08f23367d5afbf9de88b70070c8737255",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/rejected/edited_without_new_hash.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/rejected/historical_current_json.json",
+      "sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/rejected/historical_current_json.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/rejected/state_approved.json",
+      "sha256": "5df0eef141349a1f113fbd810df278d9af6304d57c087ccb116f9b5fb730c72c",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/rejected/state_approved.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/replay_real_sitl/observation.json",
+      "sha256": "05b4363fa59240df02aed3236e7cb7890f64c7d36448cbbb666f670b150f6e92",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/replay_real_sitl/observation.json"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/synthetic_two_drones/observation.json",
+      "sha256": "932888501e9836374b5573f853d344535349040855902dc9e27282542b0a6e52",
+      "destination": "tests/contract_fixtures/safeflight_observation_v1/synthetic_two_drones/observation.json"
+    },
+    {
+      "source_path": "docs/contracts/live-observation-v1.md",
+      "sha256": "29312baa368561de4b25db40521ef6b14e4fe976c704bf719731c95ed63f47a2",
+      "destination": "docs/contracts/live-observation-v1.reference.md"
+    },
+    {
+      "source_path": "multiagent/supervisor/live_observation.py",
+      "sha256": "3aa34bf5ec416bff0ed75791a090d2205095fb8c16949ea46b29f2a2606d9402",
+      "destination": null
+    }
+  ]
+}

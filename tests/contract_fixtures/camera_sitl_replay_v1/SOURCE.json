@@ -1,0 +1,24 @@
+{
+  "source_repository": "Agentic_Drone_Mission_Control",
+  "source_commit": "2e6ef8301d6362d560c9203d4430b757e7d64ff0",
+  "source_flight": "evaluation/first_agent_sitl_flight_20261128",
+  "source_run": "evaluation/first_agent_sitl_flight_20261128/runs/SUP-20261128T143626Z-cfd65e71bf__EXE-240672bc97e8/run.json",
+  "run_sha256": "0cb24d0d634ea5b5509a8539b2f00366a55ce9d68a45cd4ffe6c295f4e8a9a35",
+  "seal_sha256": "7f2800c58d1a1c52ba2120f8406721e531649a0b4fb8d0abf07db9c77fdbc942",
+  "registry_sha256": "94e48bd2f4269e0c836fdb596291cb0895fd7b4e8848f24fb8a1602d960cfc37",
+  "binding_notes": "SYSID/mission/execution/endpoint/plan from sealed run.json. COMPID 1 is an explicit replay selector, confirmed by the recorded heartbeat, not a fabricated live UUID.",
+  "trust": "Pinned historical REAL_SITL evidence, not a cryptographic identity signature. Hash expected from source seal checked before copying; originals unchanged.",
+  "observer_contract": "tfg.task-observation/1, HOST_UTC/TLOG_RECEIPT, 3 s freshness at replay cut; no monotonic-to-UTC conversion",
+  "files": [
+    {
+      "file": "drone_01.tlog",
+      "source_path": "evaluation/first_agent_sitl_flight_20261128/telemetry/EXE-240672bc97e8/drone_01.tlog",
+      "sha256": "249f7e89b834bdcfcb38e2d5d212c4e2cee9911564596910ad597e10ccf84791"
+    },
+    {
+      "file": "drone_02.tlog",
+      "source_path": "evaluation/first_agent_sitl_flight_20261128/telemetry/EXE-240672bc97e8/drone_02.tlog",
+      "sha256": "e0195f65b137f86eda9cad6103088c05b5cfa42ce2ef6e4b0797d3ea5db14ce8"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "safeflight.camera-replay-registry/1",
+  "vehicles": [
+    {
+      "file": "drone_01.tlog",
+      "sha256": "249f7e89b834bdcfcb38e2d5d212c4e2cee9911564596910ad597e10ccf84791",
+      "binding": {
+        "vehicle_id": "drone_01",
+        "system_id": 1,
+        "component_id": 1,
+        "connection_origin": "recorded tcp:5760; namespace drone1",
+        "mission_id": "SUP-20261128T143626Z-cfd65e71bf",
+        "execution_id": "EXE-240672bc97e8",
+        "plan_sha256": "44210be1876e0394ab1481f387b4358c6f515e62f84b78f1b501ee1a6b40ae5d",
+        "recorded_kind": "REAL_SITL"
+      }
+    },
+    {
+      "file": "drone_02.tlog",
+      "sha256": "e0195f65b137f86eda9cad6103088c05b5cfa42ce2ef6e4b0797d3ea5db14ce8",
+      "binding": {
+        "vehicle_id": "drone_02",
+        "system_id": 2,
+        "component_id": 1,
+        "connection_origin": "recorded tcp:5770; namespace drone2",
+        "mission_id": "SUP-20261128T143626Z-cfd65e71bf",
+        "execution_id": "EXE-240672bc97e8",
+        "plan_sha256": "5c605392f294404b1cf93ed216c5d4d41abe81e4aefeefd674a077998572e3a6",
+        "recorded_kind": "REAL_SITL"
+      }
+    }
+  ]
+}
