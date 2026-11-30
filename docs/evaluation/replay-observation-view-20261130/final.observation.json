@@ -1,0 +1,281 @@
+{
+  "exchange": {
+    "authority": "NONE",
+    "content": "REPLAY_OBSERVATION",
+    "content_sha256": "71fe42c9c593ec33b11c27e0e88ed02bade055f2f80e3571ea89913a5e6991be",
+    "live_telemetry": false,
+    "schema": "tfg.safeflight-observation-exchange/1"
+  },
+  "observation": {
+    "authority": "NONE",
+    "commands_sent": 0,
+    "execution_authorized": false,
+    "execution_id": "EXE-240672bc97e8",
+    "is_execution_record": false,
+    "live": false,
+    "mission_id": "SUP-20261128T143626Z-cfd65e71bf",
+    "replay_clock": {
+      "event_origin_utc": "2026-11-28T14:43:09.585748+00:00",
+      "event_utc": "2026-11-28T14:45:24.551640+00:00",
+      "meaning": "timestamps are publication instants of a replay; the *_event_utc values are when it happened",
+      "publication_clock": "REPLAY_SCHEDULE",
+      "replay_origin_utc": "2026-11-30T09:55:33.739232+00:00",
+      "schema": "tfg.replay-clock/1",
+      "speed": 0.5,
+      "vehicles_event_utc": {
+        "drone_01": "2026-11-28T14:44:35.261884+00:00",
+        "drone_02": "2026-11-28T14:44:39.361112+00:00",
+        "rover_01": "2026-11-28T14:45:20.551640+00:00"
+      }
+    },
+    "schema": "tfg.safeflight-observation/1",
+    "source_class": "REPLAY",
+    "vehicles": [
+      {
+        "altitudes": {
+          "agl_m": null,
+          "agl_source": "NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+          "msl_m": null,
+          "relative_home_m": null
+        },
+        "attitude_deg": null,
+        "battery_percent": null,
+        "component": 1,
+        "data_domain": "SITL_RECORDED",
+        "field_classes": {
+          "altitude_agl_m": "UNKNOWN",
+          "altitude_msl_m": "UNKNOWN",
+          "altitude_relative_home_m": "UNKNOWN",
+          "armed": "UNKNOWN",
+          "attitude_deg": "UNKNOWN",
+          "battery_percent": "UNKNOWN",
+          "gps": "UNKNOWN",
+          "heading_deg": "UNKNOWN",
+          "landed_state": "UNKNOWN",
+          "mode": "UNKNOWN",
+          "position": "UNKNOWN",
+          "system_status": "UNKNOWN",
+          "velocity_mps": "UNKNOWN"
+        },
+        "heading_deg": null,
+        "landed_state": null,
+        "link": {
+          "crc_errors": 0,
+          "delayed_dropped": 0,
+          "duplicates": 0,
+          "heartbeat_age_s": 49.71,
+          "heartbeat_losses": 0,
+          "lost_estimate": 0,
+          "reboots": 0
+        },
+        "observation_event_id": "005ed6a4485e244894fb0cfee59a7f606b1a290b8e18a4ea07f3b2807ff96cd5",
+        "provenance": "REPLAY_RECORDED_SITL",
+        "sysid": 1,
+        "task_event_id": "3b6bb0fa3382ffca58c1109a234647ebb18d71d219a59d69ec4a063d3b9544b3",
+        "task_state": {
+          "class": "DERIVED",
+          "rule": "trusted completion report confirmed",
+          "value": "COMPLETED"
+        },
+        "vehicle_id": "drone_01",
+        "view_id": "drone_01"
+      },
+      {
+        "altitudes": {
+          "agl_m": null,
+          "agl_source": "NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+          "msl_m": null,
+          "relative_home_m": null
+        },
+        "attitude_deg": null,
+        "battery_percent": null,
+        "component": 1,
+        "data_domain": "SITL_RECORDED",
+        "field_classes": {
+          "altitude_agl_m": "UNKNOWN",
+          "altitude_msl_m": "UNKNOWN",
+          "altitude_relative_home_m": "UNKNOWN",
+          "armed": "UNKNOWN",
+          "attitude_deg": "UNKNOWN",
+          "battery_percent": "UNKNOWN",
+          "gps": "UNKNOWN",
+          "heading_deg": "UNKNOWN",
+          "landed_state": "UNKNOWN",
+          "mode": "UNKNOWN",
+          "position": "UNKNOWN",
+          "system_status": "UNKNOWN",
+          "velocity_mps": "UNKNOWN"
+        },
+        "heading_deg": null,
+        "landed_state": null,
+        "link": {
+          "crc_errors": 0,
+          "delayed_dropped": 0,
+          "duplicates": 0,
+          "heartbeat_age_s": 45.704,
+          "heartbeat_losses": 0,
+          "lost_estimate": 0,
+          "reboots": 0
+        },
+        "observation_event_id": "a9f557f1ea043dc082f9937684facdd73e348d3bc0606258de476b45f9355e98",
+        "provenance": "REPLAY_RECORDED_SITL",
+        "sysid": 2,
+        "task_event_id": "dc70fd34a54b3bc51509209a84cd3a227478c8951697a7940c64fa5d9e1d6990",
+        "task_state": {
+          "class": "DERIVED",
+          "rule": "trusted completion report confirmed",
+          "value": "COMPLETED"
+        },
+        "vehicle_id": "drone_02",
+        "view_id": "drone_02"
+      },
+      {
+        "altitudes": {
+          "agl_m": null,
+          "agl_source": "NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+          "msl_m": null,
+          "relative_home_m": null
+        },
+        "attitude_deg": null,
+        "battery_percent": null,
+        "component": 1,
+        "data_domain": "SITL_RECORDED",
+        "field_classes": {
+          "altitude_agl_m": "UNKNOWN",
+          "altitude_msl_m": "UNKNOWN",
+          "altitude_relative_home_m": "UNKNOWN",
+          "armed": "UNKNOWN",
+          "attitude_deg": "UNKNOWN",
+          "battery_percent": "UNKNOWN",
+          "gps": "UNKNOWN",
+          "heading_deg": "UNKNOWN",
+          "landed_state": "UNKNOWN",
+          "mode": "UNKNOWN",
+          "position": "UNKNOWN",
+          "system_status": "UNKNOWN",
+          "velocity_mps": "UNKNOWN"
+        },
+        "heading_deg": null,
+        "landed_state": null,
+        "link": {
+          "crc_errors": 0,
+          "delayed_dropped": 0,
+          "duplicates": 0,
+          "heartbeat_age_s": 4.117,
+          "heartbeat_losses": 0,
+          "lost_estimate": 0,
+          "reboots": 0
+        },
+        "observation_event_id": "545db0c38972e7be6b9c9019ee292c5a117a1fff3674beda45d78ecb3e0b07fa",
+        "provenance": "REPLAY_RECORDED_SITL",
+        "sysid": 3,
+        "task_event_id": "febabfb0f369a931eaedd08b6ebc0c16d4b9b717b68d62ae5f3b2520bb0005e1",
+        "task_state": {
+          "class": "UNKNOWN",
+          "rule": "no current heartbeat from the bound vehicle",
+          "value": "UNKNOWN"
+        },
+        "vehicle_id": "rover_01",
+        "view_id": "rover"
+      }
+    ]
+  },
+  "run_id": "OBS-REPLAY-EXE-240672bc97e8-20261130T095533739232Z",
+  "schema": "safeflight.supervisor-view/2",
+  "timestamp": "2026-11-30T10:00:03.671016+00:00",
+  "vehicles": [
+    {
+      "armed": null,
+      "errors": [
+        "altitude_agl_m: NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+        "altitude_msl_m: STALE",
+        "altitude_relative_home_m: STALE",
+        "armed: STALE",
+        "attitude_deg: STALE",
+        "battery_percent: STALE",
+        "gps: STALE",
+        "heading_deg: STALE",
+        "landed_state: STALE",
+        "mode: STALE",
+        "position: STALE",
+        "system_status: STALE",
+        "velocity_mps: STALE"
+      ],
+      "horizontal_speed_mps": null,
+      "mode": null,
+      "plan": {
+        "id": "SUP-20261128T143626Z-cfd65e71bf/drone_01",
+        "sha256": "44210be1876e0394ab1481f387b4358c6f515e62f84b78f1b501ee1a6b40ae5d"
+      },
+      "position": null,
+      "relative_altitude_m": null,
+      "state": "COMPLETED",
+      "timestamp": "2026-11-30T09:58:25.091504+00:00",
+      "trajectory": [],
+      "vehicle_id": "drone_01",
+      "vertical_up_mps": null
+    },
+    {
+      "armed": null,
+      "errors": [
+        "altitude_agl_m: NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+        "altitude_msl_m: STALE",
+        "altitude_relative_home_m: STALE",
+        "armed: STALE",
+        "attitude_deg: STALE",
+        "battery_percent: STALE",
+        "gps: STALE",
+        "heading_deg: STALE",
+        "landed_state: STALE",
+        "mode: STALE",
+        "position: STALE",
+        "system_status: STALE",
+        "velocity_mps: STALE"
+      ],
+      "horizontal_speed_mps": null,
+      "mode": null,
+      "plan": {
+        "id": "SUP-20261128T143626Z-cfd65e71bf/drone_02",
+        "sha256": "5c605392f294404b1cf93ed216c5d4d41abe81e4aefeefd674a077998572e3a6"
+      },
+      "position": null,
+      "relative_altitude_m": null,
+      "state": "COMPLETED",
+      "timestamp": "2026-11-30T09:58:33.289960+00:00",
+      "trajectory": [],
+      "vehicle_id": "drone_02",
+      "vertical_up_mps": null
+    },
+    {
+      "armed": null,
+      "errors": [
+        "altitude_agl_m: NO_TERRAIN_DATA_OR_DOWNWARD_RANGEFINDER: relative and GPS altitudes are not converted into height above ground",
+        "altitude_msl_m: STALE",
+        "altitude_relative_home_m: STALE",
+        "armed: STALE",
+        "attitude_deg: STALE",
+        "battery_percent: STALE",
+        "gps: STALE",
+        "heading_deg: STALE",
+        "landed_state: STALE",
+        "mode: STALE",
+        "position: STALE",
+        "system_status: STALE",
+        "velocity_mps: STALE"
+      ],
+      "horizontal_speed_mps": null,
+      "mode": null,
+      "plan": {
+        "id": "SUP-20261128T143626Z-cfd65e71bf/rover_01",
+        "sha256": "89415a0e1caceca99a55d2382ac57da72e674b7cc40e1c0174b88b687fb3d7f4"
+      },
+      "position": null,
+      "relative_altitude_m": null,
+      "state": "UNKNOWN",
+      "timestamp": "2026-11-30T09:59:55.671016+00:00",
+      "trajectory": [],
+      "vehicle_id": "rover",
+      "vertical_up_mps": null
+    }
+  ]
+}

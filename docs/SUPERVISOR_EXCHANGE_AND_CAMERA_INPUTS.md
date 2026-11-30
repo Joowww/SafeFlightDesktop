@@ -1,8 +1,9 @@
 # Intercambio periódico y preparación de entradas de cámara
 
 30/11/2026. El incremento anterior está publicado en `d3d4d9f`. Esta ampliación
-se desarrolla desde él en `feature/supervisor-exchange-camera-replay`; requiere
-revisión antes de un segundo push. No inicia SITL ni envía MAVLink.
+se desarrolló desde él en `feature/supervisor-exchange-camera-replay`. El
+[replay visual posterior](REPLAY_OBSERVATION_VIEW.md) añade el lector separado
+de observaciones, mapa y validación nativa macOS. No inicia SITL ni envía MAVLink.
 
 ## Uso en la aplicación real
 
@@ -185,5 +186,6 @@ y mantiene estructura, etiquetas, finitud, hashes y evidencias originales. A la
 escala Mercator del fixture son decenas de nanómetros; se rechaza incluso un
 desplazamiento de un micrómetro. No cambia límites operativos ni la tolerancia del
 renderer. Las regresiones prueban el siguiente float representable y alteraciones
-reales. Falta confirmar esta corrección en macOS mediante CI de un futuro incremento
-autorizado; no se declara verde el CI publicado ni probado un Mac local inexistente.
+reales. La corrección se confirmó después en ambos runners reales macOS en la
+[validación nativa](https://github.com/Joowww/SafeFlightDesktop/actions/runs/46387678497).
+El fallo de d3d4d9f conserva su condición histórica; no se reescriben sus evidencias.

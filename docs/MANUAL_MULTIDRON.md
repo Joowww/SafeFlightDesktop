@@ -1,5 +1,16 @@
 # Manual multidrón: laboratorio SITL
 
+## Visualizar los tres vehículos sin iniciar simuladores
+
+Usar primero el [replay histórico de dos terminales](REPLAY_OBSERVATION_VIEW.md)
+si solo se quiere observar el vuelo del TFG. No requiere las instancias del
+apartado siguiente: lee current.json y observation.json mediante adaptadores
+separados. El selector de consulta no cambia el vehículo operativo. Los drones
+pueden estar COMPLETED y el rover UNKNOWN; la relación de evidencias explica la
+diferencia. Las fotografías sintéticas se mantienen en su propio panel, sin AGL
+atribuida al vuelo. La recepción de archivos no concede permisos de vuelo.
+
+
 ## Alcance
 
 La flota es SITL local. La procedencia, SYSID/COMPID, endpoint y UUID son obligatorios. Los comandos aquí descritos pueden mover simuladores; no ejecutar contra Cube, radio, USB/serie ni hardware físico. Esta consolidación no necesita repetir el vuelo histórico de 25 comprobaciones.

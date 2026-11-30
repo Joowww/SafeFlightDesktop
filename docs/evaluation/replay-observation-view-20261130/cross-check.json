@@ -1,0 +1,119 @@
+{
+  "gui_complete": true,
+  "producer_status": "FINISHED",
+  "published_original_snapshots": 271,
+  "observed_values_match_producer": true,
+  "matches": [
+    {
+      "stage": "three-vehicles",
+      "vehicle_id": "drone_01",
+      "state": "UNKNOWN",
+      "position_matched": false,
+      "matching_original_publications": 19
+    },
+    {
+      "stage": "three-vehicles",
+      "vehicle_id": "drone_02",
+      "state": "UNKNOWN",
+      "position_matched": false,
+      "matching_original_publications": 19
+    },
+    {
+      "stage": "three-vehicles",
+      "vehicle_id": "rover_01",
+      "state": "UNKNOWN",
+      "position_matched": false,
+      "matching_original_publications": 27
+    },
+    {
+      "stage": "both-drones-running",
+      "vehicle_id": "drone_01",
+      "state": "RUNNING",
+      "position_matched": true,
+      "matching_original_publications": 9
+    },
+    {
+      "stage": "both-drones-running",
+      "vehicle_id": "drone_02",
+      "state": "RUNNING",
+      "position_matched": true,
+      "matching_original_publications": 9
+    },
+    {
+      "stage": "both-drones-running",
+      "vehicle_id": "rover_01",
+      "state": "NOT_STARTED",
+      "position_matched": true,
+      "matching_original_publications": 100
+    },
+    {
+      "stage": "rover-running",
+      "vehicle_id": "drone_01",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 98
+    },
+    {
+      "stage": "rover-running",
+      "vehicle_id": "drone_02",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 90
+    },
+    {
+      "stage": "rover-running",
+      "vehicle_id": "rover_01",
+      "state": "RUNNING",
+      "position_matched": true,
+      "matching_original_publications": 2
+    },
+    {
+      "stage": "end-rover-unknown",
+      "vehicle_id": "drone_01",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 98
+    },
+    {
+      "stage": "end-rover-unknown",
+      "vehicle_id": "drone_02",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 90
+    },
+    {
+      "stage": "end-rover-unknown",
+      "vehicle_id": "rover_01",
+      "state": "UNKNOWN",
+      "position_matched": false,
+      "matching_original_publications": 27
+    },
+    {
+      "stage": "expired",
+      "vehicle_id": "drone_01",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 98
+    },
+    {
+      "stage": "expired",
+      "vehicle_id": "drone_02",
+      "state": "COMPLETED",
+      "position_matched": false,
+      "matching_original_publications": 90
+    },
+    {
+      "stage": "expired",
+      "vehicle_id": "rover_01",
+      "state": "UNKNOWN",
+      "position_matched": false,
+      "matching_original_publications": 27
+    }
+  ],
+  "code_hashes_match_current_files": true,
+  "zero_mavlink_connections": true,
+  "zero_mavlink_bytes": true,
+  "video_complete": true,
+  "note": "UI reads are asynchronous; matching publications establish the original states and 7-decimal coordinates, not per-field synchronization.",
+  "all_displayed_original_clock_instants_match_archived_publications": true
+}

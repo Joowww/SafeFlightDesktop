@@ -1,6 +1,10 @@
 # Estado final y roadmap
 
-Fecha de referencia: 30/11/2026. Código publicado: d3d4d9f; el nuevo intercambio periódico y replay de cámara se validan como incremento local, sin segunda publicación. CI remoto Windows/Linux correcto; macOS pendiente de confirmar la corrección local de redondeo. «Implementada» no significa validada en hardware. «Demostrada» identifica el entorno de su evidencia. P0 es imprescindible para la entrega actual; P1 es el siguiente incremento académico; P2 es ampliación. La main integrada parte de `4470f0d` e incorpora el desarrollo local `828a8bc` mediante commits nuevos; los binarios conservan el commit de su propio reporte. La validación gráfica manual del EXE definitivo sigue pendiente. Véase [matriz de incorporación](INTEGRACION_HISTORIA_PUBLICA.md).
+Fecha de referencia: 30/11/2026. Implementada no significa validada en hardware.
+El replay visual añade dos drones y rover sin nuevas simulaciones. La corrección
+geométrica supera CI nativa en ambas arquitecturas Mac, Windows y Linux; los
+builds y la publicación final conservan su HEAD propio. [Guía de replay](REPLAY_OBSERVATION_VIEW.md).
+La revisión gráfica manual del EXE por el usuario sigue siendo una comprobación separada.
 
 | FUNCIONALIDAD | IMPLEMENTADA | PROBADA | DEMOSTRADA | PARCIAL | PENDIENTE | PRIORIDAD | EVIDENCIA |
 |---|---|---|---|---|---|---|---|
@@ -14,11 +18,12 @@ Fecha de referencia: 30/11/2026. Código publicado: d3d4d9f; el nuevo intercambi
 | `.plan` | Importador/validador | Casos soportados/rechazados | Inspección/mapa/hash | No upload/AUTO ni exportación general | Decidir cadena agrícola de ejecución | P0/P1 | models/MissionPlan.py |
 | Cámara individual | Receptor RTP/RTSP | RTP local, RTSP histórico | Patrones de prueba | Sin nueva cámara física | Verificar fuente real bajo autorización | P1 | tests/desktop/test_video_receiver.py |
 | Cámaras múltiples | Receptores por vehículo | Dos fuentes sim: cambiantes | Vídeos sintéticos | No dos cámaras físicas acreditadas | Dos RTSP independientes con pose | P1 | models/FleetVideo.py |
-| Fotografías virtuales | Proveedor CLI y panel Flet | 130 tests cámara Linux en incremento actual; regresiones Windows | Dos capturas IGN, cuadrícula y replay | Panel Flet/galería, sin captura desde pose SITL | Licencia para redistribuir motor, AGL y productor de pose SITL | P1 | [demo](evaluation/virtual-camera-20261129/REPORT.md) |
+| Fotografías virtuales | Proveedor CLI y panel Flet | 131 correctos y un test específico Windows omitido en Linux; regresiones Windows | Dos capturas IGN, cuadrícula y replay | Panel Flet/galería, sin captura desde pose SITL | Licencia para redistribuir motor, AGL y productor de pose SITL | P1 | [demo](evaluation/virtual-camera-20261129/REPORT.md) |
 | Metadatos geográficos de fotografía | PNG más sidecar | Identidad, hash y geometría plana | Huella EPSG:4326/3857 y AGL sintética | Sin GeoTIFF/EXIF ni exactitud topográfica | Calibración, relieve y datum vertical | P1 | [contrato](VIRTUAL_NADIR_CAMERA.md) |
 | Cobertura agrícola | No | No | No | Fórmulas y métricas propuestas | Huellas/parcela/solape y referencia | P1 | diseño de cámara |
 | Simulador integrado | Launcher/verificación laboratorio | Evidencias aisladas | ArduCopter SITL | Binario/imagen externos, no instalador embebido | Portabilidad del laboratorio | P0/P1 | scripts/fleet_sitl.py |
-| Interfaz con agentes | Snapshot v2 + mission/1 y sondeo de current.json | Fixtures originales, invariantes y GUI nativa | Publicador WSL → GUI Windows automático; corrupción rechazada | Sin transporte LIVE ni autoridad local | Revisar y autorizar nueva publicación | P1 | [intercambio](SUPERVISOR_EXCHANGE_AND_CAMERA_INPUTS.md) |
+| Interfaz con agentes | Snapshot v2 + mission/1 y observation/1 en lectores separados | Fixtures originales, invariantes y GUI nativa | Replay ArduPilot SITL de tres vehículos, mapa/trazas y misión histórica | Sin transporte LIVE ni autoridad local | Observar dos SITL vivos con salida pasiva revisada | P1 | [intercambio](SUPERVISOR_EXCHANGE_AND_CAMERA_INPUTS.md) |
+| Replay visual de tres vehículos | Sí, fuente real del TFG | Contrato/replay_clock, separación y GUI Windows | Drones/rover, estados y trazas históricas | AGL desconocida; no LIVE acreditado | Salidas pasivas para observar dos SITL vivos | P1 | [replay](REPLAY_OBSERVATION_VIEW.md) |
 | Entrada de pose SITL para cámara | Replay de dos tlogs y consumidor offline del observador TFG | Hashes/CRC, identidad, tiempos, unidades y clases de fuente | Posiciones contrastadas con observador real | Sin AGL verificable, montaje ni continuidad temporal acreditada | Fuente AGL, sincronización y referencia de montaje | P1 | [evidencia](evaluation/supervisor-exchange-20261130/REPORT.md) |
 | Windows EXE | Sí | Build/self-check/GUI | Builds con commit propio | No equivalencia automática con HEAD posterior | Construir cada nueva revisión | P0 | [consolidación](CONSOLIDACION_REPOSITORIO.md) |
 | Android | Código/contratos/build histórico | 25 unitarios y emulador históricos | API36 con datos de prueba | Rama independiente, APK antiguo dirty | Revalidar su revisión por separado | P2 | docs/evaluation/evidence/android-api36/report.json |

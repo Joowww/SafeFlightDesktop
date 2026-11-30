@@ -1,0 +1,102 @@
+{
+  "clock": "replay",
+  "commands_sent": 0,
+  "event_end_utc": "2026-11-28T14:45:24.551640+00:00",
+  "event_origin_utc": "2026-11-28T14:43:09.585748+00:00",
+  "event_step_s": 0.5,
+  "execution_id": "EXE-240672bc97e8",
+  "final_states": {
+    "drone_01": "COMPLETED",
+    "drone_02": "COMPLETED",
+    "rover_01": "UNKNOWN"
+  },
+  "interval_s": 1.0,
+  "last_published": {
+    "content_sha256": "71fe42c9c593ec33b11c27e0e88ed02bade055f2f80e3571ea89913a5e6991be",
+    "timestamp": "2026-11-30T10:00:03.671016+00:00"
+  },
+  "mission_document": {
+    "content": "HISTORICAL_RECORD",
+    "content_sha256": "7e20f2aa692578ee9cfb2b89cdbee6f23bfa99c74fdd98469cd66783cc8f7903",
+    "file_mode": "0777",
+    "file_sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d",
+    "mission_state": "COMPLETED",
+    "mode_enforced": false,
+    "path": "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/paced-three-vehicles-20261130-v5/current.json",
+    "requested_mode": "0600",
+    "run_id": "EXE-240672bc97e8",
+    "status": "PUBLISHED",
+    "timestamp": "2026-11-28T14:45:20.583403Z"
+  },
+  "not_published": [],
+  "published": 271,
+  "recording_checks": [
+    "RUN_SEALED",
+    "RUN_IS_REAL_SITL",
+    "MISSION_MATCHES_RUN",
+    "VEHICLES_MATCH_MANIFEST",
+    "SYSIDS_UNIQUE",
+    "RUN_WINDOW_RECORDED",
+    "NO_UNBOUND_RECORDING",
+    "drone_01:VEHICLE_CLASS",
+    "drone_01:PLAN_MATCHES_MANIFEST",
+    "drone_01:TLOG_SEALED",
+    "drone_01:TLOG_MATCHES_RUN",
+    "drone_01:COMPLETION_MATCHES_RUN",
+    "drone_01:TLOG_NOT_EMPTY",
+    "drone_01:CRC_VALID",
+    "drone_01:NO_UNKNOWN_AUTOPILOT",
+    "drone_01:MAV_TYPE_MATCHES_CLASS",
+    "drone_01:RECORDING_INSIDE_RUN",
+    "drone_02:VEHICLE_CLASS",
+    "drone_02:PLAN_MATCHES_MANIFEST",
+    "drone_02:TLOG_SEALED",
+    "drone_02:TLOG_MATCHES_RUN",
+    "drone_02:COMPLETION_MATCHES_RUN",
+    "drone_02:TLOG_NOT_EMPTY",
+    "drone_02:CRC_VALID",
+    "drone_02:NO_UNKNOWN_AUTOPILOT",
+    "drone_02:MAV_TYPE_MATCHES_CLASS",
+    "drone_02:RECORDING_INSIDE_RUN",
+    "rover_01:VEHICLE_CLASS",
+    "rover_01:PLAN_MATCHES_MANIFEST",
+    "rover_01:TLOG_SEALED",
+    "rover_01:TLOG_MATCHES_RUN",
+    "rover_01:TLOG_NOT_EMPTY",
+    "rover_01:CRC_VALID",
+    "rover_01:NO_UNKNOWN_AUTOPILOT",
+    "rover_01:MAV_TYPE_MATCHES_CLASS",
+    "rover_01:RECORDING_INSIDE_RUN"
+  ],
+  "replay_origin_utc": "2026-11-30T09:55:33.739232+00:00",
+  "session_run_id": "OBS-REPLAY-EXE-240672bc97e8-20261130T095533739232Z",
+  "speed": 0.5,
+  "status": "FINISHED",
+  "unchanged": 0,
+  "vehicles": {
+    "drone_01": {
+      "first_utc": "2026-11-28T14:43:09.585184+00:00",
+      "frames": 12658,
+      "last_utc": "2026-11-28T14:44:35.261884+00:00",
+      "sysid": 1,
+      "tlog_sha256": "249f7e89b834bdcfcb38e2d5d212c4e2cee9911564596910ad597e10ccf84791",
+      "vehicle_class": "ArduCopter"
+    },
+    "drone_02": {
+      "first_utc": "2026-11-28T14:43:09.585748+00:00",
+      "frames": 13267,
+      "last_utc": "2026-11-28T14:44:39.361112+00:00",
+      "sysid": 2,
+      "tlog_sha256": "e0195f65b137f86eda9cad6103088c05b5cfa42ce2ef6e4b0797d3ea5db14ce8",
+      "vehicle_class": "ArduCopter"
+    },
+    "rover_01": {
+      "first_utc": "2026-11-28T14:43:09.556188+00:00",
+      "frames": 17351,
+      "last_utc": "2026-11-28T14:45:20.551640+00:00",
+      "sysid": 3,
+      "tlog_sha256": "d9bc3ce43e4f8ddd9e45a7bad311d42e3a5379b58ac033647b87992688bd1346",
+      "vehicle_class": "ArduRover"
+    }
+  }
+}

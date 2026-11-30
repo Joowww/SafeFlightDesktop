@@ -1,0 +1,34 @@
+{
+  "gui": [
+    "/mnt/c/Users/joelm/Development/SafeFlightDesktop/environments/windows-final-py312/Scripts/python.exe",
+    "C:\\Users\\joelm\\Development\\SafeFlightDesktop\\publication-integration\\tests\\gui\\desktop_readonly_views_windows.py",
+    "--source",
+    "C:\\Users\\joelm\\Development\\SafeFlightDesktop\\publication-integration\\App_flet.py",
+    "--output",
+    "C:\\Users\\joelm\\Development\\SafeFlightDesktop\\validation\\replay-view-20261130\\three-vehicle-e2e-v5\\native-gui",
+    "--replay-directory",
+    "C:\\Users\\joelm\\Development\\SafeFlightDesktop\\exchange\\paced-three-vehicles-20261130-v5"
+  ],
+  "producer": [
+    "/home/joelm/TFG/Agentic_Drone_Mission_Control/.venv/bin/python",
+    "-B",
+    "-m",
+    "multiagent.supervisor.observation_replay",
+    "play",
+    "--flight",
+    "evaluation/first_agent_sitl_flight_20261128",
+    "--execution",
+    "EXE-240672bc97e8",
+    "--mission",
+    "evaluation/first_agent_sitl_review_20261128/proposal/real-sitl-mission",
+    "--exchange-dir",
+    "/mnt/c/Users/joelm/Development/SafeFlightDesktop/exchange/paced-three-vehicles-20261130-v5",
+    "--speed",
+    "0.5",
+    "--interval",
+    "1",
+    "--with-mission",
+    "--report",
+    "/mnt/c/Users/joelm/Development/SafeFlightDesktop/validation/replay-view-20261130/three-vehicle-e2e-v5/producer-report.json"
+  ]
+}

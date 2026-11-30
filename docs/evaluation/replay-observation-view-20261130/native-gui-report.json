@@ -1,0 +1,288 @@
+{
+  "completed": true,
+  "flight_requested": false,
+  "mavlink_connections": [],
+  "mavlink_frames": [],
+  "steps": [
+    "Two independent historical photos and AGL references rendered; manual selection retained",
+    "Invalid album clears old images and shows rejection",
+    "Real three-vehicle paced SITL replay displayed in independent map; consultation did not select local vehicle; corrupt update retained the last valid view; expiry and original mission/timeline preserved; photos remain synthetic"
+  ],
+  "source_sha256": {
+    "App_flet.py": "06141d17e6ff9ecf6dcb67f96cd560d3230a640d43b073107ba7b4bd709045a0",
+    "ui/FleetApp.py": "8b54e7ccaf03a1988511512eb6b37acea1dcaf1539b661ad50be6918acdb8d09",
+    "models/VirtualPhotoAlbum.py": "8c076e2f07326f24d8ba1ad702b425d0abdaedd68461b1e00ddc0d662119157c",
+    "models/SupervisorFleetAdapter.py": "2c71b6574c1d9ac6481eab1c0bcf812fd832eb9f94cc1d36d1c1977bc50cfe2d",
+    "models/SupervisorMission.py": "42853150b6ea911dc58aa79cbf43e06ebe78fafdf01d42364085c03a384bd82e",
+    "models/SupervisorExchange.py": "da79e76d50b00e8c95bbbc3ac40491178ebef9a13e9142d656992ad4f633f9d0",
+    "models/CameraTelemetry.py": "f8dbcdbeec9727eccba426a3ee8b8f5505115c565be8afefa040e451c6a5a66c",
+    "models/SupervisorObservation.py": "bfeea8d31f6540f87cf9cccad449b9a4f794c294613bb47f7a610dad4fd4398a"
+  },
+  "native_control_flags_before": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "replay_samples": [
+    {
+      "stage": "three-vehicles",
+      "observed_at": 1796032536.4327347,
+      "vehicles": {
+        "drone_01": {
+          "sysid": 1,
+          "state": "UNKNOWN",
+          "text": "drone_01 · SYSID 1 · UNKNOWN\nObservación recibida, no conexión local\nModo STABILIZE · Armado NO · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 0 posiciones recibidas"
+        },
+        "drone_02": {
+          "sysid": 2,
+          "state": "UNKNOWN",
+          "text": "drone_02 · SYSID 2 · UNKNOWN\nObservación recibida, no conexión local\nModo STABILIZE · Armado NO · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 0 posiciones recibidas"
+        },
+        "rover_01": {
+          "sysid": 3,
+          "state": "UNKNOWN",
+          "text": "rover_01 · SYSID 3 · UNKNOWN\nObservación recibida, no conexión local\nModo UNKNOWN · Armado NO · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 0 posiciones recibidas"
+        }
+      },
+      "clock": [
+        "Vuelo original 2026-11-28T14:43:10.585748+00:00 · velocidad de reproducción 0.5×\nÚltima publicación hace 0.3 s · REPLAY no es LIVE"
+      ],
+      "source": [
+        "REPLAY — ARDUPILOT SITL · recepción de archivos",
+        "REPLAY — ARDUPILOT SITL · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente."
+      ]
+    },
+    {
+      "stage": "both-drones-running",
+      "observed_at": 1796032619.8484275,
+      "vehicles": {
+        "drone_01": {
+          "sysid": 1,
+          "state": "RUNNING",
+          "text": "drone_01 · SYSID 1 · RUNNING\nObservación recibida, no conexión local\nModo GUIDED · Armado SÍ · batería 100%\nVelocidad H 0 m/s · V 0 m/s\nAMSL 584.08 m · HOME 0.003 m · AGL N/D\nPosición -35.3633967, 149.1650721\nTraza: 1 posiciones recibidas"
+        },
+        "drone_02": {
+          "sysid": 2,
+          "state": "RUNNING",
+          "text": "drone_02 · SYSID 2 · RUNNING\nObservación recibida, no conexión local\nModo GUIDED · Armado SÍ · batería 100%\nVelocidad H 0 m/s · V 0 m/s\nAMSL 584.08 m · HOME 0.003 m · AGL N/D\nPosición -35.3633967, 149.1654026\nTraza: 1 posiciones recibidas"
+        },
+        "rover_01": {
+          "sysid": 3,
+          "state": "NOT_STARTED",
+          "text": "rover_01 · SYSID 3 · NOT_STARTED\nObservación recibida, no conexión local\nModo UNKNOWN · Armado NO · batería 100%\nVelocidad H 0.028 m/s · V 0 m/s\nAMSL 583.92 m · HOME -0.078 m · AGL N/D\nPosición -35.3632891, 149.1652375\nTraza: 2 posiciones recibidas"
+        }
+      },
+      "clock": [
+        "Vuelo original 2026-11-28T14:43:52.085748+00:00 · velocidad de reproducción 0.5×\nÚltima publicación hace 0.1 s · REPLAY no es LIVE"
+      ],
+      "source": [
+        "REPLAY — ARDUPILOT SITL · recepción de archivos",
+        "REPLAY — ARDUPILOT SITL · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente."
+      ]
+    },
+    {
+      "stage": "rover-running",
+      "observed_at": 1796032720.1791499,
+      "vehicles": {
+        "drone_01": {
+          "sysid": 1,
+          "state": "COMPLETED",
+          "text": "drone_01 · SYSID 1 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 68 posiciones recibidas"
+        },
+        "drone_02": {
+          "sysid": 2,
+          "state": "COMPLETED",
+          "text": "drone_02 · SYSID 2 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería 89%\nVelocidad H 0.028 m/s · V 0 m/s\nAMSL 584.07 m · HOME -0.005 m · AGL N/D\nPosición vigente: N/D\nTraza: 76 posiciones recibidas"
+        },
+        "rover_01": {
+          "sysid": 3,
+          "state": "RUNNING",
+          "text": "rover_01 · SYSID 3 · RUNNING\nObservación recibida, no conexión local\nModo GUIDED · Armado SÍ · batería 100%\nVelocidad H 0.014 m/s · V -0.01 m/s\nAMSL 583.9 m · HOME -0.092 m · AGL N/D\nPosición -35.3632891, 149.1652375\nTraza: 2 posiciones recibidas"
+        }
+      },
+      "clock": [
+        "Vuelo original 2026-11-28T14:44:42.085748+00:00 · velocidad de reproducción 0.5×\nÚltima publicación hace 1.2 s · REPLAY no es LIVE"
+      ],
+      "source": [
+        "REPLAY — ARDUPILOT SITL · recepción de archivos",
+        "REPLAY — ARDUPILOT SITL · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente."
+      ]
+    },
+    {
+      "stage": "end-rover-unknown",
+      "observed_at": 1796032804.96872,
+      "vehicles": {
+        "drone_01": {
+          "sysid": 1,
+          "state": "COMPLETED",
+          "text": "drone_01 · SYSID 1 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 68 posiciones recibidas"
+        },
+        "drone_02": {
+          "sysid": 2,
+          "state": "COMPLETED",
+          "text": "drone_02 · SYSID 2 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 76 posiciones recibidas"
+        },
+        "rover_01": {
+          "sysid": 3,
+          "state": "UNKNOWN",
+          "text": "rover_01 · SYSID 3 · UNKNOWN\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 78 posiciones recibidas"
+        }
+      },
+      "clock": [
+        "Vuelo original 2026-11-28T14:45:24.551640+00:00 · velocidad de reproducción 0.5×\nÚltima publicación hace 0.4 s · REPLAY no es LIVE"
+      ],
+      "source": [
+        "REPLAY — ARDUPILOT SITL · recepción de archivos",
+        "REPLAY — ARDUPILOT SITL · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente."
+      ]
+    },
+    {
+      "stage": "expired",
+      "observed_at": 1796032809.9794137,
+      "vehicles": {
+        "drone_01": {
+          "sysid": 1,
+          "state": "COMPLETED",
+          "text": "drone_01 · SYSID 1 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 68 posiciones recibidas"
+        },
+        "drone_02": {
+          "sysid": 2,
+          "state": "COMPLETED",
+          "text": "drone_02 · SYSID 2 · COMPLETED\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 76 posiciones recibidas"
+        },
+        "rover_01": {
+          "sysid": 3,
+          "state": "UNKNOWN",
+          "text": "rover_01 · SYSID 3 · UNKNOWN\nCADUCADO · valores del último documento\nModo N/D · Armado N/D · batería N/D\nVelocidad H N/D · V N/D\nAMSL N/D · HOME N/D · AGL N/D\nPosición vigente: N/D\nTraza: 78 posiciones recibidas"
+        }
+      },
+      "clock": [
+        "Vuelo original 2026-11-28T14:45:24.551640+00:00 · velocidad de reproducción 0.5×\nÚltima publicación hace 5.2 s · sin actualizaciones >5 s; datos caducados"
+      ],
+      "source": [
+        "REPLAY — ARDUPILOT SITL · CADUCADO",
+        "REPLAY — ARDUPILOT SITL · CADUCADO · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente."
+      ]
+    }
+  ],
+  "visible_marker_bounds": {
+    "R1": "(L1176, T733, R1219, B776)",
+    "D1": "(L1099, T794, R1142, B838)",
+    "D2": "(L1253, T794, R1296, B838)"
+  },
+  "video_complete": true,
+  "native_control_flags_after": {
+    "ARM": [
+      true
+    ],
+    "TAKEOFF": [
+      true
+    ]
+  },
+  "final_local_states": {
+    "drone_01": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    },
+    "drone_02": {
+      "snapshot": {
+        "connected": false,
+        "system_id": null,
+        "component_id": null,
+        "vehicle_type": null,
+        "heartbeat_age_s": null,
+        "armed": null,
+        "mode": null,
+        "gps_fix": null,
+        "satellites": null
+      },
+      "position": null,
+      "prearm": {
+        "is_armable": null,
+        "ekf_ok": null
+      },
+      "trajectory": null,
+      "controller_mode": "IDLE",
+      "speed": {
+        "horizontal_mps": null,
+        "vertical_up_mps": null,
+        "maximum_mps": 0.0,
+        "guided_maximum_mps": 0.0,
+        "excess": false,
+        "sustained": false,
+        "applied_mps": null,
+        "request_state": "NOT_REQUESTED",
+        "ack_result": null
+      },
+      "return_forecast": {
+        "known": false,
+        "relative_target_m": null,
+        "conservative_upper_m": null,
+        "climb_m": null,
+        "ceiling_m": null,
+        "compatible": false,
+        "reason": "Altura RTL o ascenso mínimo desconocidos",
+        "fence": "desconocida",
+        "reference": "HOME relativa; no altitud absoluta MSL"
+      },
+      "parameters": {},
+      "authorization": {
+        "state": "MONITOR",
+        "system_id": null,
+        "connection_id": null,
+        "recovery_only": false
+      }
+    }
+  },
+  "configuration_unchanged": true,
+  "selected_vehicle_unchanged": true,
+  "exit_code": 0
+}

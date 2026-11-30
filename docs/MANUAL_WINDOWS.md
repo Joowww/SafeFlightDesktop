@@ -1,5 +1,16 @@
 # Manual Windows
 
+## Replay histórico desde Windows/WSL
+
+La [guía de dos terminales](REPLAY_OBSERVATION_VIEW.md) abre la aplicación Windows
+con TFG_SAFEFLIGHT_EXCHANGE_DIR y ejecuta en WSL el productor real observation_replay
+con speed 0.5, interval 1 y with-mission. No necesita iniciar Docker/SITL ni pulsar
+Conectar. El panel Replay / observación muestra D1, D2 y R1, sus trazas y estados;
+la misión y sus eventos se conservan en otro panel. Elegir una carpeta nueva,
+revisar sus ACL y usar rutas C:\ en Windows y /mnt/c en WSL. El EXE debe ser de una
+revisión que incluya este panel; verificar build-report.
+
+
 ## Requisitos y revisión de solo lectura
 
 Windows 11 x64, Git y CPython 3.12. La versión probada es 3.12.1. PyInstaller no genera un EXE Windows desde Python Linux/WSL.

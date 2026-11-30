@@ -1,5 +1,18 @@
 # Consolidación del repositorio y referencias de recuperación
 
+## Consolidación del replay visual — 30/11/2026
+
+Se continúa desde 8cafb2f sin reescribir las referencias históricas. La comparación
+geométrica se comprobó en ambos Mac reales y en Windows/Linux mediante el
+[workflow de validación](https://github.com/Joowww/SafeFlightDesktop/actions/runs/46387678497).
+La única diferencia medida fue 4 ULP en una latitud de esquina, equivalente a
+3,16 nm; se conserva la evidencia original y la tolerancia de redondeo no cambia
+los límites del renderer ni aporta precisión física. El [nuevo flujo](REPLAY_OBSERVATION_VIEW.md)
+reutiliza los adaptadores y el mapa, mantiene separado el estado operativo local
+y conserva los snapshots históricos. HEAD local/remoto y CI final se verifican
+en el informe de entrega, sin mover etiquetas ni crear una Release nueva.
+
+
 Fecha: 29/11/2026. La integración pública parte de `origin/main` @ `4470f0d`, con incorporación selectiva autorizada y sin reescribir el historial oficial. Véase la [matriz de resolución](INTEGRACION_HISTORIA_PUBLICA.md). La referencia local congelada `828a8bc` y su etiqueta histórica se conservan intactas; la etiqueta nueva tendrá otro nombre. El resultado de publicación y el HEAD del artefacto se verifican por separado.
 
 ## Campaña local previa (histórico)

@@ -1,0 +1,122 @@
+[
+  {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "float_mantissa_bits": 53,
+    "receipts": [
+      {
+        "vehicle_id": "drone_01",
+        "receipt_sha256": "9f95c8a0f4ec532209a42b64d2be6278836818ba53181471020c7fb7e1337ba2",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      },
+      {
+        "vehicle_id": "drone_02",
+        "receipt_sha256": "f903ecfbb324c2c277d5ef87b65d2cf4f379961bf94ec1b2048a5c9421d8f9aa",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      }
+    ]
+  },
+  {
+    "platform": "macOS-15.8.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.10 (v3.12.10:0cc81280367, Apr  8 2025, 08:46:59) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "float_mantissa_bits": 53,
+    "receipts": [
+      {
+        "vehicle_id": "drone_01",
+        "receipt_sha256": "9f95c8a0f4ec532209a42b64d2be6278836818ba53181471020c7fb7e1337ba2",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      },
+      {
+        "vehicle_id": "drone_02",
+        "receipt_sha256": "f903ecfbb324c2c277d5ef87b65d2cf4f379961bf94ec1b2048a5c9421d8f9aa",
+        "exact_numeric_equality": false,
+        "differences": [
+          {
+            "field": [
+              "epsg4326_lonlat",
+              3,
+              1
+            ],
+            "reference": 41.61697268432211,
+            "recomputed": 41.61697268432208,
+            "absolute_difference": 2.842170943040401e-14,
+            "ulps": 4.0
+          }
+        ],
+        "max_ground_difference_m": 3.1638902212669554e-09,
+        "rounding_comparison_passed": true
+      }
+    ]
+  },
+  {
+    "platform": "macOS-15.7.9-x86_64-i386-64bit",
+    "machine": "x86_64",
+    "python": "3.12.10 (v3.12.10:0cc81280367, Apr  8 2025, 08:47:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "float_mantissa_bits": 53,
+    "receipts": [
+      {
+        "vehicle_id": "drone_01",
+        "receipt_sha256": "9f95c8a0f4ec532209a42b64d2be6278836818ba53181471020c7fb7e1337ba2",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      },
+      {
+        "vehicle_id": "drone_02",
+        "receipt_sha256": "f903ecfbb324c2c277d5ef87b65d2cf4f379961bf94ec1b2048a5c9421d8f9aa",
+        "exact_numeric_equality": false,
+        "differences": [
+          {
+            "field": [
+              "epsg4326_lonlat",
+              3,
+              1
+            ],
+            "reference": 41.61697268432211,
+            "recomputed": 41.61697268432208,
+            "absolute_difference": 2.842170943040401e-14,
+            "ulps": 4.0
+          }
+        ],
+        "max_ground_difference_m": 3.1638902212669554e-09,
+        "rounding_comparison_passed": true
+      }
+    ]
+  },
+  {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "machine": "AMD64",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "float_mantissa_bits": 53,
+    "receipts": [
+      {
+        "vehicle_id": "drone_01",
+        "receipt_sha256": "9f95c8a0f4ec532209a42b64d2be6278836818ba53181471020c7fb7e1337ba2",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      },
+      {
+        "vehicle_id": "drone_02",
+        "receipt_sha256": "f903ecfbb324c2c277d5ef87b65d2cf4f379961bf94ec1b2048a5c9421d8f9aa",
+        "exact_numeric_equality": true,
+        "differences": [],
+        "max_ground_difference_m": 0.0,
+        "rounding_comparison_passed": true
+      }
+    ]
+  }
+]

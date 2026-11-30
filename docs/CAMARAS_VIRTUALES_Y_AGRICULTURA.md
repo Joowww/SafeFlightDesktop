@@ -1,5 +1,16 @@
 # Cámaras virtuales y agricultura de precisión
 
+## Separación de fotografías y replay SITL — 30/11/2026
+
+El [replay visual](REPLAY_OBSERVATION_VIEW.md) muestra posiciones reales de una
+grabación ArduPilot SITL de dos drones y un rover. Las dos fotografías virtuales
+actuales siguen usando poses y AGL SYNTHETIC 60/80 m; no son capturas de ese vuelo.
+AMSL, HOME y AGL se muestran separados y AGL permanece N/D. Para enlazar el proveedor
+existente faltan AGL con procedencia verificable, montaje, sincronización de pose
+por campo y continuidad de reloj/conexión. Después se podrán asociar recibos de
+foto, misión, plan y muestras, y evaluar cobertura/solape sin inventar alturas.
+
+
 ## Incremento implementado en rama separada
 
 `feature/virtual-nadir-camera` incorpora el proveedor CLI externo, capturas independientes para SYSID 1/2, sidecars y galerías offline/IGN/replay. [Guía y contrato actuales](VIRTUAL_NADIR_CAMERA.md) · [evidencias](evaluation/virtual-camera-20261129/REPORT.md). El panel Flet de importación y metadatos ya está implementado y probado, junto con [la misión externa de solo lectura](SUPERVISOR_MISSION_CONSUMER.md). La main publicada permanece sin actualizar hasta revisión. Las secciones siguientes conservan la inspección y el diseño previos como referencia; no todos sus campos propuestos forman parte del incremento mínimo.
