@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 import shutil
 import sys
@@ -83,4 +84,25 @@ def test_declared_timeout_has_no_fallback_image(album):
         d['completed']=False;d['results'][0].update(state='TIMEOUT',image_path=None,reason='Capture deadline')
     edit(album,change);result=read_photo_report(album,BINDINGS)
     assert result['drone_01'].image_bytes is None and result['drone_02'].state=='OK'
+
+
+def test_cross_platform_libm_rounding_keeps_original_sidecar_bytes(album):
+    d=json.loads(album.read_bytes());sidecar=album.parent/d['results'][0]['metadata_path']
+    edit(sidecar,lambda m:m['geometry']['epsg3857_xy'][0].__setitem__(0,
+        math.nextafter(m['geometry']['epsg3857_xy'][0][0],math.inf)))
+    before=sidecar.read_bytes();assert read_photo_report(album,BINDINGS)['drone_01'].state=='OK'
+    assert sidecar.read_bytes()==before
+
+
+@pytest.mark.parametrize('value',[0.,True,float('inf'),float('nan')],ids=['changed-coordinate','bool','inf','nan'])
+def test_geometry_rounding_allowance_rejects_real_changes_and_invalid_types(album,value):
+    d=json.loads(album.read_bytes());sidecar=album.parent/d['results'][0]['metadata_path']
+    edit(sidecar,lambda m:m['geometry']['epsg3857_xy'][0].__setitem__(0,value))
+    with pytest.raises(ValueError):read_photo_report(album,BINDINGS)
+
+
+def test_geometry_rejects_micrometre_shift():
+    from models.VirtualPhotoAlbum import geometry_matches
+    assert not geometry_matches(5000000.+1e-6,5000000.)
+    assert geometry_matches(math.nextafter(5000000.,math.inf),5000000.)
 

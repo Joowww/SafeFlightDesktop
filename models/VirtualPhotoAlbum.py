@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import io
 import json
+import math
 from pathlib import Path, PurePosixPath
 import re
 
@@ -65,6 +66,25 @@ def _child(root, value):
     return target
 
 
+def geometry_matches(actual, expected):
+    """Compare identical geometry with a bounded libm rounding allowance.
+
+    At Mercator coordinates this is tens of nanometres, not a positional or
+    safety tolerance. Keys, dimensions, labels and finite numeric types remain
+    strict. Archived sidecars and their hashes are never rewritten.
+    """
+    if type(expected) in (int, float):
+        return (type(actual) in (int, float) and math.isfinite(actual) and math.isfinite(expected)
+            and abs(actual-expected) <= max(1e-12, 32*max(math.ulp(actual),math.ulp(expected))))
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and actual.keys()==expected.keys() and all(
+            geometry_matches(actual[k],v) for k,v in expected.items())
+    if isinstance(expected, (list,tuple)):
+        return isinstance(actual, (list,tuple)) and len(actual)==len(expected) and all(
+            geometry_matches(a,b) for a,b in zip(actual,expected))
+    return type(actual) is type(expected) and actual==expected
+
+
 def read_photo_report(path: Path, expected_sysids: dict[str, int], now=None) -> dict[str, VirtualPhoto]:
     from PIL import Image
     path = Path(path).resolve()
@@ -116,7 +136,7 @@ def read_photo_report(path: Path, expected_sysids: dict[str, int], now=None) -> 
                 raise ValueError("El sidecar no corresponde a la captura y a sus muestras")
             optics = Optics(**{k: meta["optics"][k] for k in ("width_px", "height_px", "hfov_deg")})
             optics.validate()
-            if meta.get("geometry") != json.loads(json.dumps(footprint(sample, optics))):
+            if not geometry_matches(meta.get("geometry"), footprint(sample, optics)):
                 raise ValueError("Huella del sidecar incoherente con su pose")
             image_bytes = _bytes(_child(root, row["image_path"]), 10 * 1024 * 1024)
             digest = sha256(image_bytes)
