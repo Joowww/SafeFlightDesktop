@@ -96,6 +96,8 @@ jobs:
           python -m pip install -r requirements.txt -r requirements-build.txt
 
       - name: Build, test and package
+        env:
+          SAFEFLIGHT_GEOMETRY_REPORT: build/test-results/geometry-portability.json
         run: python build.py --target desktop
 
       - name: Upload package and build report
@@ -103,6 +105,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: SafeFlightDesktop-${{ matrix.name }}
-          path: dist/artifacts/*
+          path: |
+            dist/artifacts/*
+            build/test-results/geometry-portability.json
+            build/test-results/desktop-junit.xml
           if-no-files-found: warn
           retention-days: 30
