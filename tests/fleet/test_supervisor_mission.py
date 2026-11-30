@@ -170,7 +170,7 @@ def test_flet_file_callback_retains_local_state_and_rejection_message(tmp_path):
     assert local_state(a.fleet)==before
 
 
-@pytest.mark.parametrize('name',['approved_test_key.json','completed_real_sitl.json'])
+@pytest.mark.parametrize('name',['approved_test_key.json','completed_real_sitl.json','observation'])
 @pytest.mark.parametrize('via_exchange',[False,True],ids=['manual','exchange'])
 def test_actual_flet_controls_stay_disabled_from_local_guard_after_external_state(tmp_path,monkeypatch,name,via_exchange):
     import importlib
@@ -187,9 +187,22 @@ def test_actual_flet_controls_stay_disabled_from_local_guard_after_external_stat
     page=SimpleNamespace(web=True,add=lambda *args:None,run_task=lambda *_:None,
         update=lambda:setattr(holder['ui'],'closed',True))
     ui=module.FleetApp(page,a.fleet);holder['ui']=ui
-    d=fixture(name);ui.adapter.clock=lambda:timestamp(d['timestamp'])+10
+    d=(json.loads((FIXTURES.parent/'safeflight_observation_replay_v1/paired/in_flight/observation.json').read_bytes())
+       if name=='observation' else fixture(name))
+    ui.adapter.clock=lambda:timestamp(d['timestamp'])+10
+    ui.observation_adapter.clock=lambda:timestamp(d['timestamp'])+.1
     before=local_state(a.fleet)
-    if via_exchange:
+    if name=='observation':
+        from models.SupervisorExchange import ExchangeReader
+        from models.SupervisorObservation import parse_observation
+        if via_exchange:
+            (tmp_path/'observation.json').write_text(json.dumps(d))
+            ui.observation_reader=ExchangeReader(tmp_path,filename='observation.json',document_parser=parse_observation)
+            asyncio.run(ui.poll_observation_once());assert ui.observation_updates==1
+            ui.closed=False
+        else:
+            ui.observation_adapter.ingest(d)
+    elif via_exchange:
         from models.SupervisorExchange import ExchangeReader
         from test_supervisor_exchange import sealed
         path=tmp_path/'current.json';path.write_bytes(sealed(d));ui.exchange_reader=ExchangeReader(tmp_path)

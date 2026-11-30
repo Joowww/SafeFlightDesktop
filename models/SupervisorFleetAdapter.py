@@ -40,6 +40,10 @@ class SupervisorFleetAdapter:
         self.previous_runs = set()
         self.mission = None
         self.mission_summary = None
+        self.observation = None
+        self.observation_history = {}
+        self.trace_truncated = False
+        self.source_document = None
 
     def ingest(self, snapshot):
         if not isinstance(snapshot, dict):
@@ -52,6 +56,10 @@ class SupervisorFleetAdapter:
         mission, mission_summary = None, None
         if 'mission' in snapshot:
             mission, mission_summary = validate_mission(snapshot, datetime.fromtimestamp(received, timezone.utc))
+        observation = None
+        if 'observation' in snapshot:
+            from .SupervisorObservation import validate_observation_view
+            observation = validate_observation_view(snapshot)
         run,created=snapshot.get('run_id'),None
         if version2:
             if not isinstance(run,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}',run):
@@ -113,9 +121,48 @@ class SupervisorFleetAdapter:
                     raise ValueError('Errores externos inválidos')
                 data.update(mode=mode,armed=armed,errors=copy.deepcopy(errors))
             prepared[key]=data
+        if observation and self.observation and run == self.latest_run:
+            if observation['source_class'] != self.observation['source_class']:
+                raise ValueError('OBSERVATION_SOURCE_CHANGED_IN_SESSION')
+            if any(observation[k] != self.observation[k] for k in ('mission_id','execution_id')):
+                raise ValueError('OBSERVATION_IDENTITY_CHANGED_IN_SESSION')
+            bindings={e['vehicle_id']:(e['sysid'],e['component'],e['view_id']) for e in self.observation['vehicles']}
+            if any(e['vehicle_id'] in bindings and bindings[e['vehicle_id']] != (e['sysid'],e['component'],e['view_id'])
+                    for e in observation['vehicles']):
+                raise ValueError('OBSERVATION_BINDING_CHANGED_IN_SESSION')
+            for key,data in prepared.items():
+                old_plan=(self.external.get(key) or {}).get('plan')
+                if old_plan and data.get('plan') and old_plan['sha256']!=data['plan']['sha256']:
+                    raise ValueError('OBSERVATION_PLAN_CHANGED_IN_SESSION')
+            before, after = self.observation.get('replay_clock'), observation.get('replay_clock')
+            if bool(before) != bool(after) or before and any(before[k] != after[k]
+                    for k in ('event_origin_utc','replay_origin_utc','speed')):
+                raise ValueError('REPLAY_CLOCK_CHANGED_IN_SESSION')
+            if before and timestamp(after['event_utc']) <= timestamp(before['event_utc']):
+                raise ValueError('REPLAY_EVENT_NOT_ADVANCING')
         # Commit only after validating the entire snapshot. No local session mutates.
+        if observation:
+            history = copy.deepcopy(self.observation_history) if run == self.latest_run else {}
+            truncated = self.trace_truncated if run == self.latest_run else False
+            for e in observation['vehicles']:
+                data = prepared[e['view_id']]
+                position = data['position']
+                points = history.setdefault(e['vehicle_id'], [])
+                if e['field_classes'].get('position') == 'OBSERVED' and position is not None:
+                    event = (observation.get('replay_clock') or {}).get('vehicles_event_utc', {}).get(e['vehicle_id'])
+                    point = dict(lat=position['lat'],lon=position['lon'],vehicle_receipt_utc=event,
+                                 publication_timestamp=data['source_timestamp'])
+                    if not points or (points[-1]['lat'],points[-1]['lon']) != (point['lat'],point['lon']):
+                        points.append(point)
+                    if len(points)>2000:
+                        del points[:-2000];truncated=True
+            self.observation_history, self.trace_truncated = history, truncated
+        else:
+            self.observation_history, self.trace_truncated = {}, False
         self.external=prepared
         self.mission, self.mission_summary = mission, mission_summary
+        self.observation = observation
+        self.source_document = copy.deepcopy(snapshot) if mission or observation else None
         if version2:
             if self.latest_run is not None and run!=self.latest_run:self.previous_runs.add(self.latest_run)
             self.latest_run,self.latest_timestamp=run,created
@@ -125,7 +172,26 @@ class SupervisorFleetAdapter:
         if result:
             age=self.clock()-(result['source_timestamp'] if result['source_timestamp'] is not None else result['received_at'])
             result.update(age_s=max(0,age),stale=age>5,authenticated_live_telemetry=False)
-            result['classification'] = self._mission_classification() if self.mission else 'OFFLINE'
+            result['classification'] = (self._mission_classification() if self.mission else
+                self.observation['source_class'] if self.observation else 'OFFLINE')
+        return result
+
+    def observation_view(self):
+        if self.observation is None:
+            return None
+        result=copy.deepcopy(self.observation)
+        result.update(run_id=self.latest_run,publication_timestamp=self.latest_timestamp,
+            publication_age_s=max(0,self.clock()-self.latest_timestamp),stale=self.clock()-self.latest_timestamp>5,
+            authenticated_live_telemetry=False,local_authority=False,trace_truncated=self.trace_truncated)
+        clock=result.get('replay_clock') or {}
+        for e in result['vehicles']:
+            data=self.external_view(e['view_id'])
+            e.update(state=data['state'],position=data['position'],mode=data['mode'],armed=data['armed'],
+                horizontal_speed_mps=data['horizontal_speed_mps'],vertical_up_mps=data['vertical_up_mps'],
+                errors=data['errors'],plan=data['plan'],publication_timestamp=data['source_timestamp'],
+                publication_age_s=data['age_s'],stale=data['stale'] or result['stale'],
+                vehicle_event_utc=clock.get('vehicles_event_utc',{}).get(e['vehicle_id']),
+                trace=copy.deepcopy(self.observation_history.get(e['vehicle_id'],[])))
         return result
 
     def _mission_classification(self):

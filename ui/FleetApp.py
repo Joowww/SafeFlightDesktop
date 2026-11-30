@@ -9,6 +9,7 @@ import io
 import base64
 import os
 from dataclasses import replace
+from datetime import datetime, timezone
 
 import flet as ft
 import flet_map as fm
@@ -23,6 +24,7 @@ from models.SupervisorFleetAdapter import SupervisorFleetAdapter
 from models.VirtualPhotoAlbum import read_photo_report
 from models.SupervisorMission import read_snapshot_file
 from models.SupervisorExchange import ExchangeReader
+from models.SupervisorObservation import parse_observation, document_relation
 
 COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
 _shared_fleet = None
@@ -36,6 +38,7 @@ class FleetApp:
             fleet = _shared_fleet
         self.fleet, self.page = fleet, page
         self.adapter = SupervisorFleetAdapter(fleet)
+        self.observation_adapter = SupervisorFleetAdapter(fleet)
         self.closed = False
         self.pending = {}
         self.videos, self.images, self.labels = {}, {}, {}
@@ -114,6 +117,46 @@ class FleetApp:
             self.mission_import_status, self.mission_title, self.mission_basis, self.mission_vehicle_cards,
             ft.Text("Timeline de evidencias · timestamps originales", size=16, weight=ft.FontWeight.BOLD), self.mission_timeline])
         self._mission_render_key = None
+        self.observation_path = ft.TextField(label="Directorio de observaciones TFG", value=exchange_directory, dense=True)
+        self.observation_reader = None
+        self.observation_updates = 0
+        self.observation_accepted_digest = None
+        self.observation_status = ft.Text("Lector detenido · observation.json separado de current.json",selectable=True,size=12)
+        if exchange_directory:
+            try:
+                self.observation_reader = ExchangeReader(exchange_directory,filename='observation.json',document_parser=parse_observation)
+            except ValueError as exc:
+                self.observation_status.value = "Observación RECHAZADA · "+str(exc)
+        self.observation_title = ft.Text("Sin observaciones",size=19,weight=ft.FontWeight.BOLD,selectable=True)
+        self.observation_clock = ft.Text(selectable=True,size=12)
+        self.observation_relation = ft.Text(selectable=True,size=12,color='#fbbf24')
+        self.observation_selector = ft.Dropdown(label="Vehículo observado (solo consulta)",options=[],dense=True,
+            on_select=lambda e:self.select_observation(e.control.value))
+        self.observation_selected = None
+        self.observation_widget_cache = {}
+        self.observation_cards = ft.Row(wrap=True,vertical_alignment=ft.CrossAxisAlignment.START)
+        self.observation_details = ft.Text(selectable=True,size=12)
+        self.observation_markers,self.observation_paths = fm.MarkerLayer(markers=[]),fm.PolylineLayer(polylines=[])
+        self.observation_map = fm.Map(initial_center=fm.MapLatitudeLongitude(0,0),initial_zoom=19,height=330,
+            layers=[fm.TileLayer(url_template="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                user_agent_package_name="org.safeflight.desktop"),self.observation_paths,self.observation_markers])
+        self.observation_map_legend = ft.Text("Mapa: Esri World Imagery y proveedores · sin posiciones recibidas",size=11)
+        self.observation_center_pending = False
+        self.observation_centered_run = None
+        self.observation_centered_ids = set()
+        self._observation_render_key = None
+        self.observation_view = ft.Column(expand=True,visible=False,scroll=ft.ScrollMode.AUTO,controls=[
+            self.observation_title,
+            ft.Text("SOLO CONSULTA · no es una conexión operativa · las fotografías sintéticas no pertenecen a este vuelo",color="#fbbf24",size=12),
+            ft.Row(wrap=True,controls=[ft.Container(width=400,content=self.observation_path),
+                ft.Button("Observar observation.json",on_click=self.start_observation),
+                ft.Button("Detener lector de observaciones",on_click=self.stop_observation)]),
+            self.observation_status,self.observation_clock,self.observation_relation,
+            ft.Row(wrap=True,controls=[ft.Container(width=340,content=self.observation_selector),
+                ft.TextButton("Centrar observaciones",on_click=self.request_observation_center)]),
+            self.observation_map,
+            self.observation_map_legend,
+            self.observation_cards,self.observation_details])
         self.connect_button = ft.Button("Conectar", on_click=self.connect)
         self.auth_button = ft.Button("Autorizar SITL", on_click=self.open_auth)
         self.takeoff_button = ft.Button("TAKEOFF", on_click=lambda e: self.dispatch("TAKEOFF"))
@@ -150,8 +193,9 @@ class FleetApp:
             ft.Text("Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización.", size=11)])
         self.viewer_navigation = ft.Row([ft.TextButton("Operación local", on_click=lambda e: self.show_view("operation")),
             ft.TextButton("Fotografías virtuales", on_click=lambda e: self.show_view("photos")),
-            ft.TextButton("Misión del Supervisor", on_click=lambda e: self.show_view("mission"))])
-        self.viewer = ft.Column(expand=True, controls=[self.viewer_navigation, self.operation_view, self.photo_view, self.mission_view])
+            ft.TextButton("Misión del Supervisor", on_click=lambda e: self.show_view("mission")),
+            ft.TextButton("Replay / observación",on_click=lambda e:self.show_view("observation"))])
+        self.viewer = ft.Column(expand=True, controls=[self.viewer_navigation, self.operation_view, self.photo_view, self.mission_view,self.observation_view])
         page.add(ft.Column(expand=True, controls=[
             ft.Row([ft.Text("SafeFlight", size=30, weight=ft.FontWeight.BOLD), ft.Text("FLOTA · SIMULACIÓN", color="#5eead4", size=16)]),
             self.message, self.global_status,
@@ -161,6 +205,7 @@ class FleetApp:
         fleet.start()
         page.run_task(self.refresh)
         page.run_task(self.watch_exchange)
+        page.run_task(self.watch_observation)
 
     def add_card(self, key, session, index):
         buffer = io.BytesIO()
@@ -198,6 +243,7 @@ class FleetApp:
         self.operation_view.visible = name == "operation"
         self.photo_view.visible = name == "photos"
         self.mission_view.visible = name == "mission"
+        self.observation_view.visible = name == "observation"
         self.page.update()
 
     def render_photos(self, reason="Imagen no disponible"):
@@ -469,6 +515,8 @@ class FleetApp:
             self.stop_exchange()
         try:
             snapshot = await asyncio.to_thread(read_snapshot_file, self.supervisor_path.value)
+            if 'observation' in snapshot:
+                raise ValueError('Usa el lector independiente de observation.json; esta vista conserva la misión')
             self.adapter.ingest(snapshot)
             self.mission_import_status.value = "Snapshot aceptado · integridad estructural comprobada · emisor no autenticado"
             self._mission_render_key = None
@@ -523,6 +571,149 @@ class FleetApp:
         while not self.closed:
             await self.poll_exchange_once()
             await asyncio.sleep(2)
+
+    def start_observation(self,e=None):
+        try:
+            self.observation_reader=ExchangeReader(self.observation_path.value,filename='observation.json',document_parser=parse_observation)
+            self.observation_status.value="Observando observation.json cada 0,5 s · fuente externa sin autoridad"
+        except ValueError as exc:
+            self.observation_reader=None
+            self.observation_status.value="Observación RECHAZADA · "+str(exc)
+        self.page.update()
+
+    def stop_observation(self,e=None):
+        self.observation_reader=None
+        self.observation_status.value="Lector de observaciones detenido · la última vista caducará por su timestamp"
+        if not self.closed:self.page.update()
+
+    async def poll_observation_once(self):
+        reader=self.observation_reader
+        if reader is None:return
+        try:
+            result=await asyncio.to_thread(reader.read)
+            if self.closed or reader is not self.observation_reader:return
+            if result.document is None:
+                if self.observation_accepted_digest==result.sha256 and self.observation_status.value.startswith('Observación RECHAZADA'):
+                    self.observation_status.value="Observación sin cambios · archivo idéntico a la última vista válida · sin nueva aceptación"
+                    self.page.update()
+                return
+            self.observation_adapter.ingest(result.document)
+            self.observation_updates+=1
+            self.observation_accepted_digest=result.sha256
+            self.observation_status.value=f"Observación aceptada · actualización {self.observation_updates} · hash de consistencia, emisor no autenticado"
+            self._observation_render_key=None
+            self.render_observations()
+            self.page.update()
+        except FileNotFoundError:
+            if not self.closed and reader is self.observation_reader:
+                self.observation_status.value=("Esperando observation.json · aún no publicado" if self.observation_adapter.observation is None else
+                    "Observación NO DISPONIBLE · archivo ausente · última vista conservada con su antigüedad")
+                self.page.update()
+        except Exception as exc:
+            if not self.closed and reader is self.observation_reader:
+                self.observation_status.value="Observación RECHAZADA · "+str(exc)[:240]+" · última vista válida conservada"
+                self.page.update()
+
+    async def watch_observation(self):
+        while not self.closed:
+            await self.poll_observation_once()
+            await asyncio.sleep(.5)
+
+    def select_observation(self,key):
+        self.observation_selected=key
+        self._observation_render_key=None
+        self.render_observations()
+        self.page.update()
+
+    def request_observation_center(self,e=None):
+        self.observation_center_pending=True
+
+    async def center_observations(self):
+        view=self.observation_adapter.observation_view()
+        points=[p for e in view['vehicles'] for p in e['trace']] if view else []
+        if points:
+            lat=(min(p['lat'] for p in points)+max(p['lat'] for p in points))/2
+            lon=(min(p['lon'] for p in points)+max(p['lon'] for p in points))/2
+            await self.observation_map.move_to(destination=fm.MapLatitudeLongitude(lat,lon),zoom=19)
+            self.observation_center_pending=False
+            self.observation_centered_run=view['run_id']
+            self.observation_centered_ids={e['vehicle_id'] for e in view['vehicles'] if e['trace']}
+
+    def render_observations(self):
+        view=self.observation_adapter.observation_view()
+        if view is None:return
+        key=(view['run_id'],view['publication_timestamp'],int(view['publication_age_s']),self.observation_selected,self.adapter.latest_timestamp)
+        if key==self._observation_render_key:return
+        self._observation_render_key=key
+        cls=view['source_class'];clock=view.get('replay_clock') or {}
+        source={'REPLAY':'REPLAY — ARDUPILOT SITL','SYNTHETIC':'SYNTHETIC — DATOS DE PRUEBA','LIVE':'LIVE DECLARADO — EMISOR NO AUTENTICADO'}[cls]
+        self.observation_title.value=source+(' · CADUCADO' if view['stale'] else ' · recepción de archivos')
+        self.observation_title.color='#94a3b8' if view['stale'] else '#5eead4'
+        self.observation_map_legend.value=(source+(' · CADUCADO' if view['stale'] else '')+
+            ' · Mapa: Esri World Imagery y proveedores · D1/drone_01, D2/drone_02, R1/rover_01. Trazas muestreadas; gris = posición histórica, no vigente.')
+        original=clock.get('event_utc') or datetime.fromtimestamp(view['publication_timestamp'],timezone.utc).isoformat()
+        self.observation_clock.value=(f"Vuelo original {original} · velocidad de reproducción {clock.get('speed','N/D')}×\n"
+            f"Última publicación hace {view['publication_age_s']:.1f} s · {'sin actualizaciones >5 s; datos caducados' if view['stale'] else 'REPLAY no es LIVE' if cls=='REPLAY' else 'fuente externa, sin autenticación'}")
+        ids=[v['vehicle_id'] for v in view['vehicles']]
+        self.observation_selector.options=[ft.DropdownOption(k,text=k+f" · SYSID {next(v['sysid'] for v in view['vehicles'] if v['vehicle_id']==k)}") for k in ids]
+        if self.observation_selected not in ids:self.observation_selected=ids[0]
+        self.observation_selector.value=self.observation_selected
+        cards=[];markers=[];paths=[]
+        colors={'drone_01':COLORS[0],'drone_02':COLORS[1],'rover_01':COLORS[2]}
+        if not hasattr(self,'observation_widget_cache'):self.observation_widget_cache={}
+        for e in view['vehicles']:
+            name=e['vehicle_id'];color=colors.get(name,'#94a3b8');alt=e['altitudes']
+            widgets=self.observation_widget_cache.setdefault(name,{})
+            freshness='CADUCADO · valores del último documento' if e['stale'] else 'Observación recibida, no conexión local'
+            position=e['position'] if e['field_classes'].get('position')=='OBSERVED' and not e['stale'] else None
+            historic=position is None
+            point=position or (e['trace'][-1] if e['trace'] else None)
+            if point:
+                short={'drone_01':'D1','drone_02':'D2','rover_01':'R1'}.get(name,name)
+                if 'marker' not in widgets:
+                    widgets['marker']=fm.Marker(coordinates=fm.MapLatitudeLongitude(point['lat'],point['lon']),width=34,height=34,
+                        content=ft.Container(border_radius=17,alignment=ft.Alignment.CENTER,
+                            on_click=lambda _,k=name:self.select_observation(k),content=ft.Text(short,size=12,weight=ft.FontWeight.BOLD,color='#09111f')))
+                marker=widgets['marker'];marker.coordinates=fm.MapLatitudeLongitude(point['lat'],point['lon'])
+                marker.content.bgcolor='#64748b' if historic else color
+                marker.content.tooltip=name+f" · SYSID {e['sysid']} · "+('posición histórica' if historic else 'posición observada en '+cls)
+                markers.append(marker)
+            if len(e['trace'])>1:
+                paths.append(fm.PolylineMarker(coordinates=[fm.MapLatitudeLongitude(p['lat'],p['lon']) for p in e['trace']],color=color,stroke_width=3))
+            armed='N/D' if e['armed'] is None else 'SÍ' if e['armed'] else 'NO'
+            text=(f"{name} · SYSID {e['sysid']} · {e['state']}\n{freshness}\n"
+                f"Modo {e['mode'] or 'N/D'} · Armado {armed} · batería {observation_number(e.get('battery_percent'),'%')}\n"
+                f"Velocidad H {observation_number(e['horizontal_speed_mps'],' m/s')} · V {observation_number(e['vertical_up_mps'],' m/s')}\n"
+                f"AMSL {observation_number(alt['msl_m'],' m')} · HOME {observation_number(alt['relative_home_m'],' m')} · AGL {observation_number(alt['agl_m'],' m')}\n"
+                + (f"Posición {position['lat']:.7f}, {position['lon']:.7f}" if position else 'Posición vigente: N/D')
+                +f"\nTraza: {len(e['trace'])} posiciones recibidas")
+            if 'card' not in widgets:
+                widgets['text']=ft.Text(size=12,selectable=True)
+                widgets['card']=ft.Container(width=350,padding=10,bgcolor='#172336',border_radius=8,
+                    content=ft.Column(tight=True,controls=[ft.TextButton('Consultar '+name,on_click=lambda _,k=name:self.select_observation(k)),widgets['text']]))
+            widgets['text'].value=text;widgets['text'].color='#94a3b8' if e['stale'] else color
+            cards.append(widgets['card'])
+        self.observation_markers.markers,self.observation_paths.polylines=markers,paths
+        self.observation_cards.controls=cards
+        selected=next(e for e in view['vehicles'] if e['vehicle_id']==self.observation_selected)
+        relation=None
+        if self.adapter.source_document and self.adapter.mission:
+            relation=document_relation(self.adapter.source_document,self.observation_adapter.source_document)
+        record=self.adapter.mission_view()
+        self.observation_relation.value=(f"Registro histórico {record['state']} · relación {relation['status']} · estados de observación independientes"
+            if record and relation else "Sin registro de misión relacionado; observación externa independiente")
+        selected_relation=(relation or {}).get('vehicles',{}).get(self.observation_selected,{})
+        self.observation_details.value=(f"Consulta {selected['vehicle_id']} · procedencia {selected['provenance']} · COMPID {selected['component']}\n"
+            f"Última recepción ORIGINAL del vehículo {selected['vehicle_event_utc'] or 'sin replay_clock'} · edad de publicación del dato {selected['publication_age_s']:.1f} s\n"
+            f"Estado acreditado por el productor: {selected['task_state']} · evento {selected['task_event_id']}\n"
+            f"Relación con la misión: {selected_relation.get('relation','sin comparación')} · {selected_relation.get('explanation','sin evidencia relacionada')}\n"
+            f"Enlace registrado {selected['link']} · errores {selected['errors']}\n"
+            f"Aterrizaje {selected.get('landed_state') or 'N/D'} · actitud NED/FRD en grados {selected['attitude_deg'] if selected['attitude_deg'] is not None else 'N/D'}\n"
+            "La misión histórica y la observación del instante son evidencias distintas. El rover puede ser UNKNOWN aunque current.json diga COMPLETED; no se infiere finalización por aterrizar o llegar a la meta.\n"
+            "La fecha de publicación no es la fecha del vuelo. No se exporta tiempo individual por campo; no se inventa sincronización ni AGL.")
+        known={e['vehicle_id'] for e in view['vehicles'] if e['trace']}
+        if markers and (view['run_id']!=self.observation_centered_run or not known.issubset(getattr(self,'observation_centered_ids',set()))):
+            self.observation_center_pending=True
 
     def render_mission(self):
         view = self.adapter.mission_view()
@@ -616,6 +807,10 @@ class FleetApp:
                         self.labels[key].value += "\nTFG EXTERNO · " + state['classification'] + ' · ' + external["state"] + (" · ANTIGUO" if state['stale'] else " · solo lectura, no LIVE")
                 if self.mission_view.visible:
                     self.render_mission()
+                if self.observation_view.visible:
+                    self.render_observations()
+                    if self.observation_center_pending:
+                        await self.center_observations()
                 s=self.selected()
                 stats=s.manager.measured_speed()
                 h=stats['horizontal_mps']; v=stats['vertical_up_mps']
@@ -626,7 +821,7 @@ class FleetApp:
                 self.return_status.value=(f"RTL previsto {prediction.relative_target_m:.1f} m HOME · ascenso {prediction.climb_m:.1f} m · cota conservadora {prediction.conservative_upper_m:.1f} m" if prediction.known else "RTL DESCONOCIDO") + "\n" + prediction.reason
                 self.return_status.color="#fb7185" if not prediction.compatible or (prediction.climb_m or 0)>2 else "#93c5fd"
                 armed=sum(x.manager.snapshot().armed is True for x in self.fleet.vehicles.values())
-                self.global_status.value=f"Flota: {len(self.fleet.vehicles)} vehículos · {armed} armados · órdenes pendientes: {self.pending or 'ninguna'}"
+                self.global_status.value=f"Flota operativa local: {len(self.fleet.vehicles)} vehículos · {armed} armados · órdenes pendientes: {self.pending or 'ninguna'}"
                 self.status.value=s.manager.guard.status_text() + ("\n"+s.fault if s.fault else "")
                 self.connect_button.disabled=s.busy
                 self.auth_button.disabled=not bool(s.manager.identity) or s.busy
@@ -669,6 +864,10 @@ class FleetApp:
 def math_finite_altitude(value):
     import math
     return math.isfinite(value) and 1<=value<=10
+
+
+def observation_number(value,unit=''):
+    return 'N/D' if value is None else f'{value:g}'+unit
 
 
 def main(page):

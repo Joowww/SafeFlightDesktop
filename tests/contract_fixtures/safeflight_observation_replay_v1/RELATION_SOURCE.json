@@ -1,0 +1,41 @@
+{
+  "source_commit": "44b3ed2b698292fb9b84ea8b661de356a1b95be8",
+  "files": [
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/end_of_replay/current.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/end_of_replay/current.json",
+      "sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/end_of_replay/observation.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/end_of_replay/observation.json",
+      "sha256": "4cd007d560c5288770e1917f9e26ac14b14cd1284c8fb3a61c48fe0c3d72f215"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/end_of_replay/relation.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/end_of_replay/relation.json",
+      "sha256": "a4cbe9d3b6c336835e831cb22d5ac96ba2b67dbebffb79f953115c19ad0cc8dc"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/in_flight/current.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/in_flight/current.json",
+      "sha256": "2992ba637b5e20336836eb0b98d7f3b9b95f2a20b82dd0046d3dbe96ce28ef8d"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/in_flight/observation.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/in_flight/observation.json",
+      "sha256": "8f96b91ee2bddaf1ec1a15f6aa12217c0dd18031890b926eecbeac38235d3133"
+    },
+    {
+      "source_path": "tests/contract_fixtures/safeflight_observation_v1/paired/in_flight/relation.json",
+      "destination": "tests/contract_fixtures/safeflight_observation_replay_v1/paired/in_flight/relation.json",
+      "sha256": "ec9daa284351607cc61aa22f10471f5a966eb47156c64561df21e67fb7493dc2"
+    },
+    {
+      "source_path": "multiagent/supervisor/observation_replay.py",
+      "sha256": "4aed31e9262b6b70114e45b91bdbd7b7e8cedff98a0e617ed470218297dfbf72",
+      "destination": null
+    }
+  ],
+  "scope": "Reference relation and paired fixtures only; replay play loop unchanged from 5821eba4f"
+}

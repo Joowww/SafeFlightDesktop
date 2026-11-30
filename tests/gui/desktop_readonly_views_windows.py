@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -24,7 +25,7 @@ TITLE = "SafeFlight Desktop · Flota SITL"
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(source, output, album, mission_directory=None, executable=None, exchange_directory=None):
+def run(source, output, album, mission_directory=None, executable=None, exchange_directory=None,replay_directory=None):
     assert sys.platform == 'win32'
     assert not Desktop(backend='uia').windows(title=TITLE), 'Existing fleet window'
     output = output.resolve(); output.mkdir(parents=True, exist_ok=False)
@@ -54,6 +55,7 @@ def run(source, output, album, mission_directory=None, executable=None, exchange
     env={**os.environ,'ENV_MODE':'dev','SAFEFLIGHT_CONFIG_DIR':str(config),'SAFEFLIGHT_LOG_DIR':str(output/'logs')}
     env.pop('TFG_SAFEFLIGHT_EXCHANGE_DIR',None)
     if exchange_directory:env['TFG_SAFEFLIGHT_EXCHANGE_DIR']=str(exchange_directory.resolve())
+    if replay_directory:env['TFG_SAFEFLIGHT_EXCHANGE_DIR']=str(replay_directory.resolve())
     for name in ('SIM_conn_str','REAL_conn_str'):env.pop(name,None)
     report=dict(completed=False,flight_requested=False,mavlink_connections=connections,mavlink_frames=traffic,steps=[])
     source_root=source.resolve().parent if source else ROOT
@@ -66,6 +68,8 @@ def run(source, output, album, mission_directory=None, executable=None, exchange
     def wait(predicate,seconds=30):
         end=time.monotonic()+seconds
         while time.monotonic()<end:
+            if replay_directory and (replay_directory/'abort-replay').exists():
+                raise RuntimeError('Coordinator aborted replay; inspect producer log')
             assert process.poll() is None,'Application exited'
             result=predicate()
             if result:return result
@@ -117,6 +121,7 @@ def run(source, output, album, mission_directory=None, executable=None, exchange
         try:
             command=[str(executable.resolve())] if executable else [sys.executable,'-B',str(source.resolve())]
             process=subprocess.Popen(command+['--fleet'],cwd=output,env=env,stdout=log,stderr=log)
+            (output/'application-process.json').write_text(json.dumps(dict(pid=process.pid,command=command,started_at=time.time())),encoding='utf-8')
             def ready():
                 nonlocal window
                 wins=Desktop(backend='uia').windows(title=TITLE)
@@ -151,6 +156,115 @@ def run(source, output, album, mission_directory=None, executable=None, exchange
             assert not any('drone_01 · SYSID 1 · OK' in t for t in texts())
             shot('02-invalid-album-cleared')
             report['steps'].append('Invalid album clears old images and shows rejection')
+            if replay_directory:
+                replay_directory=replay_directory.resolve()
+                click('Replay / observación')
+                wait(lambda:any('Esperando observation.json' in t for t in texts()))
+                shot('00-replay-readers-ready')
+                (replay_directory/'request-play').write_text('native reader ready',encoding='utf-8')
+                click('Misión del Supervisor')
+                wait(lambda:any('HISTÓRICA · COMPLETED · SUP-' in t for t in texts()),60)
+                shot('03-replay-historical-mission')
+                click('Replay / observación')
+                def observed_states():
+                    result={}
+                    for value in texts():
+                        if 'Traza:' not in value:continue
+                        match=re.search(r'(drone_01|drone_02|rover_01) · SYSID ([123]) · (UNKNOWN|NOT_STARTED|RUNNING|COMPLETED)',value)
+                        if match:result[match[1]]=dict(sysid=int(match[2]),state=match[3],text=value)
+                    return result
+                def states_are(**expected):
+                    actual=observed_states()
+                    return actual if all(actual.get(k,{}).get('state')==v for k,v in expected.items()) else None
+                def replay_scroll(distance):
+                    # Wheel over the map zooms the map. Scroll the containing
+                    # column over a visible caption/card outside the map.
+                    outer=window.rectangle()
+                    for c in window.descendants():
+                        values=[c.window_text()]
+                        try:values.append(c.iface_value.CurrentValue)
+                        except Exception:pass
+                        if not any(isinstance(v,str) and v.startswith(('REPLAY — ARDUPILOT SITL','Observación aceptada',
+                                'Observación RECHAZADA','Vuelo original','Registro histórico','Consultar drone_','Consultar rover_')) for v in values):continue
+                        b=c.rectangle()
+                        if b.left>outer.left+470 and b.top>outer.top+245 and b.bottom<outer.bottom-20 and b.height()>5:
+                            foreground();mouse.scroll(coords=(b.left+10,b.top+b.height()//2),wheel_dist=distance);time.sleep(.3)
+                            return
+                    raise AssertionError('No visible replay caption available for outer scrolling')
+                wait(lambda:len(observed_states())==3,60)
+                report['replay_samples']=[]
+                def sample(stage):
+                    def all_states():
+                        actual=observed_states()
+                        return actual if len(actual)==3 else None
+                    states=wait(all_states,10)
+                    values=texts();report['replay_samples'].append(dict(stage=stage,observed_at=time.time(),vehicles=states,
+                        clock=[t for t in values if t.startswith('Vuelo original ')],
+                        source=[t for t in values if 'REPLAY — ARDUPILOT SITL' in t]))
+                sample('three-vehicles')
+                wait(lambda:states_are(drone_01='RUNNING',drone_02='RUNNING',rover_01='NOT_STARTED'),180)
+                click('Centrar observaciones');time.sleep(1)
+                def map_visible():
+                    bounds=window.rectangle();found={}
+                    for c in window.descendants():
+                        match=re.match(r'^(D1|D2|R1)(?:\.|$)',c.window_text())
+                        if match:
+                            r=c.rectangle()
+                            if r.left>bounds.left+470 and r.top>bounds.top+200 and r.bottom<bounds.bottom-20:found[match[1]]=str(r)
+                    if len(found)==3:report['visible_marker_bounds']=found;return True
+                    return False
+                for _ in range(12):
+                    if map_visible():break
+                    replay_scroll(-2)
+                assert map_visible(),'Three markers must be painted inside the window'
+                sample('both-drones-running');shot('04-replay-three-vehicles-map')
+                # Optional short recording of this actual owned Flet window.
+                try:
+                    import cv2
+                    import numpy as np
+                    writer=cv2.VideoWriter(str(output/'replay-window.mp4'),cv2.VideoWriter_fourcc(*'mp4v'),3,(1280,720))
+                    assert writer.isOpened(),'Video encoder unavailable'
+                    try:
+                        for _ in range(45):
+                            assert win32gui.GetForegroundWindow()==window.handle,'Foreground lost; capture stopped'
+                            frame=ImageGrab.grab(bbox=win32gui.GetWindowRect(window.handle),all_screens=True)
+                            assert win32gui.GetForegroundWindow()==window.handle,'Foreground changed during capture'
+                            writer.write(cv2.resize(cv2.cvtColor(np.array(frame),cv2.COLOR_RGB2BGR),(1280,720)))
+                            time.sleep(1/3)
+                    finally:writer.release()
+                    report['video_complete']=True
+                except Exception as exc:report['video_complete']=False;report['video_limitation']=str(exc)
+                replay_scroll(80)
+                # Query the external vehicle through its separate consultation card.
+                for _ in range(12):
+                    buttons=[c for c in window.descendants(control_type='Button') if c.window_text()=='Consultar rover_01']
+                    if buttons and buttons[0].rectangle().bottom<window.rectangle().bottom-10:break
+                    replay_scroll(-3)
+                click('Consultar rover_01')
+                wait(lambda:any(t.startswith('Consulta rover_01') for t in texts()))
+                assert 'Ensayo 2 · SYSID 2' in texts()
+                wait(lambda:states_are(drone_01='COMPLETED',drone_02='COMPLETED',rover_01='RUNNING'),180)
+                sample('rover-running');shot('05-replay-rover-running')
+                wait(lambda:(replay_directory/'producer-finished').exists(),180)
+                wait(lambda:states_are(drone_01='COMPLETED',drone_02='COMPLETED',rover_01='UNKNOWN'),20)
+                sample('end-rover-unknown');replay_scroll(80);shot('06-replay-rover-unknown')
+                (replay_directory/'request-replay-corrupt').write_text('fault injection requested by test',encoding='utf-8')
+                wait(lambda:any('Observación RECHAZADA' in t and 'CONTENT_HASH_MISMATCH' in t for t in texts()),20)
+                wait(lambda:states_are(drone_01='COMPLETED',drone_02='COMPLETED',rover_01='UNKNOWN'),10)
+                shot('07-replay-corrupt-preserved')
+                (replay_directory/'restore-replay').write_text('restore original bytes',encoding='utf-8')
+                wait(lambda:any(t.startswith('REPLAY — ARDUPILOT SITL · CADUCADO') for t in texts()),20)
+                sample('expired');shot('08-replay-expired')
+                click('Misión del Supervisor');external_top()
+                assert any('HISTÓRICA · COMPLETED · SUP-' in t for t in texts()) and any('RUN_END' in t for t in texts())
+                click('Fotografías virtuales')
+                enter('Informe de fotografías virtuales (report.json)',str(album.resolve()));click('Cargar fotografías')
+                wait(lambda:any('2 capturas importadas' in t for t in texts()))
+                assert any('pose SYNTHETIC' in t for t in texts())
+                shot('09-synthetic-photographs-separate')
+                report['steps'].append('Real three-vehicle paced SITL replay displayed in independent map; consultation did not select local vehicle; corrupt update retained the last valid view; expiry and original mission/timeline preserved; photos remain synthetic')
+                report['native_control_flags_after']=enabled_flags()
+                assert report['native_control_flags_after']==report['native_control_flags_before']
             if mission_directory or exchange_directory:
                 mission_directory=(exchange_directory or mission_directory).resolve()
                 click('Misión del Supervisor')
@@ -242,6 +356,8 @@ def run(source, output, album, mission_directory=None, executable=None, exchange
             if window:
                 try:(output/'controls.json').write_text(json.dumps(texts(),ensure_ascii=False,indent=2),encoding='utf-8')
                 except Exception:pass
+                try:shot('failure-state')
+                except Exception:pass
             raise
         finally:
             if process and process.poll() is None:
@@ -265,4 +381,5 @@ if __name__=='__main__':
     parser.add_argument('--album',type=Path,default=ROOT/'docs/evaluation/virtual-camera-20261129/orthophoto/report.json')
     parser.add_argument('--mission-directory',type=Path)
     parser.add_argument('--exchange-directory',type=Path)
-    args=parser.parse_args();run(args.source,args.output,args.album,args.mission_directory,args.executable,args.exchange_directory)
+    parser.add_argument('--replay-directory',type=Path)
+    args=parser.parse_args();run(args.source,args.output,args.album,args.mission_directory,args.executable,args.exchange_directory,args.replay_directory)
