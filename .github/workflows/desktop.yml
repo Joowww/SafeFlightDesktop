@@ -105,9 +105,18 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: SafeFlightDesktop-${{ matrix.name }}
+          path: dist/artifacts/*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload small native validation reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: SafeFlightValidation-${{ matrix.name }}
           path: |
-            dist/artifacts/*
             build/test-results/geometry-portability.json
             build/test-results/desktop-junit.xml
+            dist/artifacts/*.build-report.json
           if-no-files-found: warn
           retention-days: 30
