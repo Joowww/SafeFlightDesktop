@@ -311,3 +311,20 @@ def test_a_real_drone_takes_mavlink_and_video_from_the_chosen_profile(tmp_path):
     fields["profile"].value = "no-existe"
     ui.choose_profile("drone_01")  # unknown profile: nothing changes
     assert fields["mavlink"].value == mk32.mavlink_connection_string()
+
+
+def test_video_diagnostics_name_the_source_and_the_generator_state(tmp_path):
+    from safeflight.fleet.fleet_video import FleetVideo
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs(), log_dir=tmp_path)
+    ui.live, ui.videos, ui.cameras = {}, {}, {}
+    lines = ui.video_diagnostics("drone_01")
+    assert lines[0].endswith(ui.fleet.vehicles["drone_01"].config.video_source)
+    assert lines[-1] == "Sin vídeo"
+    video = FleetVideo("drone_01", "sim:drone_01")
+    video.error = "sin red"
+    ui.videos["drone_01"] = video
+    lines = ui.video_diagnostics("drone_01")
+    assert "0 frames" in lines[1] and lines[-1].endswith("sin red")

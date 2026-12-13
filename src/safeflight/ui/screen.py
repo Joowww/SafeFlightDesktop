@@ -20,7 +20,7 @@ import flet as ft
 import flet_charts as fch
 import flet_map as fm
 
-from safeflight.config.connection_profiles import builtin_default
+from safeflight.config.connection_profiles import builtin_default, redact_url
 from safeflight.config.map_view import distance_m
 from safeflight.i18n import t
 from safeflight.link.isolated_connection import Endpoint
@@ -301,6 +301,17 @@ class ScreenMixin:
         self.camera_chips = ft.Row(spacing=6, wrap=True)
         self.camera_label = ft.Text(size=11, weight=ft.FontWeight.BOLD)
         self.camera_frame = ft.Container(border_radius=16, border=ft.Border.all(1, LINE))
+        self.video_diag = ft.Text(size=11, color=TEXT, selectable=True)
+        self.video_diag_panel = ft.Container(
+            left=10,
+            right=10,
+            top=44,
+            bgcolor="#D9000000",
+            border_radius=8,
+            padding=8,
+            visible=False,
+            content=self.video_diag,
+        )
         self.camera_overlay = ft.Stack(
             controls=[
                 self.camera_frame,
@@ -313,6 +324,7 @@ class ScreenMixin:
                     content=self.camera_label,
                 ),
                 ft.Container(right=10, top=10, content=self.camera_tabs),
+                self.video_diag_panel,
                 ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
             ],
         )
@@ -1321,6 +1333,39 @@ class ScreenMixin:
         start = since.get(key)
         return data | {"flight_time": None if start is None else time.monotonic() - start}
 
+    def toggle_video_diag(self, e=None):
+        self.video_diag_panel.visible = not self.video_diag_panel.visible
+        self.page.update()
+
+    def video_diagnostics(self, key) -> list[str]:
+        """What the selected drone's video is doing: source, player or generator state."""
+        source = self.fleet.vehicles[key].config.video_source
+        lines = [t("Fuente: {value}", value=redact_url(source) if source else "—")]
+        live = self.live.get(key)
+        if live is not None and live.playing_source:
+            snap = live.snapshot()
+            lines += [
+                f"{snap.label} · {snap.summary()}",
+                t("Intentos de conexión: {attempts}", attempts=snap.attempts),
+                t("Último error: {value}", value=snap.last_error or "—"),
+            ]
+            if snap.reason:
+                lines.append(t("Motivo: {reason}", reason=snap.reason))
+        video = self.videos.get(key) or self.cameras.get(key)
+        if video is not None:
+            state = video.snapshot()
+            age = state["age_s"]
+            lines.append(
+                f"{state['status']} · {state['frames']} frames"
+                + ("" if age is None else f" · {age:.1f} s")
+            )
+            error = getattr(video, "error", "")
+            if error:
+                lines.append(t("Último error: {value}", value=error))
+        if len(lines) == 1:
+            lines.append(t("Sin vídeo"))
+        return lines
+
     def toggle_alt_chart(self, e=None):
         self.alt_panel.visible = not self.alt_panel.visible
         self.page.update()
@@ -1486,7 +1531,18 @@ class ScreenMixin:
                 else t("VÍDEO")
             )
         )
-        self.camera_chips.controls = self.chips(data)
+        self.camera_chips.controls = [
+            *self.chips(data),
+            ft.Container(
+                bgcolor="#8C000000",
+                border_radius=6,
+                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                on_click=self.toggle_video_diag,
+                content=ft.Text(t("Diagnóstico"), size=11, weight=ft.FontWeight.BOLD),
+            ),
+        ]
+        if self.video_diag_panel.visible:
+            self.video_diag.value = "\n".join(self.video_diagnostics(key))
         tabs: list[ft.Control] = [
             ft.Container(
                 width=34,
