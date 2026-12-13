@@ -78,7 +78,7 @@ Esta rama incorpora un proveedor de fotografías con motor externo fijado y dos 
 
 ## Cámara virtual en vivo (SITL)
 
-`src/nadircam` es el nadir-cam de Juan López (cámara virtual sobre ortofoto WMS, captura por plan de vuelo, mosaico y ortofoto ODM); su guía está en [docs/nadir-cam](docs/nadir-cam/README.md). En la tarjeta de un dron SITL, el interruptor **Cámara virtual (ortofoto)** pone su vídeo a `nadir:<dron>`: la app dibuja lo que vería una cámara cenital desde la posición del dron, sobre la ortofoto del ICGC, y lo emite por RTSP en `rtsp://127.0.0.1:18555/<dron>`, igual que la cámara de un dron real. Necesita `ffmpeg` y el servidor RTSP:
+`src/nadircam` es el nadir-cam de Juan López (cámara virtual sobre ortofoto WMS, captura por plan de vuelo, mosaico y ortofoto ODM); su guía está en [docs/nadir-cam](docs/nadir-cam/README.md). El repositorio original no incluye licencia; se usa aquí con permiso de su autor. En la tarjeta de un dron SITL, el interruptor **Cámara virtual (ortofoto)** pone su vídeo a `nadir:<dron>`: la app dibuja lo que vería una cámara cenital desde la posición del dron, sobre la ortofoto del ICGC, y lo emite por RTSP en `rtsp://127.0.0.1:18555/<dron>`, igual que la cámara de un dron real. Necesita `ffmpeg` y el servidor RTSP:
 
 ```powershell
 docker compose -f docker/virtual-camera/compose.yaml up -d
