@@ -47,6 +47,11 @@ def banner(camera, has_pose, att, width, scale, top=0.0) -> list[cv.Shape]:
         label, color = t("AR APROXIMADA: ORIENTACION DE CAMARA NO FIABLE"), "#ffc800"
     else:
         label, color = "AR", "#00ff00"
+    return notice(label, color, width, scale, top)
+
+
+def notice(label, color, width, scale, top=0.0) -> list[cv.Shape]:
+    """One top-right label over the video."""
     size = max(10.0, 14 * min(1.0, scale))
     return [
         cv.Text(

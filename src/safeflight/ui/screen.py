@@ -1574,7 +1574,12 @@ class ScreenMixin:
         self.camera_chips.controls = self.chips(data)
         self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
         self.ar_button.bgcolor = ACCENT if self.ar_canvas.visible else "#8C000000"
-        if self.ar_canvas.visible:
+        if self.ar_canvas.visible and session.config.video_source.startswith("nadir:"):
+            # The AR camera model looks ahead; the virtual camera looks straight down.
+            self.ar_canvas.shapes = ar_overlay.notice(
+                t("AR NO DISPONIBLE CON LA CÁMARA CENITAL"), "#ffc800", self.ar_size[0], 0.3, 44
+            )
+        elif self.ar_canvas.visible:
             vehicle = session.manager.link.vehicle if session.manager.link else None
             self.ar_canvas.shapes = ar_overlay.shapes(
                 vehicle,
