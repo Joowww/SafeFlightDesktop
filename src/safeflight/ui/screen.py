@@ -301,6 +301,7 @@ class ScreenMixin:
         )
 
         self.camera_tabs = ft.Row(spacing=6)
+        self.drone_tabs: dict[str, ft.Container] = {}
         self.camera_chips = ft.Row(spacing=6, wrap=True)
         self.camera_label = ft.Text(size=11, weight=ft.FontWeight.BOLD)
         self.camera_frame = ft.Container(border_radius=16, border=ft.Border.all(1, LINE))
@@ -1362,6 +1363,33 @@ class ScreenMixin:
         start = since.get(key)
         return data | {"flight_time": None if start is None else time.monotonic() - start}
 
+    def render_camera_tabs(self, keys, key):
+        """Drone tabs over the camera, rebuilt only when the fleet changes: a control
+        replaced on every refresh loses the click that lands between two updates."""
+        if list(self.drone_tabs) != keys:
+            self.drone_tabs = {
+                k: ft.Container(
+                    width=34,
+                    height=34,
+                    border_radius=10,
+                    alignment=ft.Alignment.CENTER,
+                    on_click=lambda e, k=k: self.select_from_screen(k),
+                    content=ft.Text(str(i + 1), weight=ft.FontWeight.BOLD),
+                )
+                for i, k in enumerate(keys)
+            }
+            self.camera_tabs.controls = [
+                self.diag_button,
+                self.ar_button,
+                *self.drone_tabs.values(),
+            ]
+        for i, (k, tab) in enumerate(self.drone_tabs.items()):
+            chosen = k == key
+            tab.bgcolor = vehicle_color(i) if chosen else "#CC0E1116"
+            tab.border = ft.Border.all(1, vehicle_color(i) if chosen else LINE)
+            assert isinstance(tab.content, ft.Text)
+            tab.content.color = "#0b0d10" if chosen else TEXT
+
     def ar_resized(self, e):
         self.ar_size = (float(e.width), float(e.height))
 
@@ -1592,22 +1620,7 @@ class ScreenMixin:
             )
         if self.video_diag_panel.visible:
             self.video_diag.value = "\n".join(self.video_diagnostics(key))
-        tabs: list[ft.Control] = [
-            ft.Container(
-                width=34,
-                height=34,
-                border_radius=10,
-                alignment=ft.Alignment.CENTER,
-                bgcolor=vehicle_color(i) if k == key else "#CC0E1116",
-                border=ft.Border.all(1, vehicle_color(i) if k == key else LINE),
-                on_click=lambda e, k=k: self.select_from_screen(k),
-                content=ft.Text(
-                    str(i + 1), weight=ft.FontWeight.BOLD, color="#0b0d10" if k == key else TEXT
-                ),
-            )
-            for i, k in enumerate(keys)
-        ]
-        self.camera_tabs.controls = [self.diag_button, self.ar_button, *tabs]
+        self.render_camera_tabs(keys, key)
         guard = session.manager.guard
         state = t("AUTORIZADO") if guard.state == cg.AUTHORIZED else t("SIN AUTORIZAR")
         self.selected_pill.controls = [

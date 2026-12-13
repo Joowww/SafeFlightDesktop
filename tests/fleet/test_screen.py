@@ -328,3 +328,24 @@ def test_video_diagnostics_name_the_source_and_the_generator_state(tmp_path):
     ui.videos["drone_01"] = video
     lines = ui.video_diagnostics("drone_01")
     assert "0 frames" in lines[1] and lines[-1].endswith("sin red")
+
+
+def test_camera_tabs_survive_refreshes_so_a_click_is_not_lost():
+    import flet as ft
+
+    from safeflight.ui.fleet_app import FleetApp
+    from safeflight.ui.screen import vehicle_color
+
+    ui = object.__new__(FleetApp)
+    ui.camera_tabs = ft.Row()
+    ui.drone_tabs = {}
+    ui.diag_button = ui.ar_button = ft.Container()
+    ui.render_camera_tabs(["drone_01", "drone_02"], "drone_01")
+    first = ui.camera_tabs.controls[2]
+    ui.render_camera_tabs(["drone_01", "drone_02"], "drone_02")
+    assert ui.camera_tabs.controls[2] is first
+    assert first.bgcolor != vehicle_color(0)
+    assert ui.drone_tabs["drone_02"].bgcolor == vehicle_color(1)
+    ui.render_camera_tabs(["drone_01"], "drone_01")
+    assert list(ui.drone_tabs) == ["drone_01"] and len(ui.camera_tabs.controls) == 3
+    assert ui.drone_tabs["drone_01"].border == ft.Border.all(1, vehicle_color(0))
