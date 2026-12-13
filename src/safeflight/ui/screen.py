@@ -24,7 +24,9 @@ from safeflight.config.connection_profiles import builtin_default
 from safeflight.i18n import t
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
+from safeflight.mission import sitl_result as sitl
 from safeflight.safety import command_guard as cg
+from safeflight.safety import sitl_trust
 
 BG, PANEL, PANEL2, LINE = "#0e1116", "#161b22", "#1d232c", "#2a323d"
 TEXT, MUTED = "#e6e9ee", "#9aa4b2"
@@ -488,7 +490,15 @@ class ScreenMixin:
                         padding=10,
                         content=self.plan_label,
                     ),
-                    button(t("CARGAR .plan"), self.load_plan, icon=ft.Icons.DOWNLOAD),
+                    ft.Row(
+                        wrap=True,
+                        controls=[
+                            button(t("CARGAR .plan"), self.load_plan, icon=ft.Icons.DOWNLOAD),
+                            ft.TextButton(
+                                t("Importar resultado SITL…"), on_click=self.import_sitl_result
+                            ),
+                        ],
+                    ),
                 ),
                 box(
                     heading(t("Conexión de la flota")),
@@ -1239,6 +1249,67 @@ class ScreenMixin:
                 )
         self.alt_chart.data_series = series
         self.alt_chart.max_y = math.ceil(top)
+
+    async def import_sitl_result(self, e=None):
+        """Reads a SITL result of the loaded .plan. Display only: it never enables a command."""
+        plan = getattr(self, "mission_plan", None)
+        if plan is None:
+            self.show(t("Carga antes el .plan de la misión"))
+            return
+        picker = getattr(self, "file_picker", None)
+        if picker is None:
+            self.show(t("Selector de archivos no disponible"))
+            return
+        try:
+            files = await picker.pick_files(
+                dialog_title=t("Importar resultado SITL (result.json)"),
+                with_data=bool(self.page.web),
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["json"],
+            )
+            if not files:
+                return
+            chosen = files[0]
+            # Read on every import (rotations apply without restarting); never logged or stored.
+            key, key_note = sitl_trust.load_key()
+            verifier = sitl_trust.make_verifier(key)
+            if self.page.web:
+                # No file system: evidence cannot be checked, the result stays unverified.
+                result = sitl.assess(chosen.bytes or b"", plan, None, chosen.name, verifier)
+            else:
+                result = sitl.load_result(chosen.path, plan, verifier)
+            del key
+        except Exception as exc:
+            self.show(t("No se pudo leer el resultado: {ex}", ex=exc))
+            return
+        self.show_sitl_result(result, sitl.mission_status(plan, result), key_note)
+
+    def show_sitl_result(self, result, status, key_note=""):
+        from safeflight.app import SafeFlightApp
+
+        lines = [
+            t("Misión: ") + mplan.STATUS_LABELS[status],
+            *SafeFlightApp._sitl_result_lines(result),
+        ]
+        if key_note:
+            lines.append(key_note)
+        self.show(sitl.OUTCOME_LABELS[result.outcome] + ".")
+        self.page.show_dialog(
+            ft.AlertDialog(
+                title=ft.Text(t("Resultado SITL · ") + sitl.OUTCOME_LABELS[result.outcome]),
+                content=ft.Container(
+                    width=560,
+                    height=380,
+                    content=ft.Column(
+                        [ft.Text(line, size=12, selectable=True) for line in lines],
+                        scroll=ft.ScrollMode.AUTO,
+                        spacing=4,
+                    ),
+                ),
+                actions=[ft.TextButton(t("Cerrar"), on_click=lambda e: self.page.pop_dialog())],
+            )
+        )
 
     def render_screen(self):
         keys = list(self.fleet.vehicles)

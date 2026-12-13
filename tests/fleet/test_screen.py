@@ -226,3 +226,24 @@ def test_the_altitude_chart_keeps_two_minutes_per_drone_with_gaps(tmp_path, monk
     assert ui.alt_chart.max_y >= 21
     ui.sample_altitudes({"drone_01": 1.0})
     assert "drone_02" not in ui.alt_history  # a removed drone leaves the chart
+
+
+def test_a_sitl_result_is_shown_and_never_unlocks_anything(tmp_path):
+    from types import SimpleNamespace
+
+    from safeflight.mission import sitl_result as sitl
+    from safeflight.ui.fleet_app import FleetApp
+
+    fixtures = MISSIONS.parent / "sitl" / "arducopter_pass"
+    plan = copter_plan()
+    result = sitl.load_result(fixtures / "result.json", plan)  # no shared key: unverified
+    dialogs, messages = [], []
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs(), log_dir=tmp_path)
+    ui.page = SimpleNamespace(show_dialog=dialogs.append, pop_dialog=lambda: None)
+    ui.show = messages.append
+    ui.show_sitl_result(result, sitl.mission_status(plan, result))
+    texts = [c.value for c in dialogs[0].content.content.controls]
+    assert texts[0].endswith(mplan.STATUS_LABELS[sitl.mission_status(plan, result)])
+    assert any("no autoriza ninguna ejecución física" in line for line in texts)
+    assert all(s.manager.guard.state != "AUTHORIZED" for s in ui.fleet.vehicles.values())
