@@ -272,3 +272,21 @@ def test_the_map_centres_once_on_each_selected_drone_and_follows_only_when_asked
     ui.map_follower.set_follow(True)
     run(ui.follow_selected("drone_02", (41.201, 2.1)))
     assert moves[-1] == (41.201, 2.1)
+
+
+def test_flight_time_runs_while_armed_and_restarts_after_landing(monkeypatch):
+    from safeflight.ui import screen
+    from safeflight.ui.fleet_app import FleetApp
+
+    now = [100.0]
+    monkeypatch.setattr(screen.time, "monotonic", lambda: now[0])
+    ui = object.__new__(FleetApp)
+    ui.armed_since = {}
+    assert ui.with_flight_time("drone_01", {"armed": False})["flight_time"] is None
+    ui.with_flight_time("drone_01", {"armed": True})
+    now[0] = 175.0
+    data = ui.with_flight_time("drone_01", {"armed": True})
+    assert screen.clock(data["flight_time"]) == "01:15"
+    assert ui.with_flight_time("drone_01", {"armed": None})["flight_time"] == 75.0  # link silent
+    ui.with_flight_time("drone_01", {"armed": False})
+    assert ui.with_flight_time("drone_01", {"armed": True})["flight_time"] == 0.0

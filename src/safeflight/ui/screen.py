@@ -21,6 +21,7 @@ import flet_charts as fch
 import flet_map as fm
 
 from safeflight.config.connection_profiles import builtin_default
+from safeflight.config.map_view import distance_m
 from safeflight.i18n import t
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
@@ -156,6 +157,8 @@ def telemetry(session):
         battery=None,
         alt=None,
         speed=None,
+        climb=None,
+        home=None,
         sats=None,
         heading=None,
         position=None,
@@ -172,7 +175,20 @@ def telemetry(session):
         data["heading"] = getattr(vehicle, "heading", None)
         if loc.lat is not None and loc.lon is not None:
             data["position"] = (loc.lat, loc.lon)
+        velocity = getattr(vehicle, "velocity", None)
+        if velocity and len(velocity) == 3 and velocity[2] is not None:
+            data["climb"] = -velocity[2]  # NED: down is positive
+        home = session.manager.home_location
+        if data["position"] and home is not None and home.lat is not None and home.lon is not None:
+            data["home"] = distance_m(data["position"], (home.lat, home.lon))
     return data
+
+
+def clock(seconds):
+    if seconds is None:
+        return "—"
+    minutes, seconds = divmod(int(seconds), 60)
+    return f"{minutes:02d}:{seconds:02d}"
 
 
 def number(value, unit="", digits=1):
@@ -360,6 +376,7 @@ class ScreenMixin:
             bottom=PAD + 60,
             content=ft.Text(t("Mapa: Esri World Imagery y proveedores"), size=10, color=MUTED),
         )
+        self.armed_since: dict[str, float] = {}
         self.alt_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
         self.alt_chart = fch.LineChart(
@@ -1240,10 +1257,23 @@ class ScreenMixin:
             row(t("Batería"), "—" if battery is None else f"{battery}%", battery_color),
             row(t("Altitud"), number(data["alt"], " m")),
             row(t("Velocidad"), number(data["speed"], " m/s")),
+            row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
+            row(t("Distancia a casa"), number(data["home"], " m", 0)),
+            row(t("Tiempo de vuelo"), clock(data.get("flight_time"))),
             row(t("Modo"), data["mode"] or "—"),
             row("GPS", "—" if data["sats"] is None else f"{data['sats']} sat"),
             row(t("Enlace"), *link),
         ]
+
+    def with_flight_time(self, key, data) -> dict[str, Any]:
+        """Time since the drone armed, measured here (it restarts when it disarms)."""
+        since = self.armed_since
+        if data["armed"] is True:
+            since.setdefault(key, time.monotonic())
+        elif data["armed"] is False:
+            since.pop(key, None)
+        start = since.get(key)
+        return data | {"flight_time": None if start is None else time.monotonic() - start}
 
     def toggle_alt_chart(self, e=None):
         self.alt_panel.visible = not self.alt_panel.visible
@@ -1346,7 +1376,7 @@ class ScreenMixin:
         altitudes = {}
         for index, key in enumerate(keys):
             session = self.fleet.vehicles[key]
-            data = telemetry(session)
+            data = self.with_flight_time(key, telemetry(session))
             altitudes[key] = data["alt"] if data["fresh"] else None
             connected += bool(data["fresh"])
             video = session.config.video_source
@@ -1393,7 +1423,7 @@ class ScreenMixin:
         key = self.fleet.active_id
         index = keys.index(key)
         session = self.selected()
-        data = telemetry(session)
+        data = self.with_flight_time(key, telemetry(session))
         color = vehicle_color(index)
         self.flight_target.value = t("Dron {i} seleccionado", i=index + 1)
         self.camera_frame.border = ft.Border.all(1, color)
@@ -1439,6 +1469,7 @@ class ScreenMixin:
                 "BAT " + ("—" if data["battery"] is None else f"{data['battery']}%"), color=MUTED
             ),
             ft.Text("SAT " + ("—" if data["sats"] is None else str(data["sats"])), color=MUTED),
+            ft.Text("T " + clock(data.get("flight_time")), color=MUTED),
             ft.Text(
                 state, color=OK if guard.state == cg.AUTHORIZED else WARN, weight=ft.FontWeight.BOLD
             ),
