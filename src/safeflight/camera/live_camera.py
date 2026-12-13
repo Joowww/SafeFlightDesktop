@@ -15,6 +15,7 @@ import subprocess
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import cv2
 import numpy as np
@@ -218,6 +219,8 @@ class LiveCamera(FleetVideo):
         self.url = rtsp_url(vehicle_id)
         self.publish_rtsp = publish_rtsp
         self.process: subprocess.Popen | None = None
+        # Set while recording survey photos (camera/orthomosaic.py PhotoLog).
+        self.photos: Any = None
         self.error = ""
         self.status = t("CÁMARA VIRTUAL")
 
@@ -229,6 +232,8 @@ class LiveCamera(FleetVideo):
         try:
             frame = render(pose, self.cache)
             self.error = ""
+            if self.photos is not None:
+                self.photos.offer(pose, frame)
         except Exception as exc:
             self.error = str(exc)
             frame = np.full((CAMERA.height_px, CAMERA.width_px, 3), 40, np.uint8)
