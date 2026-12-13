@@ -207,6 +207,8 @@ class ScreenMixin:
     apply_speed: Any
     assign_path: Any
     attach_video: Any
+    cameras: Any
+    videos: Any
     clear_path: Any
     dispatch: Any
     draw: Any
@@ -330,6 +332,17 @@ class ScreenMixin:
             height=34,
             tooltip=t("Mostrar Home y puntos de misión sobre el vídeo"),
             content=ft.Text("AR", size=11, weight=ft.FontWeight.BOLD),
+        )
+        # Survey photos of the virtual camera and their mosaic (camera/orthomosaic.py).
+        self.photo_logs: dict[str, Any] = {}
+        self.photo_button = ft.Container(
+            bgcolor="#8C000000",
+            border_radius=6,
+            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+            on_click=lambda e: self.page.run_task(self.toggle_photos),
+            height=34,
+            tooltip=t("Tomar fotos cenitales y montar el ortomosaico"),
+            content=ft.Icon(ft.Icons.PHOTO_CAMERA_OUTLINED, size=14, color=TEXT),
         )
         self.video_diag_panel = ft.Container(
             left=10,
@@ -1381,6 +1394,7 @@ class ScreenMixin:
             self.camera_tabs.controls = [
                 self.diag_button,
                 self.ar_button,
+                self.photo_button,
                 *self.drone_tabs.values(),
             ]
         for i, (k, tab) in enumerate(self.drone_tabs.items()):
@@ -1399,6 +1413,46 @@ class ScreenMixin:
         if not self.ar_canvas.visible:
             self.ar_canvas.shapes = []
         self.page.update()
+
+    def virtual_camera(self, key):
+        from safeflight.camera.live_camera import LiveCamera
+
+        for camera in (self.cameras.get(key), self.videos.get(key)):
+            if isinstance(camera, LiveCamera):
+                return camera
+        return None
+
+    async def toggle_photos(self):
+        """Starts or stops the survey photos of the selected drone; on stop, builds the mosaic."""
+        from safeflight.camera.orthomosaic import PhotoLog, build_mosaic
+
+        key = self.fleet.active_id
+        log = self.photo_logs.pop(key, None)
+        if log is None:
+            camera = self.virtual_camera(key)
+            if camera is None:
+                self.show(t("Las fotos cenitales necesitan la cámara virtual del dron"))
+                return
+            camera.photos = self.photo_logs[key] = PhotoLog.new(key)
+            self.photo_button.bgcolor = ACCENT
+            self.show(t("{key}: tomando fotos en {folder}", key=key, folder=camera.photos.folder))
+            return
+        camera = self.virtual_camera(key)
+        if camera is not None and camera.photos is log:
+            camera.photos = None
+        self.photo_button.bgcolor = "#8C000000"
+        if not log.poses:
+            self.show(t("{key}: ninguna foto; el dron debe volar a {m:g} m o más", key=key, m=5))
+            return
+        self.show(t("{key}: montando el ortomosaico de {n} fotos…", key=key, n=len(log.poses)))
+        try:
+            mosaic = await asyncio.to_thread(build_mosaic, log.folder)
+        except Exception as exc:
+            self.show(t("{key}: no se pudo montar el ortomosaico: {error}", key=key, error=exc))
+            return
+        self.show(
+            t("{key}: ortomosaico de {n} fotos en {path}", key=key, n=len(log.poses), path=mosaic)
+        )
 
     def toggle_video_diag(self, e=None):
         self.video_diag_panel.visible = not self.video_diag_panel.visible
@@ -1602,6 +1656,7 @@ class ScreenMixin:
         self.camera_chips.controls = self.chips(data)
         self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
         self.ar_button.bgcolor = ACCENT if self.ar_canvas.visible else "#8C000000"
+        self.photo_button.bgcolor = ACCENT if key in self.photo_logs else "#8C000000"
         if self.ar_canvas.visible and session.config.video_source.startswith("nadir:"):
             # The AR camera model looks ahead; the virtual camera looks straight down.
             self.ar_canvas.shapes = ar_overlay.notice(

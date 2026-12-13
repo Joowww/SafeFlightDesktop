@@ -339,13 +339,55 @@ def test_camera_tabs_survive_refreshes_so_a_click_is_not_lost():
     ui = object.__new__(FleetApp)
     ui.camera_tabs = ft.Row()
     ui.drone_tabs = {}
-    ui.diag_button = ui.ar_button = ft.Container()
+    ui.diag_button = ui.ar_button = ui.photo_button = ft.Container()
     ui.render_camera_tabs(["drone_01", "drone_02"], "drone_01")
-    first = ui.camera_tabs.controls[2]
+    first = ui.camera_tabs.controls[3]
     ui.render_camera_tabs(["drone_01", "drone_02"], "drone_02")
-    assert ui.camera_tabs.controls[2] is first
+    assert ui.camera_tabs.controls[3] is first
     assert first.bgcolor != vehicle_color(0)
     assert ui.drone_tabs["drone_02"].bgcolor == vehicle_color(1)
     ui.render_camera_tabs(["drone_01"], "drone_01")
-    assert list(ui.drone_tabs) == ["drone_01"] and len(ui.camera_tabs.controls) == 3
+    assert list(ui.drone_tabs) == ["drone_01"] and len(ui.camera_tabs.controls) == 4
     assert ui.drone_tabs["drone_01"].border == ft.Border.all(1, vehicle_color(0))
+
+
+def test_photos_of_the_virtual_camera_end_in_a_mosaic(tmp_path, monkeypatch):
+    import asyncio
+
+    import flet as ft
+    from PIL import Image
+
+    pytest.importorskip("cv2")
+    from safeflight.camera import live_camera as lc
+    from safeflight.ui.fleet_app import FleetApp
+
+    def fetch(**kwargs):
+        return Image.new("RGB", (kwargs["width_px"], kwargs["height_px"]), (90, 140, 60))
+
+    monkeypatch.setenv("SAFEFLIGHT_PHOTOS_DIR", str(tmp_path))
+    where = {"lat": 41.2756}
+    camera = lc.LiveCamera(
+        "drone_01",
+        lambda: lc.CameraPose(where["lat"], 1.9866, 20.0, 0.0),
+        cache=lc.OrthoCache(fetch=fetch, size_px=256),
+        publish_rtsp=False,
+    )
+    ui = object.__new__(FleetApp)
+    ui.fleet = type("F", (), {"active_id": "drone_01"})()
+    ui.cameras, ui.videos, ui.photo_logs = {"drone_01": camera}, {}, {}
+    ui.photo_button = ft.Container()
+    shown = []
+    ui.show = shown.append
+
+    asyncio.run(ui.toggle_photos())
+    assert camera.photos is ui.photo_logs["drone_01"]
+    for _ in range(3):
+        camera._frame()
+        where["lat"] += 10 / 111_320
+    asyncio.run(ui.toggle_photos())
+    assert camera.photos is None and not ui.photo_logs
+    assert "3" in shown[-1] and (next(tmp_path.iterdir()) / "mosaic.png").exists()
+
+    ui.cameras = {}
+    asyncio.run(ui.toggle_photos())
+    assert "cámara virtual" in shown[-1]

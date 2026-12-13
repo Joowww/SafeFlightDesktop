@@ -86,6 +86,8 @@ docker compose -f docker/virtual-camera/compose.yaml up -d
 
 La imagen es sintética y lo indica siempre en pantalla. En la versión web se muestra como imagen, porque el navegador no reproduce RTSP.
 
+El botón de la cámara de fotos, junto a las pestañas de los drones, toma fotos cenitales mientras el dron vuela a 5 m o más, una cada vez que avanza lo necesario para solapar un 70 % con la anterior. Al pulsarlo de nuevo, la app monta con ellas un ortomosaico georreferenciado: cada foto se coloca sobre su huella en el suelo, calculada con la posición y el rumbo del dron. La carpeta queda en `Imágenes/SafeFlight` (o en `SAFEFLIGHT_PHOTOS_DIR`) con `mosaic.png`, `mosaic.pgw` (EPSG:3857), `mosaic.json`, y las fotos `photo-NNN.png`, con sus posiciones en `poses.json` y en `geo.txt` (formato de geolocalización de OpenDroneMap, opción `--geo`). Como coloca cada foto por su posición y no por puntos comunes, funciona aunque la imagen tenga poco detalle; el `stitch` de nadir-cam, que busca esos puntos, no consigue unir las fotos de 10 m de altura sobre la ortofoto del ICGC. Las alturas son relativas a Home y el suelo se supone plano: es una vista rápida de la zona, no una ortofoto medida.
+
 ## Tests y empaquetado
 
 ```powershell
