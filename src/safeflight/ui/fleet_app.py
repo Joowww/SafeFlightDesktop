@@ -9,6 +9,7 @@ import asyncio
 import base64
 import contextlib
 import io
+import json
 import os
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -25,6 +26,7 @@ from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.fleet.fleet_video import FleetVideo
 from safeflight.i18n import t
 from safeflight.link.isolated_connection import Endpoint
+from safeflight.mission.trajectory import Trajectory
 from safeflight.safety import command_guard as cg
 from safeflight.supervisor.exchange import ExchangeReader
 from safeflight.supervisor.fleet_adapter import SupervisorFleetAdapter
@@ -129,6 +131,7 @@ class FleetApp(ScreenMixin):
         self.draw = ft.Checkbox(
             label=t("Dibujar trayectoria del vehículo seleccionado"), value=False
         )
+        self.ask_altitude = ft.Checkbox(label=t("Pedir la altura de cada punto"), value=False)
         self.waypoints = ft.TextField(
             label=t("Trayectoria GUIDED · una línea: lat, lon, altura (m)"),
             multiline=True,
@@ -866,16 +869,113 @@ class FleetApp(ScreenMixin):
     def map_click(self, e):
         if not self.draw.value:
             return
+        p = e.coordinates
+        if self.ask_altitude.value:
+            self.ask_point_altitude(p.latitude, p.longitude)
+        else:
+            self.add_map_point(p.latitude, p.longitude, self.altitude.value)
+
+    def add_map_point(self, lat, lon, altitude):
         try:
-            p = e.coordinates
             points = [(w.x, w.y, w.z) for w in self.selected().trajectory.points]
-            points.append((p.latitude, p.longitude, float(self.altitude.value)))
+            points.append((lat, lon, float(altitude)))
             self.fleet.set_trajectory(self.fleet.active_id, points)
             self.fleet.save()
             self.load_selected()
             self.page.update()
         except Exception as exc:
             self.show(exc)
+
+    def ask_point_altitude(self, lat, lon):
+        """Variable altitude: each clicked point asks for its own height."""
+        value = ft.TextField(
+            label=t("Altura de este punto (1–10 m)"), value=self.altitude.value, autofocus=True
+        )
+
+        def accept(e=None):
+            self.page.pop_dialog()
+            self.add_map_point(lat, lon, value.value)
+
+        value.on_submit = accept
+        self.page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(t("Nuevo punto")),
+                content=ft.Column(
+                    tight=True,
+                    controls=[ft.Text(f"{lat:.6f}, {lon:.6f}", size=12), value],
+                ),
+                actions=[
+                    ft.TextButton(t("Cancelar"), on_click=lambda e: self.page.pop_dialog()),
+                    ft.TextButton(t("Añadir"), on_click=accept),
+                ],
+            )
+        )
+
+    async def save_trajectory(self, e=None):
+        s = self.selected()
+        if not s.trajectory.points:
+            self.show(t("No hay puntos en la trayectoria actual."))
+            return
+        picker = getattr(self, "file_picker", None)
+        if picker is None:
+            self.show(t("Selector de archivos no disponible"))
+            return
+        payload = json.dumps(s.trajectory.to_dict(), indent=2).encode("utf-8")
+        try:
+            path = await picker.save_file(
+                dialog_title=t("Guardar trayectoria"),
+                file_name=f"{s.config.vehicle_id}_trayectoria.json",
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["json"],
+                src_bytes=payload if self.page.web else None,
+            )
+            if self.page.web:
+                self.show(t("Trayectoria descargada correctamente."))
+                return
+            if not path:
+                return
+            with open(path, "wb") as target:
+                target.write(payload)
+            self.show(t("Trayectoria guardada correctamente."))
+        except Exception as exc:
+            self.show(t("Error al guardar archivo: {ex}", ex=exc))
+
+    async def load_trajectory(self, e=None):
+        picker = getattr(self, "file_picker", None)
+        if picker is None:
+            self.show(t("Selector de archivos no disponible"))
+            return
+        try:
+            files = await picker.pick_files(
+                dialog_title=t("Importar trayectoria"),
+                with_data=bool(self.page.web),
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["json"],
+            )
+            if not files:
+                return
+            chosen = files[0]
+            if self.page.web:
+                data = chosen.bytes or b""
+            else:
+                with open(chosen.path, "rb") as source:
+                    data = source.read()
+            self.apply_trajectory_file(data)
+            self.show(t("Trayectoria importada correctamente."))
+        except Exception as exc:
+            self.show(t("Error de archivo: {ex}", ex=exc))
+
+    def apply_trajectory_file(self, data: bytes):
+        """Trajectory files of --single: {"name", "points": [{"x": lat, "y": lon, "z": alt}]}."""
+        trajectory = Trajectory.from_dict(json.loads(data.decode("utf-8")))
+        points = [(p.x, p.y, p.z) for p in trajectory.points]
+        if not points:
+            raise ValueError(t("El archivo no tiene puntos"))
+        self.fleet.set_trajectory(self.fleet.active_id, points)
+        self.fleet.save()
+        self.load_selected()
 
     def add_vehicle(self, e=None):
         try:

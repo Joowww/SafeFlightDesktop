@@ -192,6 +192,9 @@ class ScreenMixin:
     load_selected: Any
     make_media_slot: Any
     manual_pad: Any
+    load_trajectory: Any
+    save_trajectory: Any
+    ask_altitude: Any
     keyboard: Any
     speed_slider: Any
     altitude_slider: Any
@@ -489,12 +492,16 @@ class ScreenMixin:
                     ),
                     self.manual_pad,
                     self.draw,
+                    self.ask_altitude,
                     self.waypoints,
                     ft.Row(
-                        [
+                        wrap=True,
+                        controls=[
                             ft.TextButton(t("Asignar trayectoria"), on_click=self.assign_path),
                             ft.TextButton(t("Vaciar"), on_click=self.clear_path),
-                        ]
+                            ft.TextButton(t("Guardar…"), on_click=self.save_trajectory),
+                            ft.TextButton(t("Cargar…"), on_click=self.load_trajectory),
+                        ],
                     ),
                 ),
                 box(

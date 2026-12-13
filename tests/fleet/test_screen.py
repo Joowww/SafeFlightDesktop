@@ -182,3 +182,24 @@ def test_held_keys_reach_the_selected_drone_and_release_stops_it(tmp_path):
     assert stops == [True] and ui.keyboard_id is None and ui.keyboard.value is False
     ui.key_down(SimpleNamespace(key="Arrow Up"))  # ignored once released
     assert ui.pressed_keys == set()
+
+
+def test_trajectory_files_of_the_classic_view_load_into_the_selected_drone(tmp_path):
+    import json
+
+    from safeflight.mission.trajectory import Trajectory
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs(), log_dir=tmp_path)
+    ui.fleet.select("drone_02")
+    ui.load_selected = lambda: None
+    saved = Trajectory("ruta")
+    saved.add_point(41.2751, 1.9871, 4.0)
+    saved.add_point(41.2752, 1.9873, 6.0)
+    ui.apply_trajectory_file(json.dumps(saved.to_dict()).encode())
+    points = ui.fleet.vehicles["drone_02"].trajectory.points
+    assert [(p.x, p.y, p.z) for p in points] == [(41.2751, 1.9871, 4.0), (41.2752, 1.9873, 6.0)]
+    assert ui.fleet.vehicles["drone_01"].trajectory.points == []
+    with pytest.raises(ValueError):
+        ui.apply_trajectory_file(b'{"name": "vacia", "points": []}')
