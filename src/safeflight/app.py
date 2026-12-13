@@ -44,6 +44,7 @@ from safeflight.safety import sitl_trust as sitl_trust
 from safeflight.ui.connection_profiles_panel import ConnectionProfilesPanel
 from safeflight.ui.live_video import LiveVideo
 from safeflight.ui.sticky_text import StickyLength
+from safeflight.video import ar_overlay
 from safeflight.video import ar_projection as arp
 
 _g_drone_manager: DroneManager | None = None
@@ -1324,47 +1325,6 @@ class SafeFlightApp:
             text += t(" Aproximadas también si falta la actitud del dron o hay alabeo > 5°.")
         return text
 
-    def _ar_pose(self, vehicle):
-        """(lat, lon, alt_rel, heading) only with a recent 3D fix; otherwise nothing is drawn."""
-        loc = vehicle.location.global_relative_frame
-        if loc is None or vehicle.heading is None:
-            return None
-        fix = vehicle.gps_0.fix_type if vehicle.gps_0 else None
-        if vehicle_position(loc.lat, loc.lon, fix, self.drone_manager.gps_position_age_s()) is None:
-            return None
-        return loc.lat, loc.lon, loc.alt or 0.0, float(vehicle.heading)
-
-    @staticmethod
-    def _ar_attitude(vehicle):
-        """(pitch_deg, roll_deg) of the vehicle, or None when not received."""
-        att = getattr(vehicle, "attitude", None)
-        if att is None or att.pitch is None or att.roll is None:
-            return None
-        return math.degrees(att.pitch), math.degrees(att.roll)
-
-    def _ar_banner_shapes(self, has_pose, attitude, scale) -> list[cv.Shape]:
-        """Top-right AR status label on the AR canvas."""
-        reason = arp.accuracy(self.ar_camera, attitude)
-        if not has_pose:
-            label, color = t("AR: SIN POSICION GPS VALIDA"), "#ff0000"
-        elif reason == t("cámara sin calibrar"):
-            label, color = t("AR APROXIMADA: CAMARA SIN CALIBRAR"), "#ffc800"
-        elif reason:
-            label, color = t("AR APROXIMADA: ORIENTACION DE CAMARA NO FIABLE"), "#ffc800"
-        else:
-            label, color = "AR", "#00ff00"
-        width, _ = self.ar_canvas_size
-        size = max(7.0, 14 * min(1.0, scale))
-        return [
-            cv.Text(
-                width - 16 * min(1.0, scale),
-                10 * min(1.0, scale),
-                f" {label} ",
-                style=ft.TextStyle(size=size, color=color, bgcolor="#000000"),
-                alignment=ft.Alignment.TOP_RIGHT,
-            )
-        ]
-
     # ========================================================
     # CONNECTION PROFILES / VIDEO SOURCE
     # ========================================================
@@ -1508,107 +1468,23 @@ class SafeFlightApp:
         self.ar_canvas_size = (float(e.width), float(e.height))
 
     def _ar_shapes(self) -> list[cv.Shape]:
-        """AR layer drawn over the video. Projection happens in a virtual 1280x720 frame
-        mapped onto the canvas like the player's BoxFit.COVER (16:9 stream assumed)."""
+        """AR layer drawn over the video (video/ar_overlay.py)."""
         if not self.vr_enabled:
             return []
         dm = self.drone_manager
         vehicle = dm.link.vehicle if dm.link and dm.link.vehicle else None
-        cw, ch = self.ar_canvas_size
-        if vehicle is None or cw <= 0 or ch <= 0:
-            return []
-        fw, fh = self.ar_frame_size
-        scale = max(cw / fw, ch / fh)
-        ox, oy = (cw - fw * scale) / 2, (ch - fh * scale) / 2
-
-        def oval(x, y, rx, ry, color, fill=False, stroke=1.0):
-            return cv.Oval(
-                ox + (x - rx) * scale,
-                oy + (y - ry) * scale,
-                2 * rx * scale,
-                2 * ry * scale,
-                paint=ft.Paint(
-                    color=color,
-                    style=ft.PaintingStyle.FILL if fill else ft.PaintingStyle.STROKE,
-                    stroke_width=stroke * scale,
-                    anti_alias=True,
-                ),
-            )
-
-        def text(x, y, value, color, size, outline=False):
-            shapes = []
-            if outline:  # dark copy underneath keeps the label readable on any picture
-                shapes.append(
-                    cv.Text(
-                        ox + x * scale + 1,
-                        oy + y * scale + 1,
-                        value,
-                        style=ft.TextStyle(
-                            color="#000000",
-                            size=size * scale,
-                            weight=ft.FontWeight.BOLD,
-                        ),
-                        alignment=ft.Alignment.BOTTOM_LEFT,
-                    )
-                )
-            shapes.append(
-                cv.Text(
-                    ox + x * scale,
-                    oy + y * scale,
-                    value,
-                    style=ft.TextStyle(
-                        color=color,
-                        size=size * scale,
-                        weight=ft.FontWeight.BOLD if outline else None,
-                    ),
-                    alignment=ft.Alignment.BOTTOM_LEFT,
-                )
-            )
-            return shapes
-
-        ar_pose = self._ar_pose(vehicle)
-        ar_att = self._ar_attitude(vehicle)
-        shapes: list[cv.Shape] = self._ar_banner_shapes(ar_pose is not None, ar_att, scale)
-        if ar_pose is None:
-            return shapes
-
-        # HOME (pinhole projection, models/ArProjection.py). Relative frame: HOME is altitude 0.
-        home = self.drone_manager.home_location
-        home_data = (
-            arp.project(*ar_pose, home.lat, home.lon, 0.0, fw, fh, self.ar_camera, ar_att)
-            if home
-            else None
-        )
-        if home_data:
-            x, y = home_data.x, home_data.y
-            rx, ry = arp.marker_radii(home_data, 700, 15, 200, 3)
-            shapes.append(oval(x, y, rx, ry, "#dcdcdc", fill=True))
-            shapes.append(oval(x, y, rx, ry, "#000000"))
-            shapes += text(x - 7, y - ry - 12, "H", "#000000", 14)
-            shapes += text(x - 10, y + 30, arp.distance_label(home_data), "#ffffff", 14)
-
         points = (
             getattr(self.current_trajectory, "points", None) if self.current_trajectory else None
         )
-        for idx, wp in enumerate(points or [], start=1):
-            pixdata = arp.project(*ar_pose, wp.x, wp.y, wp.z, fw, fh, self.ar_camera, ar_att)
-            if pixdata is None:
-                continue
-            x, y = pixdata.x, pixdata.y
-            rx, ry = arp.marker_radii(pixdata, 900, 20, 250, 5)
-            shapes.append(oval(x, y, rx, ry, "#00c800", fill=True))
-            shapes.append(oval(x, y, rx, ry, "#00ff00", stroke=3))
-            shapes.append(oval(x, y, rx + 2, ry + 2, "#00ffff", stroke=2))
-            shapes += text(
-                x - 20,
-                y - ry - 15,
-                getattr(wp, "name", None) or f"P{idx}",
-                "#ffffff",
-                17,
-                outline=True,
-            )
-            shapes += text(x - 15, y + ry + 15, arp.distance_label(pixdata), "#c8ffc8", 14)
-        return shapes
+        return ar_overlay.shapes(
+            vehicle,
+            dm.home_location,
+            points,
+            self.ar_camera,
+            self.ar_canvas_size,
+            dm.gps_position_age_s(),
+            self.ar_frame_size,
+        )
 
     async def _video_loop(self):
         """Watch the native player (status, reconnection) and redraw the AR layer."""
