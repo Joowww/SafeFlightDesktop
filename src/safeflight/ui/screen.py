@@ -311,9 +311,27 @@ class ScreenMixin:
             shapes=[], visible=False, expand=True, on_resize=self.ar_resized, resize_interval=100
         )
         self.video_diag = ft.Text(size=11, color=TEXT, selectable=True)
-        self.camera_tools = ft.Column(spacing=6)
+        # Built once: the drone tabs are rebuilt every refresh and would swallow clicks.
+        self.diag_button = ft.Container(
+            bgcolor="#8C000000",
+            border_radius=6,
+            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+            on_click=self.toggle_video_diag,
+            height=34,
+            tooltip=t("Diagnóstico"),
+            content=ft.Icon(ft.Icons.INFO_OUTLINE, size=14, color=TEXT),
+        )
+        self.ar_button = ft.Container(
+            bgcolor="#8C000000",
+            border_radius=6,
+            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+            on_click=self.toggle_ar,
+            height=34,
+            tooltip=t("Mostrar Home y puntos de misión sobre el vídeo"),
+            content=ft.Text("AR", size=11, weight=ft.FontWeight.BOLD),
+        )
         self.video_diag_panel = ft.Container(
-            left=52,
+            left=10,
             right=10,
             top=62,
             bgcolor="#D9000000",
@@ -335,7 +353,6 @@ class ScreenMixin:
                     content=self.camera_label,
                 ),
                 ft.Container(right=10, top=10, content=self.camera_tabs),
-                ft.Container(left=10, top=44, content=self.camera_tools),
                 self.video_diag_panel,
                 ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
             ],
@@ -1350,12 +1367,14 @@ class ScreenMixin:
 
     def toggle_ar(self, e=None):
         self.ar_canvas.visible = not self.ar_canvas.visible
+        self.ar_button.bgcolor = ACCENT if self.ar_canvas.visible else "#8C000000"
         if not self.ar_canvas.visible:
             self.ar_canvas.shapes = []
         self.page.update()
 
     def toggle_video_diag(self, e=None):
         self.video_diag_panel.visible = not self.video_diag_panel.visible
+        self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
         self.page.update()
 
     def video_diagnostics(self, key) -> list[str]:
@@ -1553,24 +1572,8 @@ class ScreenMixin:
             )
         )
         self.camera_chips.controls = self.chips(data)
-        self.camera_tools.controls = [
-            ft.Container(
-                bgcolor=ACCENT if self.video_diag_panel.visible else "#8C000000",
-                border_radius=6,
-                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
-                on_click=self.toggle_video_diag,
-                tooltip=t("Diagnóstico"),
-                content=ft.Icon(ft.Icons.INFO_OUTLINE, size=14, color=TEXT),
-            ),
-            ft.Container(
-                bgcolor=ACCENT if self.ar_canvas.visible else "#8C000000",
-                border_radius=6,
-                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
-                on_click=self.toggle_ar,
-                tooltip=t("Mostrar Home y puntos de misión sobre el vídeo"),
-                content=ft.Text("AR", size=11, weight=ft.FontWeight.BOLD),
-            ),
-        ]
+        self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
+        self.ar_button.bgcolor = ACCENT if self.ar_canvas.visible else "#8C000000"
         if self.ar_canvas.visible:
             vehicle = session.manager.link.vehicle if session.manager.link else None
             self.ar_canvas.shapes = ar_overlay.shapes(
@@ -1599,7 +1602,7 @@ class ScreenMixin:
             )
             for i, k in enumerate(keys)
         ]
-        self.camera_tabs.controls = tabs
+        self.camera_tabs.controls = [self.diag_button, self.ar_button, *tabs]
         guard = session.manager.guard
         state = t("AUTORIZADO") if guard.state == cg.AUTHORIZED else t("SIN AUTORIZAR")
         self.selected_pill.controls = [
