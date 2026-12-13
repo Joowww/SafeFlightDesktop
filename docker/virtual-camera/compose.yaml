@@ -1,0 +1,15 @@
+# RTSP server for the SITL virtual cameras (src/safeflight/camera/live_camera.py).
+#
+#   docker compose -f docker/virtual-camera/compose.yaml up -d
+#
+# The app publishes each SITL drone's camera with ffmpeg to
+# rtsp://127.0.0.1:18555/<vehicle> and plays it back from the same address,
+# like a real drone's camera. Bound to 127.0.0.1 only.
+services:
+  virtual-camera:
+    image: bluenviron/mediamtx:1.21.4-ffmpeg
+    container_name: safeflight-virtual-camera
+    ports:
+      - "127.0.0.1:18555:8554"
+    environment:
+      MTX_PROTOCOLS: tcp

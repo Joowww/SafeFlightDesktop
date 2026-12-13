@@ -76,6 +76,16 @@ Sin validación física nueva, AUTO acreditado, dos cámaras físicas, cobertura
 
 Esta rama incorpora un proveedor de fotografías con motor externo fijado y dos vehículos independientes. La [guía de cámara](docs/VIRTUAL_NADIR_CAMERA.md) permite reproducir la cuadrícula offline, el WMS IGN y el replay con hash. [Imágenes, galerías y metadatos](docs/evaluation/virtual-camera-20261129/REPORT.md). Las poses son sintéticas o replay; las imágenes del IGN son vistas derivadas de ortofoto, no una cámara física ni un vuelo nuevo. La vista de flota incluye un panel de fotografías importadas y un consumidor de misión del Supervisor en solo lectura. [Guía y prueba entre proyectos](docs/SUPERVISOR_MISSION_CONSUMER.md). El código de estos paneles se publicó en `d3d4d9f`; los binarios históricos conservan su commit. El [lector periódico de current.json y preparación de telemetría de cámara](docs/SUPERVISOR_EXCHANGE_AND_CAMERA_INPUTS.md) se amplía con el [replay visual de tres vehículos](docs/REPLAY_OBSERVATION_VIEW.md): dos instancias independientes para misión y observation.json, mapa/trazas, telemetría y reloj original. REPLAY sigue separado de LIVE y de las fotos sintéticas. La corrección geométrica superó los runners reales de Windows, Linux, macOS ARM e Intel en la [validación nativa](https://github.com/Joowww/SafeFlightDesktop/actions/runs/46387678497); cada build identifica su propio commit.
 
+## Cámara virtual en vivo (SITL)
+
+`src/nadircam` es el nadir-cam de Juan López (cámara virtual sobre ortofoto WMS, captura por plan de vuelo, mosaico y ortofoto ODM); su guía está en [docs/nadir-cam](docs/nadir-cam/README.md). En la tarjeta de un dron SITL, el interruptor **Cámara virtual (ortofoto)** pone su vídeo a `nadir:<dron>`: la app dibuja lo que vería una cámara cenital desde la posición del dron, sobre la ortofoto del ICGC, y lo emite por RTSP en `rtsp://127.0.0.1:18555/<dron>`, igual que la cámara de un dron real. Necesita `ffmpeg` y el servidor RTSP:
+
+```powershell
+docker compose -f docker/virtual-camera/compose.yaml up -d
+```
+
+La imagen es sintética y lo indica siempre en pantalla. En la versión web se muestra como imagen, porque el navegador no reproduce RTSP.
+
 ## Tests y empaquetado
 
 ```powershell

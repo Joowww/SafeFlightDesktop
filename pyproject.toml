@@ -60,33 +60,44 @@ gui = [
     "pyguitest[macos]==0.32.0; sys_platform == 'darwin'",
     "pyguitest[atspi]==0.32.0; sys_platform == 'linux'",
 ]
-# External flat nadir renderer (docs/VIRTUAL_NADIR_CAMERA.md). Its source is
-# obtained separately; install this group in its own environment:
-#   uv venv --python 3.14 ../camera-runtime-env
-#   uv pip install --python ../camera-runtime-env --group camera --group dev
+# Virtual camera (src/nadircam, from Juan's nadir-cam): WMS orthophoto, flat and
+# terrain renderers, flight-plan capture, stitching and the live SITL camera.
 camera = [
     "requests==2.32.5",
     "pillow==13.0.0",
     "numpy==2.5.5",
     "opencv-python-headless==4.13.0.92",
     "pyproj==3.7.2",
+    "rasterio==1.4.4",
 ]
 
 [project.scripts]
 safeflight = "safeflight.app:run"
+# nadircam command-line tools (docs/nadir-cam/README.md).
+nadir-render = "nadircam.rendering.nadir:main"
+terrain-render = "nadircam.rendering.terrain:main"
+flight-plan = "nadircam.planning.flight_plan:main"
+flight-capture = "nadircam.workflows.capture:main"
+flight-preview = "nadircam.workflows.preview:main"
+flight-stitch = "nadircam.workflows.stitch:main"
+flight-reference = "nadircam.workflows.reference:main"
+flight-evaluate = "nadircam.workflows.evaluation:main"
+odm-orthophoto = "nadircam.workflows.odm_orthophoto:main"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "safeflight"
+module-name = ["safeflight", "nadircam"]
 
 [tool.uv]
-default-groups = ["dev", "build"]
+default-groups = ["dev", "build", "camera"]
 
 [tool.ruff]
 line-length = 100
+# nadir-cam is kept as Juan wrote it.
+extend-exclude = ["src/nadircam", "tests/nadircam", "scripts/nadircam"]
 # target-version comes from requires-python (3.14).
 
 [tool.ruff.lint]

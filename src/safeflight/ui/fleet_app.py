@@ -50,6 +50,8 @@ class FleetApp(ScreenMixin):
         self.videos, self.images, self.labels = {}, {}, {}
         # RTSP sources use the native player; its slot in each card never moves (ui/LiveVideo.py).
         self.live, self.media_slots, self.image_layers = {}, {}, {}
+        # SITL virtual cameras publishing over RTSP (camera/live_camera.py), per vehicle.
+        self.cameras = {}
         buffer = io.BytesIO()
         Image.new("RGB", (640, 360), "#121e30").save(buffer, "JPEG")
         self.placeholder = buffer.getvalue()
@@ -357,10 +359,18 @@ class FleetApp(ScreenMixin):
         A card's native player, once created, is never removed (that would break the
         client's player engine, see ui/LiveVideo.py): for a synthetic source it is paused
         and the synthetic picture is shown on top of it."""
-        old_video = self.videos.pop(key, None)
-        if old_video:
-            old_video.close()
+        for old in (self.videos.pop(key, None), self.cameras.pop(key, None)):
+            if old:
+                old.close()
         slot, image_layer = self.media_slots[key], self.image_layers[key]
+        if source.startswith("nadir:"):
+            source = self.start_virtual_camera(key)
+            if key in self.videos:  # web: the browser shows its frames, it cannot play RTSP
+                if key in self.live:
+                    self.live[key].set_source(None)
+                image_layer.visible = True
+                self._update_control(image_layer)
+                return
         if source.startswith(("rtsp://", "rtsps://")):
             image_layer.visible = False
             live = self.live.get(key)
@@ -383,6 +393,21 @@ class FleetApp(ScreenMixin):
             self._update_control(image_layer)
             if source:  # a real drone without a camera shows no picture, never a synthetic one
                 self.videos[key] = FleetVideo(key, source).start()
+
+    def start_virtual_camera(self, key):
+        """Starts the SITL drone's virtual camera and returns the RTSP address it uses."""
+        from safeflight.camera.live_camera import LiveCamera, rtsp_url, session_pose
+
+        def read(k=key):
+            session = self.fleet.vehicles.get(k)
+            return telemetry(session) if session else {}
+
+        camera = LiveCamera(key, session_pose(read)).start()
+        if getattr(self.page, "web", False):
+            self.videos[key] = camera
+        else:
+            self.cameras[key] = camera
+        return rtsp_url(key)
 
     @staticmethod
     def _update_control(control):
@@ -1511,7 +1536,7 @@ class FleetApp(ScreenMixin):
             return
         self.closed = True
         self.fleet.detach_ui()
-        for video in self.videos.values():
+        for video in [*self.videos.values(), *self.cameras.values()]:
             video.close()
         for live in self.live.values():
             live.close()

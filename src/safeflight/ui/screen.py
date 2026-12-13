@@ -214,6 +214,7 @@ class ScreenMixin:
     status: Any
     stop_path: Any
     videos: Any
+    cameras: Any
     waypoints: Any
 
     # -- construction -------------------------------------------------------------
@@ -661,6 +662,12 @@ class ScreenMixin:
             on_select=lambda e, k=key: self.change_kind(k),
         )
         fields["kind"] = kind
+        fields["camera"] = ft.Switch(
+            label=t("Cámara virtual (ortofoto)"),
+            value=c.video_source.startswith("nadir:"),
+            disabled=connected or c.real,
+            on_change=lambda e, k=key: self.toggle_virtual_camera(k),
+        )
         self.card_fields[key] = fields
         self.card_heartbeats[key] = ft.Text(size=13, color=MUTED)
         self.card_buttons[key] = button(
@@ -706,6 +713,7 @@ class ScreenMixin:
                             kind,
                             ft.Row([fields["mavlink"], fields["sysid"]]),
                             ft.Row([fields["video"], fields["ceiling"]]),
+                            fields["camera"],
                             self.card_heartbeats[key],
                             self.labels[key],
                         ],
@@ -908,12 +916,20 @@ class ScreenMixin:
     def change_kind(self, key):
         fields = self.card_fields[key]
         session = self.fleet.vehicles[key]
-        if fields["kind"].value == REAL:
+        real = fields["kind"].value == REAL
+        if real:
             fields["mavlink"].value = session.config.link or mk32_link()
             fields["video"].value = ""
         else:
             fields["mavlink"].value = endpoint_text(session.config.endpoint)
             fields["video"].value = f"sim:{key}"
+        fields["camera"].value, fields["camera"].disabled = False, real
+        self.page.update()
+
+    def toggle_virtual_camera(self, key):
+        """SITL only: what a nadir camera would see from the drone, over RTSP."""
+        fields = self.card_fields[key]
+        fields["video"].value = f"nadir:{key}" if fields["camera"].value else f"sim:{key}"
         self.page.update()
 
     async def toggle_connection(self, key):
@@ -962,9 +978,9 @@ class ScreenMixin:
         live = self.live.get(key)
         if live is not None:
             live.set_source(None)  # the player stays in its slot, paused and hidden
-        video = self.videos.pop(key, None)
-        if video:
-            video.close()
+        for video in (self.videos.pop(key, None), self.cameras.pop(key, None)):
+            if video:
+                video.close()
         self.tile_overlays.pop(key, None)
         self.photo_cards.controls = [
             card
@@ -1183,6 +1199,8 @@ class ScreenMixin:
                 if session.config.real
                 else t("SIMULADO")
                 if session.config.video_source.startswith("sim:")
+                else t("CÁMARA VIRTUAL")
+                if session.config.video_source.startswith("nadir:")
                 else t("VÍDEO")
             )
         )
