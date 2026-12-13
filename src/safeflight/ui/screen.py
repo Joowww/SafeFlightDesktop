@@ -1,0 +1,1183 @@
+"""Main screen: map with the drones, the selected drone's camera, the fleet grid
+and the ☰ setup sheet (one card per drone, fleet actions on the right).
+
+Video players are created once in a fixed slot and never moved (ui/live_video.py):
+each drone's slot lives in one layer and only its geometry changes between the
+camera over the map, its tile in the fleet grid and hidden.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import math
+from dataclasses import replace
+from typing import Any
+
+import flet as ft
+import flet_map as fm
+
+from safeflight.i18n import t
+from safeflight.link.isolated_connection import Endpoint
+from safeflight.mission import mission_plan as mplan
+from safeflight.safety import command_guard as cg
+
+BG, PANEL, PANEL2, LINE = "#0e1116", "#161b22", "#1d232c", "#2a323d"
+TEXT, MUTED = "#e6e9ee", "#9aa4b2"
+ACCENT, OK, WARN, BAD = "#3b82f6", "#22c55e", "#f59e0b", "#ef4444"
+GLASS = "#E00E1116"
+COLORS = ["#38bdf8", "#f472b6", "#facc15", "#a78bfa", "#fb923c", "#34d399"]
+MAX_VEHICLES = 6
+
+CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
+PAD, HEADER, GAP = 20, 52, 14
+DEFAULT_SIZE = (1366, 768)
+
+
+def vehicle_color(index):
+    return COLORS[index % len(COLORS)]
+
+
+def endpoint_text(endpoint):
+    return f"{endpoint.transport}:{endpoint.host}:{endpoint.port}"
+
+
+def parse_endpoint(text, previous):
+    parts = text.strip().split(":")
+    if len(parts) != 3 or not parts[2].isdigit():
+        raise ValueError(t("MAVLink: usa tcp:127.0.0.1:5760 o udp:127.0.0.1:14550"))
+    transport, host, port = parts
+    local_port = previous.local_port if transport == "udp" else 0
+    return Endpoint(transport, host, int(port), local_port)
+
+
+def split_plan(plan, count):
+    """Contiguous share of the plan's waypoints for each drone, in order."""
+    points = [
+        (item.lat, item.lon, item.relative_alt)
+        for item in plan.waypoints
+        if item.command in (mplan.NAV_WAYPOINT, mplan.NAV_SPLINE_WAYPOINT)
+        and item.relative_alt is not None
+    ]
+    if not points:
+        raise ValueError(t("El .plan no tiene puntos de paso con altura relativa"))
+    if count > len(points):
+        raise ValueError(
+            t("Hay más drones ({count}) que puntos de paso ({len})", count=count, len=len(points))
+        )
+    size = math.ceil(len(points) / count)
+    return [points[i * size : (i + 1) * size] for i in range(count)]
+
+
+def glass(content, **kwargs):
+    return ft.Container(
+        content=content,
+        bgcolor=GLASS,
+        border=ft.Border.all(1, LINE),
+        **kwargs,
+    )
+
+
+def icon_button(icon, tooltip, on_click, size=52):
+    return ft.Container(
+        width=size,
+        height=size,
+        border_radius=14,
+        bgcolor=GLASS,
+        border=ft.Border.all(1, LINE),
+        alignment=ft.Alignment.CENTER,
+        tooltip=tooltip,
+        on_click=on_click,
+        content=ft.Icon(icon, color=TEXT, size=22),
+    )
+
+
+def button(text, on_click, bgcolor=PANEL2, color=TEXT, icon=None, width=None):
+    return ft.Button(
+        content=text,
+        icon=icon,
+        on_click=on_click,
+        width=width,
+        height=44,
+        style=ft.ButtonStyle(
+            bgcolor=bgcolor,
+            color=color,
+            icon_color=color,
+            shape=ft.RoundedRectangleBorder(radius=12),
+            side=ft.BorderSide(1, bgcolor if bgcolor != PANEL2 else LINE),
+            text_style=ft.TextStyle(weight=ft.FontWeight.BOLD),
+        ),
+    )
+
+
+def field(label, value, *, width=None, expand=None, disabled=False):
+    return ft.TextField(
+        label=label,
+        value=value,
+        dense=True,
+        width=width,
+        expand=expand,
+        disabled=disabled,
+        text_style=ft.TextStyle(font_family="Consolas", size=13),
+        bgcolor=PANEL,
+        on_change=lambda e: None,
+    )
+
+
+def telemetry(session):
+    """What the screen shows for one drone; None where the link does not say."""
+    snap = session.manager.snapshot()
+    vehicle = session.manager.link.vehicle if session.manager.link else None
+    fresh = (
+        bool(snap.connected)
+        and snap.heartbeat_age_s is not None
+        and snap.heartbeat_age_s <= cg.HEARTBEAT_MAX_AGE_S
+        and not session.fault
+    )
+    data: dict[str, Any] = dict(
+        fresh=fresh,
+        armed=snap.armed,
+        mode=snap.mode,
+        heartbeat=snap.heartbeat_age_s,
+        battery=None,
+        alt=None,
+        speed=None,
+        sats=None,
+        heading=None,
+        position=None,
+    )
+    if vehicle is None:
+        return data
+    battery = getattr(getattr(vehicle, "battery", None), "level", None)
+    data["battery"] = battery if battery is not None and battery >= 0 else None
+    if fresh:
+        loc = vehicle.location.global_relative_frame
+        data["alt"] = loc.alt
+        data["speed"] = getattr(vehicle, "groundspeed", None)
+        data["sats"] = getattr(getattr(vehicle, "gps_0", None), "satellites_visible", None)
+        data["heading"] = getattr(vehicle, "heading", None)
+        if loc.lat is not None and loc.lon is not None:
+            data["position"] = (loc.lat, loc.lon)
+    return data
+
+
+def number(value, unit="", digits=1):
+    return "—" if value is None else f"{value:.{digits}f}{unit}"
+
+
+class ScreenMixin:
+    """Layout and screen behaviour of FleetApp (see fleet_app.py for the flight logic)."""
+
+    # Provided by FleetApp.
+    add_vehicle: Any
+    altitude: Any
+    apply_speed: Any
+    assign_path: Any
+    attach_video: Any
+    clear_path: Any
+    dispatch: Any
+    draw: Any
+    fleet: Any
+    global_status: Any
+    labels: Any
+    live: Any
+    load_selected: Any
+    make_media_slot: Any
+    manual_pad: Any
+    map: Any
+    media_slots: Any
+    message: Any
+    mission_view: Any
+    observation_view: Any
+    open_auth: Any
+    page: Any
+    pending: Any
+    photo_cards: Any
+    photo_labels: Any
+    photo_view: Any
+    render_photos: Any
+    return_status: Any
+    revoke: Any
+    select_id: Any
+    selected: Any
+    show: Any
+    speed_input: Any
+    speed_status: Any
+    status: Any
+    stop_path: Any
+    videos: Any
+    waypoints: Any
+
+    # -- construction -------------------------------------------------------------
+    def build_screen(self, page):
+        self.view = "map"
+        self.size = (
+            getattr(page, "width", None) or DEFAULT_SIZE[0],
+            getattr(page, "height", None) or DEFAULT_SIZE[1],
+        )
+        self.slot_frames, self.tile_overlays = {}, {}
+        self.tile_data, self.tile_names, self.tile_borders = {}, {}, {}
+        self.card_fields, self.card_heartbeats, self.card_buttons = {}, {}, {}
+        self.plan_name = None
+        self.mission_plan = None
+
+        self.video_layer = ft.Stack(expand=True)
+        self.fleet_tiles = ft.Stack(expand=True)
+        for key, session in self.fleet.vehicles.items():
+            self.add_slot(key, session)
+
+        self.map_layer = ft.Container(content=self.map, expand=True)
+        self.fleet_background = ft.Container(bgcolor=BG, expand=True, visible=False)
+        self.fleet_subtitle = ft.Text(color=MUTED, size=14)
+        self.fleet_header = ft.Container(
+            left=PAD,
+            right=PAD,
+            top=PAD,
+            height=HEADER,
+            content=ft.Row(
+                [
+                    button(t("Mapa"), lambda e: self.show_screen("map"), icon=ft.Icons.ARROW_BACK),
+                    ft.Column(
+                        [
+                            ft.Text(t("Flota"), size=22, weight=ft.FontWeight.BOLD),
+                            self.fleet_subtitle,
+                        ],
+                        spacing=0,
+                        tight=True,
+                    ),
+                    ft.Container(expand=True),
+                    icon_button(ft.Icons.MENU, t("Configuración"), self.open_setup),
+                ],
+                spacing=14,
+            ),
+        )
+        self.fleet_layer = ft.Stack(
+            expand=True, visible=False, controls=[self.fleet_tiles, self.fleet_header]
+        )
+
+        self.camera_tabs = ft.Row(spacing=6)
+        self.camera_chips = ft.Row(spacing=6, wrap=True)
+        self.camera_label = ft.Text(size=11, weight=ft.FontWeight.BOLD)
+        self.camera_frame = ft.Container(border_radius=16, border=ft.Border.all(1, LINE))
+        self.camera_overlay = ft.Stack(
+            controls=[
+                self.camera_frame,
+                ft.Container(
+                    left=10,
+                    top=10,
+                    bgcolor="#8C000000",
+                    border_radius=6,
+                    padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                    content=self.camera_label,
+                ),
+                ft.Container(right=10, top=10, content=self.camera_tabs),
+                ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
+            ],
+        )
+
+        self.flight_button = button(
+            "TAKEOFF",
+            self.takeoff_or_land,
+            bgcolor=OK,
+            color="#06210f",
+            icon=ft.Icons.ARROW_UPWARD,
+            width=150,
+        )
+        self.rtl_button = button("RTL", lambda e: self.dispatch("RTL"), icon=ft.Icons.HOME)
+        self.mission_button = button(
+            t("MISIÓN"), lambda e: self.dispatch("PATH"), icon=ft.Icons.PLAY_ARROW
+        )
+        self.selected_pill = ft.Row(spacing=14, tight=True)
+        self.bottom_bar = ft.Container(
+            left=PAD,
+            right=PAD,
+            bottom=PAD,
+            content=ft.Row(
+                [
+                    icon_button(ft.Icons.MENU, t("Configuración"), self.open_setup),
+                    self.flight_button,
+                    self.rtl_button,
+                    self.mission_button,
+                    button(
+                        t("FLOTA"),
+                        lambda e: self.show_screen("fleet"),
+                        bgcolor=ACCENT,
+                        color="#ffffff",
+                        icon=ft.Icons.GRID_VIEW,
+                    ),
+                    glass(
+                        self.selected_pill,
+                        height=44,
+                        border_radius=999,
+                        padding=ft.Padding.symmetric(horizontal=16),
+                        alignment=ft.Alignment.CENTER,
+                    ),
+                ],
+                spacing=12,
+            ),
+        )
+        self.banner = glass(
+            ft.Column([self.message, self.global_status], spacing=2, tight=True),
+            top=10,
+            left=PAD,
+            right=PAD,
+            border_radius=14,
+            padding=ft.Padding.symmetric(horizontal=14, vertical=6),
+        )
+        self.attribution = ft.Container(
+            left=PAD,
+            bottom=PAD + 60,
+            content=ft.Text(t("Mapa: Esri World Imagery y proveedores"), size=10, color=MUTED),
+        )
+        self.map_controls = ft.Stack(
+            expand=True,
+            controls=[self.attribution, self.camera_overlay, self.bottom_bar, self.banner],
+        )
+
+        self.extra_title = ft.Text(size=20, weight=ft.FontWeight.BOLD)
+        self.extra_layer = ft.Container(
+            visible=False,
+            expand=True,
+            bgcolor=BG,
+            padding=PAD,
+            content=ft.Column(
+                expand=True,
+                controls=[
+                    ft.Row(
+                        [
+                            button(
+                                t("Mapa"),
+                                lambda e: self.show_screen("map"),
+                                icon=ft.Icons.ARROW_BACK,
+                            ),
+                            self.extra_title,
+                        ],
+                        spacing=14,
+                    ),
+                    self.photo_view,
+                    self.mission_view,
+                    self.observation_view,
+                ],
+            ),
+        )
+
+        self.setup_layer = self.build_setup()
+        self.root = ft.Stack(
+            expand=True,
+            controls=[
+                self.map_layer,
+                self.fleet_background,
+                self.extra_layer,
+                self.video_layer,
+                self.fleet_layer,
+                self.map_controls,
+                self.setup_layer,
+            ],
+        )
+        page.padding = 0
+        page.bgcolor = BG
+        page.on_resize = self.on_resize
+        page.add(self.root)
+        self.layout_screen()
+
+    def build_setup(self):
+        self.drone_cards = ft.Column(spacing=12)
+        self.plan_label = ft.Text(
+            t("Ningún .plan cargado"), font_family="Consolas", size=12, color=MUTED
+        )
+        self.stat_configured = ft.Text(weight=ft.FontWeight.BOLD)
+        self.stat_connected = ft.Text(weight=ft.FontWeight.BOLD)
+        self.stat_video = ft.Text(weight=ft.FontWeight.BOLD)
+        self.connect_all_button = button(
+            t("CONECTAR TODOS"), self.connect_all, bgcolor=ACCENT, color="#ffffff"
+        )
+        self.flight_target = ft.Text(weight=ft.FontWeight.BOLD)
+
+        def stat(label, value):
+            return ft.Row(
+                [ft.Text(label, color=MUTED), value], alignment=ft.MainAxisAlignment.SPACE_BETWEEN
+            )
+
+        def box(*controls):
+            return ft.Container(
+                bgcolor=BG,
+                border=ft.Border.all(1, LINE),
+                border_radius=14,
+                padding=16,
+                content=ft.Column(list(controls), spacing=12, tight=True),
+            )
+
+        def heading(text):
+            return ft.Text(text, size=18, weight=ft.FontWeight.BOLD)
+
+        fleet_column = ft.Column(
+            scroll=ft.ScrollMode.AUTO,
+            spacing=12,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            controls=[
+                ft.Text(
+                    t("FLOTA · TODOS A LA VEZ"), size=12, weight=ft.FontWeight.BOLD, color=MUTED
+                ),
+                box(
+                    heading(t("Misión de la flota")),
+                    ft.Text(
+                        t("Carga un único .plan y se reparte entre todos los drones configurados."),
+                        size=12,
+                        color=MUTED,
+                    ),
+                    ft.Container(
+                        bgcolor=PANEL,
+                        border=ft.Border.all(1, LINE),
+                        border_radius=9,
+                        padding=10,
+                        content=self.plan_label,
+                    ),
+                    button(t("CARGAR .plan"), self.load_plan, icon=ft.Icons.DOWNLOAD),
+                ),
+                box(
+                    heading(t("Conexión de la flota")),
+                    stat(t("Drones configurados"), self.stat_configured),
+                    stat(t("Conectados"), self.stat_connected),
+                    stat(t("Con vídeo"), self.stat_video),
+                    self.connect_all_button,
+                    ft.Text(
+                        t(
+                            "Conecta todos los drones de la izquierda. El botón de cada tarjeta conecta solo ese dron."
+                        ),
+                        size=12,
+                        color=MUTED,
+                    ),
+                ),
+                box(
+                    heading(t("Vuelo")),
+                    self.flight_target,
+                    self.altitude,
+                    ft.Row(
+                        [
+                            ft.Container(expand=True, content=self.speed_input),
+                            ft.TextButton(t("Aplicar"), on_click=self.apply_speed),
+                        ]
+                    ),
+                    self.speed_status,
+                    self.return_status,
+                    self.status,
+                    ft.Row(
+                        [
+                            ft.TextButton(t("Autorizar"), on_click=self.open_auth),
+                            ft.TextButton(t("Revocar"), on_click=self.revoke),
+                            ft.TextButton(t("Detener trayectoria"), on_click=self.stop_path),
+                        ],
+                        wrap=True,
+                    ),
+                    ft.Text(
+                        t("Manual: pulsos de 250 ms al vehículo seleccionado"), size=12, color=MUTED
+                    ),
+                    self.manual_pad,
+                    self.draw,
+                    self.waypoints,
+                    ft.Row(
+                        [
+                            ft.TextButton(t("Asignar trayectoria"), on_click=self.assign_path),
+                            ft.TextButton(t("Vaciar"), on_click=self.clear_path),
+                        ]
+                    ),
+                ),
+                box(
+                    heading(t("Datos externos")),
+                    ft.Text(t("Solo lectura: no habilitan ningún mando."), size=12, color=MUTED),
+                    ft.Row(
+                        wrap=True,
+                        controls=[
+                            ft.TextButton(
+                                t("Misión del Supervisor"),
+                                on_click=lambda e: self.show_screen("mission"),
+                            ),
+                            ft.TextButton(
+                                t("Replay / observación"),
+                                on_click=lambda e: self.show_screen("observation"),
+                            ),
+                            ft.TextButton(
+                                t("Fotografías virtuales"),
+                                on_click=lambda e: self.show_screen("photos"),
+                            ),
+                        ],
+                    ),
+                ),
+            ],
+        )
+        sheet = ft.Container(
+            left=PAD,
+            top=PAD,
+            bottom=PAD,
+            right=PAD,
+            bgcolor=PANEL,
+            border=ft.Border.all(1, LINE),
+            border_radius=18,
+            clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+            content=ft.Column(
+                spacing=0,
+                controls=[
+                    ft.Container(
+                        padding=ft.Padding.symmetric(horizontal=20, vertical=16),
+                        border=ft.Border.only(bottom=ft.BorderSide(1, LINE)),
+                        content=ft.Row(
+                            [
+                                ft.Text(
+                                    t("Configuración"),
+                                    size=20,
+                                    weight=ft.FontWeight.BOLD,
+                                    expand=True,
+                                ),
+                                icon_button(ft.Icons.CLOSE, t("Cerrar"), self.close_setup, size=44),
+                            ]
+                        ),
+                    ),
+                    ft.Row(
+                        expand=True,
+                        spacing=0,
+                        vertical_alignment=ft.CrossAxisAlignment.STRETCH,
+                        controls=[
+                            ft.Container(
+                                expand=17,
+                                padding=ft.Padding.symmetric(horizontal=20, vertical=18),
+                                content=ft.Column(
+                                    scroll=ft.ScrollMode.AUTO,
+                                    spacing=12,
+                                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                                    controls=[
+                                        ft.Text(
+                                            t("DRONES · UNO A UNO"),
+                                            size=12,
+                                            weight=ft.FontWeight.BOLD,
+                                            color=MUTED,
+                                        ),
+                                        self.drone_cards,
+                                    ],
+                                ),
+                            ),
+                            ft.Container(
+                                expand=10,
+                                bgcolor=PANEL2,
+                                border=ft.Border.only(left=ft.BorderSide(1, LINE)),
+                                padding=ft.Padding.symmetric(horizontal=20, vertical=18),
+                                content=fleet_column,
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        )
+        return ft.Stack(
+            expand=True,
+            visible=False,
+            controls=[
+                ft.Container(expand=True, bgcolor="#99050710", on_click=self.close_setup),
+                sheet,
+            ],
+        )
+
+    # -- per-drone slot, tile and card --------------------------------------------------
+    def add_slot(self, key, session):
+        index = list(self.fleet.vehicles).index(key)
+        color = vehicle_color(index)
+        self.make_media_slot(key)
+        frame = ft.Container(
+            content=self.media_slots[key], clip_behavior=ft.ClipBehavior.ANTI_ALIAS
+        )
+        self.slot_frames[key] = frame
+        self.video_layer.controls.append(frame)
+        self.tile_data[key] = ft.Column(spacing=4, tight=True)
+        self.tile_names[key] = ft.Text(weight=ft.FontWeight.BOLD, size=15)
+        self.tile_borders[key] = ft.Container(border_radius=16, border=ft.Border.all(2, LINE))
+        badge = ft.Container(
+            right=10,
+            top=10,
+            width=44,
+            height=44,
+            border_radius=12,
+            bgcolor=color,
+            alignment=ft.Alignment.CENTER,
+            content=ft.Text(str(index + 1), color="#0b0d10", size=22, weight=ft.FontWeight.W_800),
+        )
+        self.tile_overlays[key] = ft.Container(
+            on_click=lambda e, k=key: self.select_from_screen(k),
+            content=ft.Stack(
+                controls=[
+                    self.tile_borders[key],
+                    ft.Container(
+                        left=10,
+                        top=10,
+                        bgcolor="#C70A0C10",
+                        border=ft.Border.all(1, "#1FFFFFFF"),
+                        border_radius=12,
+                        padding=ft.Padding.symmetric(horizontal=12, vertical=10),
+                        width=210,
+                        content=self.tile_data[key],
+                    ),
+                    badge,
+                    ft.Container(left=12, bottom=12, content=self.tile_names[key]),
+                ]
+            ),
+        )
+        self.fleet_tiles.controls.append(self.tile_overlays[key])
+        if not session.config.video_source.startswith(("rtsp://", "rtsps://")):
+            self.attach_video(key, session.config.video_source)
+
+    def build_card(self, index, key, session):
+        color = vehicle_color(index)
+        connected = bool(session.manager.link and session.manager.link.is_connected)
+        c = session.config
+        fields = dict(
+            mavlink=field("MAVLink", endpoint_text(c.endpoint), expand=14, disabled=connected),
+            sysid=field("SYSID", str(c.system_id), expand=10, disabled=connected),
+            video=field(t("Vídeo"), c.video_source, expand=14, disabled=connected),
+            ceiling=field(
+                t("Techo validado (m)"),
+                "" if c.validated_ceiling_m is None else f"{c.validated_ceiling_m:g}",
+                expand=10,
+                disabled=connected,
+            ),
+        )
+        self.card_fields[key] = fields
+        self.card_heartbeats[key] = ft.Text(size=13, color=MUTED)
+        self.card_buttons[key] = button(
+            t("Desconectar") if connected else t("Conectar"),
+            lambda e, k=key: self.page.run_task(self.toggle_connection, k),
+            bgcolor=PANEL2 if connected else ACCENT,
+            color=TEXT if connected else "#ffffff",
+        )
+        actions = [self.card_buttons[key]]
+        if len(self.fleet.vehicles) > 1:
+            actions.append(
+                ft.TextButton(t("Quitar"), on_click=lambda e, k=key: self.remove_vehicle(k))
+            )
+        return ft.Container(
+            bgcolor=BG,
+            border=ft.Border(
+                left=ft.BorderSide(4, color),
+                top=ft.BorderSide(1, LINE),
+                right=ft.BorderSide(1, LINE),
+                bottom=ft.BorderSide(1, LINE),
+            ),
+            border_radius=14,
+            padding=14,
+            content=ft.Row(
+                vertical_alignment=ft.CrossAxisAlignment.START,
+                spacing=12,
+                controls=[
+                    ft.Container(
+                        width=44,
+                        height=44,
+                        border_radius=12,
+                        bgcolor=color,
+                        alignment=ft.Alignment.CENTER,
+                        on_click=lambda e, k=key: self.select_from_screen(k),
+                        content=ft.Text(
+                            str(index + 1), color="#0b0d10", size=20, weight=ft.FontWeight.W_800
+                        ),
+                    ),
+                    ft.Column(
+                        expand=True,
+                        spacing=8,
+                        controls=[
+                            ft.Row([fields["mavlink"], fields["sysid"]]),
+                            ft.Row([fields["video"], fields["ceiling"]]),
+                            self.card_heartbeats[key],
+                            self.labels[key],
+                        ],
+                    ),
+                    ft.Column(
+                        actions,
+                        width=140,
+                        spacing=8,
+                        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                    ),
+                ],
+            ),
+        )
+
+    def render_cards(self):
+        self.card_fields, self.card_heartbeats, self.card_buttons = {}, {}, {}
+        cards: list[ft.Control] = [
+            self.build_card(i, k, s) for i, (k, s) in enumerate(self.fleet.vehicles.items())
+        ]
+        count = len(self.fleet.vehicles)
+        if count < MAX_VEHICLES:
+            cards.append(
+                ft.Container(
+                    height=84,
+                    border_radius=14,
+                    border=ft.Border.all(2, "#3a4554"),
+                    alignment=ft.Alignment.CENTER,
+                    on_click=self.add_vehicle,
+                    content=ft.Row(
+                        [
+                            ft.Icon(ft.Icons.ADD, color=MUTED),
+                            ft.Text(
+                                t("Añadir dron ({count}/{max})", count=count, max=MAX_VEHICLES),
+                                color=MUTED,
+                                weight=ft.FontWeight.BOLD,
+                            ),
+                        ],
+                        alignment=ft.MainAxisAlignment.CENTER,
+                    ),
+                )
+            )
+        self.drone_cards.controls = cards
+
+    # -- geometry ------------------------------------------------------------------------
+    def on_resize(self, e):
+        self.size = (e.width or self.size[0], e.height or self.size[1])
+        self.layout_screen()
+        self.page.update()
+
+    def grid_cells(self):
+        width, height = self.size
+        columns = 3 if width >= 900 else 2
+        rows = math.ceil(MAX_VEHICLES / columns)
+        top = PAD + HEADER + 16
+        cell_w = (width - 2 * PAD - GAP * (columns - 1)) / columns
+        cell_h = max(160, (height - top - PAD - GAP * (rows - 1)) / rows)
+        return [
+            (
+                PAD + (i % columns) * (cell_w + GAP),
+                top + (i // columns) * (cell_h + GAP),
+                cell_w,
+                cell_h,
+            )
+            for i in range(MAX_VEHICLES)
+        ]
+
+    def camera_rect(self):
+        width, height = self.size
+        return (width - CAM_RIGHT - CAM_W, height - CAM_BOTTOM - CAM_H, CAM_W, CAM_H)
+
+    @staticmethod
+    def place(control, rect):
+        if rect is None:  # hidden: same player, kept alive, out of sight
+            control.left, control.top, control.width, control.height = -4, -4, 2, 2
+            control.visible = True
+            return
+        control.left, control.top, control.width, control.height = rect
+
+    def layout_screen(self):
+        keys = list(self.fleet.vehicles)
+        cells = self.grid_cells()
+        for key, frame in self.slot_frames.items():
+            rect = None
+            if key in keys and self.view == "fleet":
+                rect = cells[keys.index(key)]
+            elif key == self.fleet.active_id and self.view == "map":
+                rect = self.camera_rect()
+            self.place(frame, rect)
+            frame.border_radius = 16
+            overlay = self.tile_overlays.get(key)
+            if overlay is not None:
+                overlay.visible = key in keys
+                if key in keys:
+                    self.place(overlay, cells[keys.index(key)])
+        empty = [
+            ft.Container(
+                left=x,
+                top=y,
+                width=w,
+                height=h,
+                bgcolor=PANEL,
+                border_radius=16,
+                border=ft.Border.all(2, "#3a4554"),
+                alignment=ft.Alignment.CENTER,
+                on_click=self.add_vehicle if i == len(keys) else None,
+                content=ft.Column(
+                    [
+                        ft.Icon(ft.Icons.ADD_CIRCLE_OUTLINE, size=48, color=MUTED),
+                        ft.Text(
+                            t("Añadir dron {i}", i=i + 1), color=MUTED, weight=ft.FontWeight.BOLD
+                        ),
+                    ]
+                    if i == len(keys)
+                    else [ft.Text(t("Hueco libre {i}", i=i + 1), color=MUTED)],
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    tight=True,
+                ),
+            )
+            for i, (x, y, w, h) in enumerate(cells)
+            if i >= len(keys)
+        ]
+        self.fleet_tiles.controls = [self.tile_overlays[k] for k in keys] + empty
+        x, y, w, h = self.camera_rect()
+        self.camera_overlay.left, self.camera_overlay.top = x, y
+        self.camera_overlay.width, self.camera_overlay.height = w, h
+        self.camera_frame.width, self.camera_frame.height = w, h
+
+    # -- views ---------------------------------------------------------------------------
+    def show_screen(self, name):
+        extra = {
+            "photos": t("Fotografías virtuales"),
+            "mission": t("Misión del Supervisor"),
+            "observation": t("Replay / observación"),
+        }
+        self.view = name if name in ("map", "fleet") else "extra"
+        self.setup_layer.visible = False
+        self.fleet_background.visible = self.fleet_layer.visible = self.view == "fleet"
+        self.map_controls.visible = self.view == "map"
+        self.extra_layer.visible = self.view == "extra"
+        self.extra_title.value = extra.get(name, "")
+        self.photo_view.visible = name == "photos"
+        self.mission_view.visible = name == "mission"
+        self.observation_view.visible = name == "observation"
+        self.layout_screen()
+        self.page.update()
+
+    def show_view(self, name):
+        self.show_screen("map" if name == "operation" else name)
+
+    def open_setup(self, e=None):
+        self.render_cards()
+        self.setup_layer.visible = True
+        self.render_screen()
+        self.page.update()
+
+    def close_setup(self, e=None):
+        self.setup_layer.visible = False
+        self.page.update()
+
+    def select_from_screen(self, key):
+        if key not in self.fleet.vehicles:
+            return
+        self.select_id(key)
+        self.layout_screen()
+        self.page.update()
+
+    # -- actions -------------------------------------------------------------------------
+    def takeoff_or_land(self, e=None):
+        s = self.selected()
+        state = telemetry(s)
+        if state["armed"] is True:
+            self.dispatch("LAND")
+        elif not state["fresh"]:
+            self.show(t("Conecta el dron en ☰ antes de despegar"))
+        elif s.manager.guard.state != cg.AUTHORIZED:
+            self.open_auth(e)
+        else:
+            self.dispatch("TAKEOFF")
+
+    def config_from_card(self, key):
+        session = self.fleet.vehicles[key]
+        fields = self.card_fields.get(key)
+        if not fields:
+            return session.config
+        ceiling = fields["ceiling"].value.strip()
+        return replace(
+            session.config,
+            endpoint=parse_endpoint(fields["mavlink"].value, session.config.endpoint),
+            system_id=int(fields["sysid"].value),
+            video_source=fields["video"].value.strip(),
+            validated_ceiling_m=float(ceiling) if ceiling else None,
+        )
+
+    async def toggle_connection(self, key):
+        session = self.fleet.vehicles[key]
+        if session.manager.link and session.manager.link.is_connected:
+            await asyncio.to_thread(self.fleet.disconnect, key)
+            self.show(t("Desconectado ") + key)
+        else:
+            try:
+                config = self.config_from_card(key)
+                if config != session.config:
+                    self.fleet.configure(config)
+                    self.attach_video(key, config.video_source)
+                    self.render_photos()
+                    self.fleet.save()
+            except Exception as exc:
+                self.show(exc)
+                return
+            self.show(t("Conectando ") + key + "…")
+            ok = await asyncio.to_thread(self.fleet.connect, key)
+            self.show(
+                key
+                + (t(" conectado · solo monitorización") if ok else " · " + (session.fault or ""))
+            )
+        if self.setup_layer.visible:
+            self.render_cards()
+            self.page.update()
+
+    async def connect_all(self, e=None):
+        keys = list(self.fleet.vehicles)
+        everyone = all(
+            self.fleet.vehicles[k].manager.link and self.fleet.vehicles[k].manager.link.is_connected
+            for k in keys
+        )
+        for key in keys:
+            link = self.fleet.vehicles[key].manager.link
+            if everyone or not (link and link.is_connected):
+                await self.toggle_connection(key)
+
+    def remove_vehicle(self, key):
+        try:
+            self.fleet.remove(key)
+        except Exception as exc:
+            self.show(exc)
+            return
+        live = self.live.get(key)
+        if live is not None:
+            live.set_source(None)  # the player stays in its slot, paused and hidden
+        video = self.videos.pop(key, None)
+        if video:
+            video.close()
+        self.tile_overlays.pop(key, None)
+        self.photo_cards.controls = [
+            card
+            for card in self.photo_cards.controls
+            if card.content.controls[0] is not self.photo_labels.get(key)
+        ]
+        self.fleet.save()
+        self.select_id(self.fleet.active_id)
+        self.render_cards()
+        self.layout_screen()
+        self.page.update()
+
+    async def load_plan(self, e=None):
+        picker = getattr(self, "file_picker", None)
+        if picker is None:
+            self.show(t("Selector de archivos no disponible"))
+            return
+        try:
+            files = await picker.pick_files(
+                dialog_title=t("Cargar misión QGroundControl (.plan)"),
+                with_data=bool(self.page.web),
+                allow_multiple=False,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["plan"],
+            )
+            if not files:
+                return
+            chosen = files[0]
+            if self.page.web:
+                data = chosen.bytes or b""
+            else:
+                with open(chosen.path, "rb") as source:
+                    data = source.read()
+            plan = mplan.parse_plan_bytes(data, source_name=chosen.name)
+            self.apply_plan(plan)
+        except Exception as exc:
+            self.show(t("No se pudo cargar el .plan: ") + str(exc))
+            return
+        view = mplan.fit_view(plan)
+        if view is not None:
+            with contextlib.suppress(Exception):  # map not mounted yet
+                await self.map.center_on(
+                    point=fm.MapLatitudeLongitude(view.lat, view.lon), zoom=view.zoom
+                )
+
+    def apply_plan(self, plan):
+        if plan.errors:
+            raise ValueError(t("{len} error(es): ", len=len(plan.errors)) + str(plan.errors[0]))
+        keys = list(self.fleet.vehicles)
+        shares = split_plan(plan, len(keys))
+        previous = {
+            k: [(p.x, p.y, p.z) for p in self.fleet.vehicles[k].trajectory.points] for k in keys
+        }
+        try:
+            for key, points in zip(keys, shares, strict=True):
+                self.fleet.set_trajectory(key, points)
+        except Exception:
+            for key, points in previous.items():
+                self.fleet.set_trajectory(key, points)
+            raise
+        self.fleet.save()
+        self.mission_plan = plan
+        self.plan_name = plan.source_name
+        self.plan_label.value = t(
+            "{name} · repartido en {count} drones", name=plan.source_name, count=len(keys)
+        )
+        self.load_selected()
+        self.show(t("Misión cargada y repartida. Nada se ejecuta sin autorizar cada dron."))
+
+    # -- refresh -------------------------------------------------------------------------
+    def marker(self, index, key, data):
+        color = vehicle_color(index)
+        selected = key == self.fleet.active_id
+        return fm.Marker(
+            coordinates=fm.MapLatitudeLongitude(*data["position"]),
+            width=70,
+            height=70,
+            content=ft.Container(
+                on_click=lambda e, k=key: self.select_from_screen(k),
+                content=ft.Column(
+                    [
+                        ft.Icon(
+                            ft.Icons.NAVIGATION,
+                            color=color,
+                            size=34 if selected else 28,
+                            rotate=ft.Rotate(math.radians(data["heading"] or 0)),
+                        ),
+                        ft.Container(
+                            bgcolor=color if selected else "#D90E1116",
+                            border=ft.Border.all(1, color),
+                            border_radius=999,
+                            padding=ft.Padding.symmetric(horizontal=8, vertical=2),
+                            content=ft.Text(
+                                str(index + 1),
+                                size=12,
+                                weight=ft.FontWeight.BOLD,
+                                color="#0b0d10" if selected else TEXT,
+                            ),
+                        ),
+                    ],
+                    spacing=2,
+                    tight=True,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+            ),
+        )
+
+    def chips(self, data) -> list[ft.Control]:
+        def chip(text, warn=False):
+            return ft.Container(
+                bgcolor="#99000000",
+                border=ft.Border.all(1, "#99EF4444" if warn else "#1FFFFFFF"),
+                border_radius=7,
+                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                content=ft.Text(
+                    text, size=12, weight=ft.FontWeight.W_600, color="#fecaca" if warn else TEXT
+                ),
+            )
+
+        battery = data["battery"]
+        return [
+            chip(
+                "BAT " + ("—" if battery is None else f"{battery}%"),
+                battery is not None and battery < 30,
+            ),
+            chip("ALT " + number(data["alt"], " m")),
+            chip(number(data["speed"], " m/s")),
+            chip(data["mode"] or t("SIN ENLACE")),
+        ]
+
+    def tile_rows(self, data, session) -> list[ft.Control]:
+        def row(label, value, color=TEXT):
+            return ft.Row(
+                [
+                    ft.Text(label, color=MUTED, size=13),
+                    ft.Text(value, weight=ft.FontWeight.BOLD, size=13, color=color),
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            )
+
+        battery = data["battery"]
+        battery_color = (
+            TEXT if battery is None else BAD if battery < 30 else WARN if battery < 55 else OK
+        )
+        link = (
+            ("HB " + number(data["heartbeat"], " s"), OK)
+            if data["fresh"]
+            else (session.fault or t("sin enlace"), MUTED)
+        )
+        return [
+            row(t("Batería"), "—" if battery is None else f"{battery}%", battery_color),
+            row(t("Altitud"), number(data["alt"], " m")),
+            row(t("Velocidad"), number(data["speed"], " m/s")),
+            row(t("Modo"), data["mode"] or "—"),
+            row("GPS", "—" if data["sats"] is None else f"{data['sats']} sat"),
+            row(t("Enlace"), *link),
+        ]
+
+    def render_screen(self):
+        keys = list(self.fleet.vehicles)
+        connected, with_video = 0, 0
+        for index, key in enumerate(keys):
+            session = self.fleet.vehicles[key]
+            data = telemetry(session)
+            connected += bool(data["fresh"])
+            video = session.config.video_source
+            with_video += bool(data["fresh"] and video)
+            if self.view == "fleet":
+                self.tile_data[key].controls = self.tile_rows(data, session)
+                self.tile_names[key].value = t("Dron {i}", i=index + 1)
+                self.tile_borders[key].border = ft.Border.all(
+                    2, vehicle_color(index) if data["fresh"] else LINE
+                )
+            heartbeat = self.card_heartbeats.get(key)
+            if heartbeat is not None and self.setup_layer.visible:
+                heartbeat.value = (
+                    t(
+                        "Heartbeat hace {age} · {sats} sat · {mode}",
+                        age=number(data["heartbeat"], " s"),
+                        sats="—" if data["sats"] is None else data["sats"],
+                        mode=data["mode"] or "—",
+                    )
+                    if data["fresh"]
+                    else session.fault or t("Sin heartbeat")
+                )
+                heartbeat.color = TEXT if data["fresh"] else MUTED
+        count = len(keys)
+        self.fleet_subtitle.value = t(
+            "{count} de {max} drones · {connected} conectados",
+            count=count,
+            max=MAX_VEHICLES,
+            connected=connected,
+        )
+        self.stat_configured.value = f"{count} / {MAX_VEHICLES}"
+        self.stat_connected.value = str(connected)
+        self.stat_video.value = str(with_video)
+        everyone = connected == count
+        self.connect_all_button.content = (
+            t("DESCONECTAR TODOS") if everyone else t("CONECTAR TODOS")
+        )
+
+        key = self.fleet.active_id
+        index = keys.index(key)
+        session = self.selected()
+        data = telemetry(session)
+        color = vehicle_color(index)
+        self.flight_target.value = t("Dron {i} seleccionado", i=index + 1)
+        self.camera_frame.border = ft.Border.all(1, color)
+        self.camera_label.value = (
+            t("DRON {i}", i=index + 1)
+            + " · "
+            + (t("SIMULADO") if session.config.video_source.startswith("sim:") else t("VÍDEO"))
+        )
+        self.camera_chips.controls = self.chips(data)
+        tabs: list[ft.Control] = [
+            ft.Container(
+                width=34,
+                height=34,
+                border_radius=10,
+                alignment=ft.Alignment.CENTER,
+                bgcolor=vehicle_color(i) if k == key else "#CC0E1116",
+                border=ft.Border.all(1, vehicle_color(i) if k == key else LINE),
+                on_click=lambda e, k=k: self.select_from_screen(k),
+                content=ft.Text(
+                    str(i + 1), weight=ft.FontWeight.BOLD, color="#0b0d10" if k == key else TEXT
+                ),
+            )
+            for i, k in enumerate(keys)
+        ]
+        self.camera_tabs.controls = tabs
+        guard = session.manager.guard
+        state = t("AUTORIZADO") if guard.state == cg.AUTHORIZED else t("SIN AUTORIZAR")
+        self.selected_pill.controls = [
+            ft.Container(width=9, height=9, border_radius=5, bgcolor=color),
+            ft.Text(t("Dron {i}", i=index + 1), weight=ft.FontWeight.BOLD),
+            ft.Text(data["mode"] or t("SIN ENLACE"), color=MUTED),
+            ft.Text("ALT " + number(data["alt"], " m"), color=MUTED),
+            ft.Text("VEL " + number(data["speed"], " m/s"), color=MUTED),
+            ft.Text(
+                "BAT " + ("—" if data["battery"] is None else f"{data['battery']}%"), color=MUTED
+            ),
+            ft.Text("SAT " + ("—" if data["sats"] is None else str(data["sats"])), color=MUTED),
+            ft.Text(
+                state, color=OK if guard.state == cg.AUTHORIZED else WARN, weight=ft.FontWeight.BOLD
+            ),
+        ]
+        flying = data["armed"] is True
+        self.flight_button.content = "LAND" if flying else "TAKEOFF"
+        self.flight_button.icon = ft.Icons.ARROW_DOWNWARD if flying else ft.Icons.ARROW_UPWARD
+        style = self.flight_button.style
+        if style is not None:
+            style.bgcolor = WARN if flying else OK
+            style.color = "#2a1700" if flying else "#06210f"
+        self.flight_button.disabled = key in self.pending and not flying
+        self.rtl_button.visible = flying
+        self.mission_button.visible = flying and bool(session.trajectory.points)

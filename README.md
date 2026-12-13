@@ -17,10 +17,17 @@ Set-Location C:\Users\joelm\Development\SafeFlightDesktop\candidate
 git switch main
 uv sync                                  # Python 3.14 + dependencias (grupos dev y build)
 uv run safeflight --self-check
-uv run safeflight
-# Cerrar la ventana individual antes de abrir flota:
-uv run safeflight --fleet
+uv run safeflight                        # mapa, flota de 1 a 6 drones y ☰ configuración
+# Cerrar la ventana anterior antes de abrir la vista clásica de un solo dron:
+uv run safeflight --single
 ```
+
+La pantalla principal tiene tres vistas: el **mapa** con los drones y la cámara
+del dron seleccionado, la **flota** con el vídeo y los datos de cada dron, y
+**☰ Configuración**, con una tarjeta por dron (MAVLink, SYSID, vídeo, conectar)
+y las acciones de toda la flota (cargar un `.plan` repartido entre los drones,
+conectar todos). TAKEOFF abre la autorización del dron si aún no la tiene.
+`--fleet` sigue aceptándose y abre la misma pantalla.
 
 La interfaz está en español e inglés: sigue el idioma del sistema, o `SAFEFLIGHT_LANG=en` / `es` ([detalles](docs/development/desktop.md#idiomas-español-e-inglés)).
 

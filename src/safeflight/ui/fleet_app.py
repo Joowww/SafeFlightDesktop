@@ -31,12 +31,12 @@ from safeflight.supervisor.fleet_adapter import SupervisorFleetAdapter
 from safeflight.supervisor.mission import read_snapshot_file
 from safeflight.supervisor.observation import document_relation, parse_observation
 from safeflight.ui.live_video import LiveVideo
+from safeflight.ui.screen import COLORS, MAX_VEHICLES, ScreenMixin, telemetry, vehicle_color
 
-COLORS = ["#38bdf8", "#c084fc", "#34d399", "#fb923c"]
 _shared_fleet = None
 
 
-class FleetApp:
+class FleetApp(ScreenMixin):
     def __init__(self, page, fleet=None):
         global _shared_fleet
         if fleet is None:
@@ -50,11 +50,12 @@ class FleetApp:
         self.videos, self.images, self.labels = {}, {}, {}
         # RTSP sources use the native player; its slot in each card never moves (ui/LiveVideo.py).
         self.live, self.media_slots, self.image_layers = {}, {}, {}
-        page.title = t("SafeFlight · Flota SITL")
+        buffer = io.BytesIO()
+        Image.new("RGB", (640, 360), "#121e30").save(buffer, "JPEG")
+        self.placeholder = buffer.getvalue()
+        page.title = "SafeFlight"
         i18n.apply_to_page(page)
         page.theme_mode = ft.ThemeMode.DARK
-        page.bgcolor = "#09111f"
-        page.padding = 18
         page.on_disconnect = self.close
         page.on_close = self.close
         if not page.web:
@@ -62,15 +63,6 @@ class FleetApp:
             page.window.on_event = self.window_event
         self.message = ft.Text(
             t("Selecciona un vehículo y conecta su enlace."), color="#93c5fd", selectable=True
-        )
-        self.selector = ft.Dropdown(
-            label=t("Vehículo bajo control manual"),
-            value=fleet.active_id,
-            options=[
-                ft.DropdownOption(key=k, text=s.config.name + " · " + k)
-                for k, s in fleet.vehicles.items()
-            ],
-            on_select=self.select,
         )
         self.active_title = ft.Text(size=21, weight=ft.FontWeight.BOLD)
         self.status = ft.Text(selectable=True, size=12)
@@ -83,14 +75,6 @@ class FleetApp:
             dense=True,
             on_change=lambda e: None,
         )
-        self.ceiling_input = ft.TextField(
-            label=t("Techo relativo validado del ensayo (m; vacío = sin límite acreditado)"),
-            dense=True,
-            on_change=lambda e: None,
-        )
-        self.cards = ft.Row(wrap=True)
-        for i, (key, session) in enumerate(fleet.vehicles.items()):
-            self.add_card(key, session, i)
         self.photo_data, self.photo_images, self.photo_labels = {}, {}, {}
         self.photo_attributions, self.photo_detail_buttons = {}, {}
         self.photo_load_generation = 0
@@ -155,22 +139,6 @@ class FleetApp:
             value="3",
             dense=True,
             on_change=lambda e: None,
-        )
-        self.transport = ft.Dropdown(
-            label=t("Transporte"),
-            options=[ft.DropdownOption("tcp"), ft.DropdownOption("udp")],
-            dense=True,
-        )
-        self.host = ft.TextField(label=t("IP del simulador"), dense=True, on_change=lambda e: None)
-        self.remote_port = ft.TextField(
-            label=t("Puerto del simulador"), dense=True, on_change=lambda e: None
-        )
-        self.local_port = ft.TextField(
-            label=t("Puerto local UDP (0 = automático)"), dense=True, on_change=lambda e: None
-        )
-        self.sysid = ft.TextField(label=t("SYSID esperado"), dense=True, on_change=lambda e: None)
-        self.video = ft.TextField(
-            label=t("Vídeo · sim:etiqueta / rtsp://…"), dense=True, on_change=lambda e: None
         )
         self.supervisor_path = ft.TextField(
             label=t("Archivo de estado del supervisor TFG"), dense=True, on_change=lambda e: None
@@ -339,27 +307,7 @@ class FleetApp:
                 self.observation_details,
             ],
         )
-        self.connect_button = ft.Button(t("Conectar"), on_click=self.connect)
-        self.auth_button = ft.Button(t("Autorizar SITL"), on_click=self.open_auth)
-        self.takeoff_button = ft.Button("TAKEOFF", on_click=lambda e: self.dispatch("TAKEOFF"))
-        self.path_button = ft.Button(t("Ejecutar GUIDED"), on_click=lambda e: self.dispatch("PATH"))
-        flight_controls = ft.Row(
-            wrap=True,
-            controls=[
-                self.takeoff_button,
-                self.path_button,
-                ft.Button("GUIDED", on_click=lambda e: self.dispatch("GUIDED")),
-                ft.Button("ARM", on_click=lambda e: self.dispatch("ARM")),
-                ft.Button("LAND", on_click=lambda e: self.dispatch("LAND")),
-                ft.Button("RTL", on_click=lambda e: self.dispatch("RTL")),
-                ft.TextButton(t("Detener trayectoria"), on_click=self.stop_path),
-            ],
-        )
-        self.normal_buttons = flight_controls.controls[:4]
-        self.emergency_buttons = flight_controls.controls[4:6]
-        for button in self.normal_buttons + self.emergency_buttons:
-            button.disabled = True
-        manual = ft.Row(
+        self.manual_pad = ft.Row(
             wrap=True,
             controls=[
                 ft.TextButton(label, on_click=lambda e, k=key: self.dispatch_manual(k))
@@ -371,127 +319,16 @@ class FleetApp:
                 ]
             ],
         )
-        left = ft.Container(
-            width=370,
-            padding=14,
-            bgcolor="#121e30",
-            border_radius=12,
-            content=ft.Column(
-                scroll=ft.ScrollMode.AUTO,
-                controls=[
-                    self.selector,
-                    self.active_title,
-                    self.status,
-                    self.return_status,
-                    self.speed_status,
-                    ft.Row(
-                        [
-                            self.connect_button,
-                            ft.TextButton(t("Desconectar"), on_click=self.disconnect),
-                        ]
-                    ),
-                    ft.Row([self.auth_button, ft.TextButton(t("Revocar"), on_click=self.revoke)]),
-                    self.altitude,
-                    self.speed_input,
-                    ft.TextButton(t("Aplicar consigna horizontal"), on_click=self.apply_speed),
-                    flight_controls,
-                    ft.Text(t("Manual: pulsos de 250 ms al vehículo seleccionado"), size=11),
-                    manual,
-                    ft.Divider(),
-                    self.draw,
-                    self.waypoints,
-                    ft.Row(
-                        [
-                            ft.Button(t("Asignar trayectoria"), on_click=self.assign_path),
-                            ft.TextButton(t("Vaciar"), on_click=self.clear_path),
-                        ]
-                    ),
-                    ft.Divider(),
-                    ft.Text(t("Conexión y vídeo independientes"), weight=ft.FontWeight.BOLD),
-                    self.transport,
-                    self.host,
-                    self.remote_port,
-                    self.local_port,
-                    self.sysid,
-                    self.video,
-                    self.ceiling_input,
-                    ft.Button(t("Guardar configuración"), on_click=self.save_config),
-                    ft.TextButton(t("Añadir vehículo"), on_click=self.add_vehicle),
-                    ft.Divider(),
-                    ft.TextButton(
-                        t("Ver misión del Supervisor"), on_click=lambda e: self.show_view("mission")
-                    ),
-                    ft.Text(
-                        t(
-                            "La flota solo autoriza simuladores locales verificados. El checklist físico sigue disponible en la vista individual."
-                        ),
-                        size=11,
-                    ),
-                ],
-            ),
-        )
-        self.operation_view = ft.Column(
-            expand=True,
-            controls=[
-                self.cards,
-                ft.Container(
-                    content=self.map,
-                    expand=True,
-                    border_radius=12,
-                    clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
-                ),
-                ft.Text(
-                    t(
-                        "Mapa: Esri World Imagery y proveedores · Colores por vehículo y trayectoria. Los clics editan; ejecutar requiere autorización."
-                    ),
-                    size=11,
-                ),
-            ],
-        )
-        self.viewer_navigation = ft.Row(
-            [
-                ft.TextButton(t("Operación local"), on_click=lambda e: self.show_view("operation")),
-                ft.TextButton(
-                    t("Fotografías virtuales"), on_click=lambda e: self.show_view("photos")
-                ),
-                ft.TextButton(
-                    t("Misión del Supervisor"), on_click=lambda e: self.show_view("mission")
-                ),
-                ft.TextButton(
-                    t("Replay / observación"), on_click=lambda e: self.show_view("observation")
-                ),
-            ]
-        )
-        self.viewer = ft.Column(
-            expand=True,
-            controls=[
-                self.viewer_navigation,
-                self.operation_view,
-                self.photo_view,
-                self.mission_view,
-                self.observation_view,
-            ],
-        )
-        page.add(
-            ft.Column(
-                expand=True,
-                controls=[
-                    ft.Row(
-                        [
-                            ft.Text("SafeFlight", size=30, weight=ft.FontWeight.BOLD),
-                            ft.Text(t("FLOTA · SIMULACIÓN"), color="#5eead4", size=16),
-                        ]
-                    ),
-                    self.message,
-                    self.global_status,
-                    ft.Row(
-                        expand=True,
-                        vertical_alignment=ft.CrossAxisAlignment.START,
-                        controls=[left, self.viewer],
-                    ),
-                ],
-            )
-        )
+        self.build_screen(page)
+        # Flight buttons enabled only by the local guard (refresh); TAKEOFF opens the authorisation.
+        self.normal_buttons = [self.mission_button]
+        self.emergency_buttons = [self.rtl_button]
+        for button in self.normal_buttons + self.emergency_buttons:
+            button.disabled = True
+        services = getattr(page, "services", None)
+        if services is not None:
+            self.file_picker = ft.FilePicker()
+            services.append(self.file_picker)
         self.load_selected()
         for key, session in fleet.vehicles.items():
             if session.config.video_source.startswith(("rtsp://", "rtsps://")):
@@ -501,44 +338,18 @@ class FleetApp:
         page.run_task(self.watch_exchange)
         page.run_task(self.watch_observation)
 
-    def add_card(self, key, session, index):
-        buffer = io.BytesIO()
-        Image.new("RGB", (640, 360), "#121e30").save(buffer, "JPEG")
-        self.placeholder = buffer.getvalue()
-        label = ft.Text(key, color=COLORS[index % len(COLORS)], size=12, selectable=True)
-        self.labels[key] = label
+    def make_media_slot(self, key):
+        self.labels[key] = ft.Text(key, color="#9aa4b2", size=11, selectable=True)
         self.images[key] = ft.Image(
             src=self.placeholder,
-            width=300,
-            height=169,
-            fit=ft.BoxFit.CONTAIN,
+            expand=True,
+            fit=ft.BoxFit.COVER,
             semantics_label=t("Vídeo ") + key,
         )
         self.image_layers[key] = ft.Container(content=self.images[key], bgcolor="black")
         self.media_slots[key] = ft.Stack(
-            width=300, height=169, fit=ft.StackFit.EXPAND, controls=[self.image_layers[key]]
+            expand=True, fit=ft.StackFit.EXPAND, controls=[self.image_layers[key]]
         )
-        self.cards.controls.append(
-            ft.Container(
-                padding=8,
-                border_radius=10,
-                bgcolor="#121e30",
-                content=ft.Column(
-                    tight=True,
-                    controls=[
-                        ft.TextButton(
-                            session.config.name + " · " + key,
-                            on_click=lambda e, k=key: self.select_id(k),
-                        ),
-                        self.media_slots[key],
-                        label,
-                    ],
-                ),
-            )
-        )
-        # RTSP players are created once the card is on the page (see __init__).
-        if not session.config.video_source.startswith(("rtsp://", "rtsps://")):
-            self.attach_video(key, session.config.video_source)
 
     def attach_video(self, key, source):
         """'sim:' sources are drawn by FleetVideo; RTSP sources use the native player.
@@ -633,13 +444,6 @@ class FleetApp:
                 )
             )
 
-    def show_view(self, name):
-        self.operation_view.visible = name == "operation"
-        self.photo_view.visible = name == "photos"
-        self.mission_view.visible = name == "mission"
-        self.observation_view.visible = name == "observation"
-        self.page.update()
-
     def render_photos(self, reason=None):
         reason = reason or t("Imagen no disponible")
         for key, session in self.fleet.vehicles.items():
@@ -709,26 +513,13 @@ class FleetApp:
     def load_selected(self):
         s = self.selected()
         c = s.config
-        self.selector.value = c.vehicle_id
         self.active_title.value = c.name + f" · SYSID {c.system_id}"
-        self.transport.value, self.host.value = c.endpoint.transport, c.endpoint.host
-        self.remote_port.value, self.local_port.value = (
-            str(c.endpoint.port),
-            str(c.endpoint.local_port),
-        )
-        self.sysid.value, self.video.value = str(c.system_id), c.video_source
-        self.ceiling_input.value = (
-            str(c.validated_ceiling_m) if c.validated_ceiling_m is not None else ""
-        )
         self.speed_input.value = str(
             s.manager.requested_speed_mps if s.manager.link else c.requested_speed_mps
         )
         self.waypoints.value = "\n".join(
             f"{p.x:.7f}, {p.y:.7f}, {p.z:g}" for p in s.trajectory.points
         )
-
-    def select(self, e):
-        self.select_id(e.control.value)
 
     def select_id(self, key):
         self.fleet.select(key)
@@ -962,37 +753,10 @@ class FleetApp:
         except Exception as exc:
             self.show(exc)
 
-    def save_config(self, e):
+    def add_vehicle(self, e=None):
         try:
-            s = self.selected()
-            if s.busy or (s.manager.link and s.manager.link.is_connected):
-                raise ValueError(t("Desconecta este vehículo antes de editar su conexión"))
-            config = replace(
-                s.config,
-                system_id=int(self.sysid.value),
-                endpoint=Endpoint(
-                    self.transport.value or "tcp",
-                    self.host.value,
-                    int(self.remote_port.value),
-                    int(self.local_port.value),
-                ),
-                video_source=self.video.value.strip(),
-                requested_speed_mps=float(self.speed_input.value),
-                validated_ceiling_m=float(self.ceiling_input.value)
-                if self.ceiling_input.value.strip()
-                else None,
-            )
-            self.fleet.configure(config)
-            self.render_photos()
-            self.attach_video(config.vehicle_id, config.video_source)
-            self.fleet.save()
-            self.load_selected()
-            self.show(t("Configuración guardada: ") + config.vehicle_id)
-        except Exception as exc:
-            self.show(exc)
-
-    def add_vehicle(self, e):
-        try:
+            if len(self.fleet.vehicles) >= MAX_VEHICLES:
+                raise ValueError(t("Máximo {max} drones", max=MAX_VEHICLES))
             i = 1
             while f"drone_{i:02d}" in self.fleet.vehicles:
                 i += 1
@@ -1004,11 +768,14 @@ class FleetApp:
                 f"sim:drone_{i:02d}",
             )
             self.fleet.add(config)
-            self.add_card(config.vehicle_id, self.fleet.vehicles[config.vehicle_id], i - 1)
+            self.add_slot(config.vehicle_id, self.fleet.vehicles[config.vehicle_id])
             self.add_photo_card(config.vehicle_id, self.fleet.vehicles[config.vehicle_id])
-            self.selector.options.append(ft.DropdownOption(key=config.vehicle_id, text=config.name))
             self.fleet.save()
             self.select_id(config.vehicle_id)
+            self.render_cards()
+            self.setup_layer.visible = True
+            self.layout_screen()
+            self.page.update()
         except Exception as exc:
             self.show(exc)
 
@@ -1520,7 +1287,7 @@ class FleetApp:
             try:
                 markers, paths = [], []
                 for i, (key, s) in enumerate(self.fleet.vehicles.items()):
-                    color = COLORS[i % len(COLORS)]
+                    color = vehicle_color(i)
                     snap = s.manager.snapshot()
                     tc = s.manager.trajectory_controller
                     progress = tc.get_status() if tc else {}
@@ -1606,23 +1373,8 @@ class FleetApp:
                             )
                             is not None
                         ):
-                            markers.append(
-                                fm.Marker(
-                                    coordinates=fm.MapLatitudeLongitude(loc.lat, loc.lon),
-                                    width=130,
-                                    height=45,
-                                    content=ft.Container(
-                                        bgcolor=color,
-                                        border_radius=6,
-                                        padding=5,
-                                        content=ft.Text(
-                                            s.config.name,
-                                            color="#09111f",
-                                            weight=ft.FontWeight.BOLD,
-                                        ),
-                                    ),
-                                )
-                            )
+                            data = telemetry(s) | {"position": (loc.lat, loc.lon)}
+                            markers.append(self.marker(i, key, data))
                     points = [fm.MapLatitudeLongitude(p.x, p.y) for p in s.trajectory.points]
                     if points:
                         paths.append(
@@ -1719,8 +1471,7 @@ class FleetApp:
                 self.status.value = s.manager.guard.status_text() + (
                     "\n" + s.fault if s.fault else ""
                 )
-                self.connect_button.disabled = s.busy
-                self.auth_button.disabled = not bool(s.manager.identity) or s.busy
+                self.render_screen()
                 authorized = s.manager.guard.state == cg.AUTHORIZED and not (
                     s.manager.guard.session and s.manager.guard.session.recovery_only
                 )

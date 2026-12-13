@@ -1,4 +1,4 @@
-"""python -m safeflight [--fleet | --self-check]"""
+"""python -m safeflight [--single | --self-check]"""
 
 import sys
 

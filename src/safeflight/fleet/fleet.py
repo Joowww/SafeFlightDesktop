@@ -111,6 +111,18 @@ class Fleet:
             self.vehicles[config.vehicle_id] = VehicleSession(config)
             self.active_id = self.active_id or config.vehicle_id
 
+    def remove(self, vehicle_id):
+        with self.lock:
+            session = self.vehicles[vehicle_id]
+            if len(self.vehicles) == 1:
+                raise ValueError(t("La flota necesita al menos un vehículo"))
+            if session.busy or (session.manager.link and session.manager.link.is_connected):
+                raise ValueError(t("Desconecta este vehículo antes de quitarlo"))
+            del self.vehicles[vehicle_id]
+            if self.active_id == vehicle_id:
+                self.active_id = next(iter(self.vehicles))
+        self.log(vehicle_id, "REMOVE", "Vehículo quitado de la flota")
+
     def select(self, vehicle_id):
         with self.lock:
             selected = self.vehicles[vehicle_id]

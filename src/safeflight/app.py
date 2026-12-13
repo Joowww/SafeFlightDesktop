@@ -3292,7 +3292,7 @@ def run_self_check() -> int:
 
 
 def run():
-    """Command-line entry point: ``safeflight`` / ``python -m safeflight`` [--fleet | --self-check]."""
+    """Command-line entry point: ``safeflight`` / ``python -m safeflight`` [--single | --self-check]."""
     if "--self-check" in sys.argv:
         sys.exit(run_self_check())
     start_session_log()
@@ -3301,12 +3301,12 @@ def run():
     from safeflight.config.native_lifetime import bind_frontend_lifetime
 
     bind_frontend_lifetime()
-    if "--fleet" in sys.argv:
+    if "--single" in sys.argv:
+        ft.run(main)
+    else:
         from safeflight.ui.fleet_app import main as fleet_main
 
         ft.run(fleet_main)
-    else:
-        ft.run(main)
 
 
 if __name__ == "__main__":

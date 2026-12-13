@@ -1,7 +1,7 @@
 # SafeFlight: dependencies for uv (https://docs.astral.sh/uv/).
 #
 #   uv sync                      runtime + dev + build (default groups) into .venv
-#   uv run safeflight            run the app (--fleet, --self-check)
+#   uv run safeflight            run the app (--single, --self-check)
 #   uv run python build.py       test and package
 #
 # uv.lock pins every transitive version for Windows, macOS and Linux.
