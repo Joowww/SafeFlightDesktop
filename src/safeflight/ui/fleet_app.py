@@ -20,7 +20,7 @@ from PIL import Image
 
 from safeflight import i18n
 from safeflight.camera.virtual_photo_album import read_photo_report
-from safeflight.config.connection_profiles import redact_url
+from safeflight.config.connection_profiles import ProfileStore, redact_url
 from safeflight.config.map_view import MapFollower, MapViewStore, vehicle_position
 from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.fleet.fleet_video import FleetVideo
@@ -32,6 +32,7 @@ from safeflight.supervisor.exchange import ExchangeReader
 from safeflight.supervisor.fleet_adapter import SupervisorFleetAdapter
 from safeflight.supervisor.mission import read_snapshot_file
 from safeflight.supervisor.observation import document_relation, parse_observation
+from safeflight.ui.connection_profiles_panel import ConnectionProfilesPanel
 from safeflight.ui.live_video import LiveVideo
 from safeflight.ui.screen import (
     ACCENT,
@@ -371,6 +372,14 @@ class FleetApp(ScreenMixin):
             label="{value} m",
             on_change=lambda e: self.slider_to_field(self.altitude, e.control.value, 0),
         )
+        # Connection profiles (MK32 hotspot, 5G, custom) for the real drone, as in --single.
+        self.profile_store = ProfileStore().load()
+        self.profiles_panel = ConnectionProfilesPanel(
+            store=self.profile_store,
+            on_saved=self.profile_saved,
+            on_message=lambda message, error: self.show(message),
+            on_update=lambda: self.page.update(),
+        )
         self.build_screen(page)
         overlay = getattr(page, "overlay", None)
         if overlay is not None:
@@ -606,6 +615,10 @@ class FleetApp(ScreenMixin):
             if slider.min <= value <= slider.max:
                 slider.value = value
                 self._update_control(slider)
+
+    def profile_saved(self, profile):
+        self.show(t("Perfil '{name}' guardado y seleccionado.", name=profile.name))
+        self.render_cards()
 
     def slider_to_field(self, field, value, digits):
         field.value = f"{value:.{digits}f}"

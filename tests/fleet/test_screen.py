@@ -290,3 +290,24 @@ def test_flight_time_runs_while_armed_and_restarts_after_landing(monkeypatch):
     assert ui.with_flight_time("drone_01", {"armed": None})["flight_time"] == 75.0  # link silent
     ui.with_flight_time("drone_01", {"armed": False})
     assert ui.with_flight_time("drone_01", {"armed": True})["flight_time"] == 0.0
+
+
+def test_a_real_drone_takes_mavlink_and_video_from_the_chosen_profile(tmp_path):
+    from types import SimpleNamespace
+
+    from safeflight.config.connection_profiles import ProfileStore
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.profile_store = ProfileStore(config_dir=tmp_path, environ={}).load()
+    ui.page = SimpleNamespace(update=lambda: None)
+    fields = {k: SimpleNamespace(value="") for k in ("profile", "mavlink", "video")}
+    ui.card_fields = {"drone_01": fields}
+    fields["profile"].value = "mk32-hotspot"
+    ui.choose_profile("drone_01")
+    mk32 = ui.profile_store.get("mk32-hotspot")
+    assert fields["mavlink"].value == mk32.mavlink_connection_string()
+    assert fields["video"].value == mk32.video.rtsp_url
+    fields["profile"].value = "no-existe"
+    ui.choose_profile("drone_01")  # unknown profile: nothing changes
+    assert fields["mavlink"].value == mk32.mavlink_connection_string()

@@ -214,6 +214,8 @@ class ScreenMixin:
     load_selected: Any
     make_media_slot: Any
     manual_pad: Any
+    profiles_panel: Any
+    profile_store: Any
     clear_map_view: Any
     save_map_view: Any
     toggle_follow: Any
@@ -456,6 +458,7 @@ class ScreenMixin:
                 self.fleet_layer,
                 self.map_controls,
                 self.setup_layer,
+                self.profiles_panel.container,
             ],
         )
         page.padding = 0
@@ -778,6 +781,27 @@ class ScreenMixin:
             on_select=lambda e, k=key: self.change_kind(k),
         )
         fields["kind"] = kind
+        profiles = self.profile_store.profiles
+        fields["profile"] = ft.Dropdown(
+            label=t("Perfil de conexión"),
+            width=300,
+            dense=True,
+            disabled=connected,
+            visible=c.real,
+            value=next(
+                (p.id for p in profiles if p.mavlink_connection_string() == c.link),
+                None,
+            ),
+            options=[ft.DropdownOption(key=p.id, text=p.name) for p in profiles],
+            on_select=lambda e, k=key: self.choose_profile(k),
+        )
+        fields["edit_profiles"] = ft.TextButton(
+            t("Editar perfiles…"),
+            visible=c.real,
+            on_click=lambda e, k=key: self.profiles_panel.open(
+                self.card_fields[k]["profile"].value
+            ),
+        )
         fields["camera"] = ft.Switch(
             label=t("Cámara virtual (ortofoto)"),
             value=c.video_source.startswith("nadir:"),
@@ -827,6 +851,7 @@ class ScreenMixin:
                         spacing=8,
                         controls=[
                             kind,
+                            ft.Row([fields["profile"], fields["edit_profiles"]], wrap=True),
                             ft.Row([fields["mavlink"], fields["local"], fields["sysid"]]),
                             ft.Row([fields["video"], fields["ceiling"]]),
                             fields["camera"],
@@ -1047,6 +1072,27 @@ class ScreenMixin:
             fields["video"].value = f"sim:{key}"
         fields["camera"].value, fields["camera"].disabled = False, real
         fields["local"].disabled = real
+        fields["profile"].visible = fields["edit_profiles"].visible = real
+        if real:
+            fields["profile"].value = next(
+                (
+                    p.id
+                    for p in self.profile_store.profiles
+                    if p.mavlink_connection_string() == fields["mavlink"].value
+                ),
+                None,
+            )
+        self.page.update()
+
+    def choose_profile(self, key):
+        """Real drone: MAVLink and video come from the chosen connection profile."""
+        fields = self.card_fields[key]
+        profile = self.profile_store.get(fields["profile"].value)
+        if profile is None:
+            return
+        fields["mavlink"].value = profile.mavlink_connection_string()
+        video = profile.video
+        fields["video"].value = video.rtsp_url if video.mode == "rtsp" else ""
         self.page.update()
 
     def toggle_virtual_camera(self, key):
