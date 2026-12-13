@@ -17,6 +17,7 @@ from dataclasses import replace
 from typing import Any
 
 import flet as ft
+import flet.canvas as cv
 import flet_charts as fch
 import flet_map as fm
 
@@ -28,6 +29,8 @@ from safeflight.mission import mission_plan as mplan
 from safeflight.mission import sitl_result as sitl
 from safeflight.safety import command_guard as cg
 from safeflight.safety import sitl_trust
+from safeflight.video import ar_overlay
+from safeflight.video import ar_projection as arp
 
 BG, PANEL, PANEL2, LINE = "#0e1116", "#161b22", "#1d232c", "#2a323d"
 TEXT, MUTED = "#e6e9ee", "#9aa4b2"
@@ -301,6 +304,12 @@ class ScreenMixin:
         self.camera_chips = ft.Row(spacing=6, wrap=True)
         self.camera_label = ft.Text(size=11, weight=ft.FontWeight.BOLD)
         self.camera_frame = ft.Container(border_radius=16, border=ft.Border.all(1, LINE))
+        # AR over the camera: Home and trajectory points (video/ar_overlay.py).
+        self.ar_camera, _ = arp.load_camera()
+        self.ar_size = (0.0, 0.0)
+        self.ar_canvas = cv.Canvas(
+            shapes=[], visible=False, expand=True, on_resize=self.ar_resized, resize_interval=100
+        )
         self.video_diag = ft.Text(size=11, color=TEXT, selectable=True)
         self.video_diag_panel = ft.Container(
             left=10,
@@ -315,6 +324,7 @@ class ScreenMixin:
         self.camera_overlay = ft.Stack(
             controls=[
                 self.camera_frame,
+                ft.Container(left=0, top=0, right=0, bottom=0, content=self.ar_canvas),
                 ft.Container(
                     left=10,
                     top=10,
@@ -1333,6 +1343,15 @@ class ScreenMixin:
         start = since.get(key)
         return data | {"flight_time": None if start is None else time.monotonic() - start}
 
+    def ar_resized(self, e):
+        self.ar_size = (float(e.width), float(e.height))
+
+    def toggle_ar(self, e=None):
+        self.ar_canvas.visible = not self.ar_canvas.visible
+        if not self.ar_canvas.visible:
+            self.ar_canvas.shapes = []
+        self.page.update()
+
     def toggle_video_diag(self, e=None):
         self.video_diag_panel.visible = not self.video_diag_panel.visible
         self.page.update()
@@ -1540,7 +1559,25 @@ class ScreenMixin:
                 on_click=self.toggle_video_diag,
                 content=ft.Text(t("Diagnóstico"), size=11, weight=ft.FontWeight.BOLD),
             ),
+            ft.Container(
+                bgcolor=ACCENT if self.ar_canvas.visible else "#8C000000",
+                border_radius=6,
+                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                on_click=self.toggle_ar,
+                tooltip=t("Mostrar Home y puntos de misión sobre el vídeo"),
+                content=ft.Text("AR", size=11, weight=ft.FontWeight.BOLD),
+            ),
         ]
+        if self.ar_canvas.visible:
+            vehicle = session.manager.link.vehicle if session.manager.link else None
+            self.ar_canvas.shapes = ar_overlay.shapes(
+                vehicle,
+                session.manager.home_location,
+                session.trajectory.points,
+                self.ar_camera,
+                self.ar_size,
+                session.manager.gps_position_age_s(),
+            )
         if self.video_diag_panel.visible:
             self.video_diag.value = "\n".join(self.video_diagnostics(key))
         tabs: list[ft.Control] = [

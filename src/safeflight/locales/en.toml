@@ -368,6 +368,7 @@
 "Modo {mode} no admitido para armar" = "Mode {mode} not allowed for arming"
 "Modo {name} no permitido" = "Mode {name} not allowed"
 "Modo {name} sin identificador MAVLink" = "Mode {name} has no MAVLink identifier"
+"Mostrar Home y puntos de misión sobre el vídeo" = "Show Home and mission points over the video"
 "Mostrar Home y puntos de misión sobre el vídeo. {describe}." = "Show Home and mission points over the video. {describe}."
 "Mostrar u ocultar controles" = "Show or hide controls"
 "Mostrar u ocultar telemetría" = "Show or hide telemetry"
