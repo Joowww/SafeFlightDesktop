@@ -11,6 +11,8 @@ Vehicle N is container safeflight-sitl-N with SYSID N, MAVLink TCP on 127.0.0.1:
 (what fleet mode expects by default) and 127.0.0.1:(5752+10N). Only vehicle 1 also sends
 UDP to 14560 (profile "SITL / SIMULACIÓN"). The image is built by the first "up".
 Every start wipes the stored parameters and mission; SITL_KEEP_EEPROM=1 keeps them.
+HOME_LOC=lat,lon,alt,heading starts vehicle 1 there, each next one 10 m further east; the
+virtual camera needs a home in Catalonia (ICGC orthophoto).
 """
 
 import argparse

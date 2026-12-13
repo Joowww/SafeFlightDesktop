@@ -27,3 +27,4 @@ services:
       MAVLINK_HOST: host.docker.internal
       MAVLINK_PORT: "${MAVLINK_PORT:-}"
       SITL_KEEP_EEPROM: "${SITL_KEEP_EEPROM:-0}"   # 1: keep parameters/mission across restarts
+      HOME_LOC: "${HOME_LOC:-}"   # lat,lon,alt,heading; empty: ArduPilot's field in Canberra

@@ -13,8 +13,10 @@ case "$N" in '' | *[!0-9]*) echo "SITL_INSTANCE must be 1-254" >&2; exit 2 ;; es
 HOST=${MAVLINK_HOST:-host.docker.internal}
 if [ "$N" -eq 1 ]; then PORT=${MAVLINK_PORT:-14560}; else PORT=${MAVLINK_PORT:-}; fi
 SPEEDUP=${SPEEDUP:-1}
-# ArduPilot's default test field (Canberra); each instance 10 m further east.
-HOME_LOC=${HOME_LOC:-$(awk -v n="$N" 'BEGIN { printf "-35.3632621,%.7f,584,0", 149.1652374 + (n - 1) * 0.00011 }')}
+# HOME_LOC=lat,lon,alt,heading (default ArduPilot's test field in Canberra); each instance
+# 10 m further east.
+BASE=${HOME_LOC:-"-35.3632621,149.1652374,584,0"}
+HOME_LOC=$(echo "$BASE" | awk -F, -v n="$N" '{ printf "%s,%.7f,%s,%s", $1, $2 + (n - 1) * 10 / (111320 * cos($1 * 3.14159265 / 180)), $3, $4 }')
 
 # Identity: MAV_SYSID is the 4.7 name (SYSID_THISMAV no longer exists).
 printf 'MAV_SYSID %s\n' "$N" > /tmp/instance.parm
