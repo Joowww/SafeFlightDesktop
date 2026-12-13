@@ -74,3 +74,40 @@ def test_a_plan_that_does_not_fit_leaves_every_trajectory_as_it_was(tmp_path):
     ui.apply_plan(copter_plan())
     assert len(fleet.vehicles["drone_01"].trajectory.points) == 2
     assert "2" in ui.plan_label.value
+
+
+def real_drone(vehicle_id="drone_03", system_id=3, link="udpin:0.0.0.0:14550"):
+    from safeflight.fleet.fleet import VehicleConfig
+
+    return VehicleConfig(vehicle_id, "Dron real", system_id, Endpoint(port=15790), "", link=link)
+
+
+def test_only_one_real_drone_and_its_link_must_be_a_mavlink_string(tmp_path):
+    fleet = Fleet(default_configs(), log_dir=tmp_path)
+    fleet.add(real_drone())
+    with pytest.raises(ValueError):
+        fleet.add(real_drone("drone_04", 4))
+    with pytest.raises(ValueError):
+        real_drone("drone_05", 5, "COM3").validate()
+
+
+def test_the_real_drone_link_survives_save_and_load(tmp_path):
+    fleet = Fleet(default_configs(), log_dir=tmp_path)
+    fleet.add(real_drone())
+    fleet.save(tmp_path / "fleet.json")
+    loaded = Fleet.load(tmp_path / "fleet.json", log_dir=tmp_path)
+    assert loaded.vehicles["drone_03"].config.link == "udpin:0.0.0.0:14550"
+    assert loaded.vehicles["drone_03"].config.real
+    assert not loaded.vehicles["drone_01"].config.real
+
+
+def test_a_real_drone_gets_the_physical_checklist_never_a_simulation_session(tmp_path):
+    fleet = Fleet([real_drone()], log_dir=tmp_path)
+    guard = fleet.vehicles["drone_03"].manager.guard
+    calls = []
+    guard.authorize = lambda *a, **k: calls.append("physical") or "ok"
+    guard.authorize_simulation = lambda *a, **k: calls.append("simulation") or "ok"
+    fleet.flight_reason = lambda *a: ""
+    session = fleet.vehicles["drone_03"]
+    assert fleet.authorize("drone_03", session.connection_id, [True] * 5, "3") == "ok"
+    assert calls == ["physical"]

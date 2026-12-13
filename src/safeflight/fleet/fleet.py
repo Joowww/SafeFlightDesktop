@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from safeflight.config.app_paths import user_config_dir, user_log_dir
+from safeflight.config.connection_profiles import parse_connection_string
 from safeflight.i18n import t
 from safeflight.link.drone_manager import DroneManager
 from safeflight.link.isolated_connection import Endpoint, IsolatedConnection
@@ -31,6 +32,12 @@ class VehicleConfig:
     video_source: str = "sim:drone"
     requested_speed_mps: float = 1.0
     validated_ceiling_m: float | None = None
+    # MAVLink connection string of a real drone (e.g. through the MK32 hotspot); empty = SITL.
+    link: str = ""
+
+    @property
+    def real(self):
+        return bool(self.link)
 
     def validate(self):
         if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", self.vehicle_id):
@@ -38,6 +45,8 @@ class VehicleConfig:
         if not self.name.strip() or not 1 <= self.system_id <= 254:
             raise ValueError(t("Nombre y SYSID 1–254 obligatorios"))
         self.endpoint.validate()
+        if self.link and parse_connection_string(self.link) is None:
+            raise ValueError(t("MAVLink del dron real: usa udpin:0.0.0.0:14550, udp:… o tcp:…"))
         if not math.isfinite(self.requested_speed_mps) or not 0.1 <= self.requested_speed_mps <= 5:
             raise ValueError(t("Velocidad solicitada 0.1–5 m/s"))
         if self.validated_ceiling_m is not None and (
@@ -94,6 +103,7 @@ class Fleet:
         with self.lock:
             if config.vehicle_id in self.vehicles:
                 raise ValueError(t("Identificador duplicado"))
+            self._one_real_drone(config)
             for s in self.vehicles.values():
                 if s.config.system_id == config.system_id:
                     self._fault(s, t("SYSID duplicado en el registro"))
@@ -140,6 +150,7 @@ class Fleet:
             session = self.vehicles[config.vehicle_id]
             if session.busy or (session.manager.link and session.manager.link.is_connected):
                 raise ValueError(t("Desconecta este vehículo antes de editar su conexión"))
+            self._one_real_drone(config)
             for other in self.vehicles.values():
                 if other is session:
                     continue
@@ -153,6 +164,27 @@ class Fleet:
                 ):
                     raise ValueError(t("Cada vehículo requiere un destino y socket exclusivos"))
             session.config = config
+
+    def _one_real_drone(self, config):
+        # A real drone is flown alone with its physical checklist, as in the single view.
+        if config.real and any(
+            s.config.real for k, s in self.vehicles.items() if k != config.vehicle_id
+        ):
+            raise ValueError(t("Solo puede haber un dron real en la flota"))
+
+    def _connect_real(self, session):
+        manager = DroneManager()
+        session.manager, session.connection_id = manager, uuid.uuid4().hex
+        manager.guard._log = lambda text: self.log(session.config.vehicle_id, "COMMAND", text)
+        manager.guard.flight_check = lambda kind, mode: self.flight_reason(session, kind, mode)
+        manager.guard.validated_altitude_limit_m = session.config.validated_ceiling_m
+        ok = manager.setup_drone(
+            connection_string=session.config.link, heartbeat_timeout=30, connect_timeout=90
+        )
+        if ok:
+            manager.set_speed(session.config.requested_speed_mps)
+        self.log(session.config.vehicle_id, "CONNECT", dict(ok=ok, link=session.config.link))
+        return ok
 
     def _fault(self, session, reason):
         session.stop_event.set()
@@ -169,6 +201,11 @@ class Fleet:
             session.busy = True
             session.stop_event = threading.Event()
             session.fault = ""
+            if session.config.real:
+                try:
+                    return self._connect_real(session)
+                finally:
+                    session.busy = False
             token = uuid.uuid4().hex
             manager = DroneManager()
             session.manager, session.connection_id = manager, token
@@ -241,13 +278,15 @@ class Fleet:
         session = self.vehicles[vehicle_id]
         if session.connection_id != connection_id or session.busy:
             return cg.Decision(False, t("La conexión cambió; vuelve a abrir la autorización"))
-        # Fleet is SITL-only. The legacy physical checklist remains in the single-drone UI.
         if len(confirmations) != 5:
             return cg.Decision(False, t("Se requieren las cinco confirmaciones SITL"))
         if not recovery_only:
             reason = self.flight_reason(session, "NEW_FLIGHT", None)
             if reason:
                 return cg.Decision(False, reason)
+        if session.config.real:
+            # Physical checklist of the single view; never a simulation authorisation.
+            return session.manager.guard.authorize(confirmations, typed_system_id)
         decision = session.manager.guard.authorize_simulation(
             confirmations, typed_system_id, recovery_only=recovery_only
         )
@@ -292,7 +331,7 @@ class Fleet:
                 session.manager.tick()
                 link = session.manager.link
                 if (
-                    link
+                    isinstance(link, IsolatedConnection)
                     and not link.fault
                     and link.heartbeat_inhibited
                     and session.manager.snapshot().armed is False
@@ -398,6 +437,7 @@ class Fleet:
                 raw["video_source"],
                 raw.get("requested_speed_mps", 1.0),
                 raw.get("validated_ceiling_m"),
+                raw.get("link", ""),
             )
             fleet.add(config)
             fleet.set_trajectory(

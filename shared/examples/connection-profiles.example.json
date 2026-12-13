@@ -129,6 +129,38 @@
       "diagnostics": {
         "verbose_logging": false
       }
+    },
+    {
+      "id": "mk32-hotspot",
+      "name": "MANDO SIYI MK32 (HOTSPOT)",
+      "kind": "custom",
+      "builtin": true,
+      "notes": "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y recibe el MAVLink del dron igual que la app del mando. Puerto PROVISIONAL: comprobar en el MK32 a qué IP y puerto envía el MAVLink. El vídeo por 5G es opcional.",
+      "mavlink": {
+        "transport": "udp_listen",
+        "local_host": "0.0.0.0",
+        "local_port": 14550,
+        "remote_host": "",
+        "remote_port": 14550,
+        "serial_device": "",
+        "baud_rate": 57600,
+        "connection_string": ""
+      },
+      "video": {
+        "mode": "rtsp",
+        "rtsp_url": "rtsp://192.168.144.30:8554/raspicam",
+        "rtsp_transport": "tcp"
+      },
+      "timeouts": {
+        "connect_timeout_s": 90.0,
+        "heartbeat_timeout_s": 30.0,
+        "telemetry_stale_s": 3.0,
+        "video_stale_s": 2.0,
+        "video_reconnect_interval_s": 1.0
+      },
+      "diagnostics": {
+        "verbose_logging": false
+      }
     }
   ]
 }

@@ -17,6 +17,7 @@ from typing import Any
 import flet as ft
 import flet_map as fm
 
+from safeflight.config.connection_profiles import builtin_default
 from safeflight.i18n import t
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
@@ -32,6 +33,13 @@ MAX_VEHICLES = 6
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
 PAD, HEADER, GAP = 20, 52, 14
 DEFAULT_SIZE = (1366, 768)
+SITL, REAL = "sitl", "real"
+
+
+def mk32_link():
+    """MAVLink of the MK32 hotspot profile (PROVISIONAL port, see connection_profiles)."""
+    profile = builtin_default("mk32-hotspot")
+    return profile.mavlink_connection_string() if profile else ""
 
 
 def vehicle_color(index):
@@ -627,8 +635,10 @@ class ScreenMixin:
         color = vehicle_color(index)
         connected = bool(session.manager.link and session.manager.link.is_connected)
         c = session.config
-        fields = dict(
-            mavlink=field("MAVLink", endpoint_text(c.endpoint), expand=14, disabled=connected),
+        fields: dict[str, Any] = dict(
+            mavlink=field(
+                "MAVLink", c.link or endpoint_text(c.endpoint), expand=14, disabled=connected
+            ),
             sysid=field("SYSID", str(c.system_id), expand=10, disabled=connected),
             video=field(t("Vídeo"), c.video_source, expand=14, disabled=connected),
             ceiling=field(
@@ -638,6 +648,19 @@ class ScreenMixin:
                 disabled=connected,
             ),
         )
+        kind = ft.Dropdown(
+            label=t("Tipo"),
+            width=300,
+            value=REAL if c.real else SITL,
+            dense=True,
+            disabled=connected,
+            options=[
+                ft.DropdownOption(key=SITL, text=t("Simulador (SITL)")),
+                ft.DropdownOption(key=REAL, text=t("Dron real · mando MK32")),
+            ],
+            on_select=lambda e, k=key: self.change_kind(k),
+        )
+        fields["kind"] = kind
         self.card_fields[key] = fields
         self.card_heartbeats[key] = ft.Text(size=13, color=MUTED)
         self.card_buttons[key] = button(
@@ -680,6 +703,7 @@ class ScreenMixin:
                         expand=True,
                         spacing=8,
                         controls=[
+                            kind,
                             ft.Row([fields["mavlink"], fields["sysid"]]),
                             ft.Row([fields["video"], fields["ceiling"]]),
                             self.card_heartbeats[key],
@@ -868,13 +892,29 @@ class ScreenMixin:
         if not fields:
             return session.config
         ceiling = fields["ceiling"].value.strip()
+        real = fields["kind"].value == REAL
+        mavlink = fields["mavlink"].value.strip()
         return replace(
             session.config,
-            endpoint=parse_endpoint(fields["mavlink"].value, session.config.endpoint),
+            link=mavlink if real else "",
+            endpoint=session.config.endpoint
+            if real
+            else parse_endpoint(mavlink, session.config.endpoint),
             system_id=int(fields["sysid"].value),
             video_source=fields["video"].value.strip(),
             validated_ceiling_m=float(ceiling) if ceiling else None,
         )
+
+    def change_kind(self, key):
+        fields = self.card_fields[key]
+        session = self.fleet.vehicles[key]
+        if fields["kind"].value == REAL:
+            fields["mavlink"].value = session.config.link or mk32_link()
+            fields["video"].value = ""
+        else:
+            fields["mavlink"].value = endpoint_text(session.config.endpoint)
+            fields["video"].value = f"sim:{key}"
+        self.page.update()
 
     async def toggle_connection(self, key):
         session = self.fleet.vehicles[key]
@@ -1094,7 +1134,9 @@ class ScreenMixin:
             with_video += bool(data["fresh"] and video)
             if self.view == "fleet":
                 self.tile_data[key].controls = self.tile_rows(data, session)
-                self.tile_names[key].value = t("Dron {i}", i=index + 1)
+                self.tile_names[key].value = t("Dron {i}", i=index + 1) + (
+                    t(" · REAL") if session.config.real else ""
+                )
                 self.tile_borders[key].border = ft.Border.all(
                     2, vehicle_color(index) if data["fresh"] else LINE
                 )
@@ -1136,7 +1178,13 @@ class ScreenMixin:
         self.camera_label.value = (
             t("DRON {i}", i=index + 1)
             + " · "
-            + (t("SIMULADO") if session.config.video_source.startswith("sim:") else t("VÍDEO"))
+            + (
+                t("DRON REAL")
+                if session.config.real
+                else t("SIMULADO")
+                if session.config.video_source.startswith("sim:")
+                else t("VÍDEO")
+            )
         )
         self.camera_chips.controls = self.chips(data)
         tabs: list[ft.Control] = [

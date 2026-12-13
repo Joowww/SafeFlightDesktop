@@ -381,7 +381,8 @@ class FleetApp(ScreenMixin):
             self.images[key].src = self.placeholder
             image_layer.visible = True
             self._update_control(image_layer)
-            self.videos[key] = FleetVideo(key, source).start()
+            if source:  # a real drone without a camera shows no picture, never a synthetic one
+                self.videos[key] = FleetVideo(key, source).start()
 
     @staticmethod
     def _update_control(control):
@@ -562,8 +563,15 @@ class FleetApp(ScreenMixin):
     def open_auth(self, e):
         s = self.selected()
         key, token = s.config.vehicle_id, s.connection_id
-        recovery = s.manager.snapshot().armed is True
-        checks = [
+        recovery = s.manager.snapshot().armed is True and not s.config.real
+        physical = (
+            t("Piloto con mando RC presente y control manual verificado"),
+            t("Zona despejada; hélices, estructura y batería inspeccionadas"),
+            t("Comprobaciones pre-arm del autopiloto sin errores"),
+            t("Failsafes del autopiloto configurados (RC, batería, GCS)"),
+            t("Autorizo esta sesión de pruebas (caduca a los 20 min)"),
+        )
+        checks = [ft.Checkbox(label=label) for label in physical if s.config.real] or [
             ft.Checkbox(label=label)
             for label in (
                 t("El enlace identifica un ArduPilot SITL local y único"),
@@ -596,7 +604,12 @@ class FleetApp(ScreenMixin):
 
         self.page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text(t("Autorizar ") + key + f" · SYSID {s.config.system_id}"),
+                title=ft.Text(
+                    t("Autorizar ")
+                    + key
+                    + f" · SYSID {s.config.system_id}"
+                    + (t(" · DRON REAL") if s.config.real else "")
+                ),
                 content=ft.Column(
                     tight=True,
                     width=540,

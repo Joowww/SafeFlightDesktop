@@ -24,7 +24,7 @@ def store(tmp_path):
 # -- defaults ------------------------------------------------------------------
 def test_defaults_contain_required_profiles(store):
     ids = [p.id for p in store.profiles]
-    assert ids == ["siyi-local", "cellular-vpn", "raspberry-lab", "sitl"]
+    assert ids == ["siyi-local", "cellular-vpn", "raspberry-lab", "sitl", "mk32-hotspot"]
     assert all(p.builtin for p in store.profiles)
     for profile in store.profiles:
         validate_profile(profile)
@@ -62,14 +62,20 @@ def test_file_is_valid_json_with_schema_version(tmp_path, store):
     data = json.loads((tmp_path / "connection_profiles.json").read_text(encoding="utf-8"))
     assert data["schema_version"] == 1
     assert data["active_profile_id"] == "sitl"
-    assert len(data["profiles"]) == 4
+    assert len(data["profiles"]) == 5
 
 
 def test_corrupt_file_is_quarantined_and_defaults_restored(tmp_path):
     path = tmp_path / "connection_profiles.json"
     path.write_text("{ not json", encoding="utf-8")
     s = ProfileStore(config_dir=tmp_path, environ={}).load()
-    assert [p.id for p in s.profiles] == ["siyi-local", "cellular-vpn", "raspberry-lab", "sitl"]
+    assert [p.id for p in s.profiles] == [
+        "siyi-local",
+        "cellular-vpn",
+        "raspberry-lab",
+        "sitl",
+        "mk32-hotspot",
+    ]
     assert any("ilegibles" in w for w in s.warnings)
     assert list(tmp_path.glob("connection_profiles.json.corrupt-*"))
     assert json.loads(path.read_text(encoding="utf-8"))["schema_version"] == 1
