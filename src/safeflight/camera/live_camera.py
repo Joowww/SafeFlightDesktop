@@ -153,7 +153,7 @@ def label(frame: np.ndarray, lines: list[str]) -> np.ndarray:
     """Writes the lines on the picture (Pillow: OpenCV fonts have no accents)."""
     picture = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(picture)
-    top = picture.height - 60 - 22 * len(lines)  # above the screen's own chips
+    top = picture.height - 95 - 22 * len(lines)  # above the screen's own chips
     for i, text in enumerate(lines):
         draw.text(
             (10, top + 22 * i), text, fill="white", font=FONT, stroke_width=2, stroke_fill="black"

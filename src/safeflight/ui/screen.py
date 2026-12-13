@@ -311,10 +311,11 @@ class ScreenMixin:
             shapes=[], visible=False, expand=True, on_resize=self.ar_resized, resize_interval=100
         )
         self.video_diag = ft.Text(size=11, color=TEXT, selectable=True)
+        self.camera_tools = ft.Column(spacing=6)
         self.video_diag_panel = ft.Container(
-            left=10,
+            left=52,
             right=10,
-            top=44,
+            top=62,
             bgcolor="#D9000000",
             border_radius=8,
             padding=8,
@@ -334,6 +335,7 @@ class ScreenMixin:
                     content=self.camera_label,
                 ),
                 ft.Container(right=10, top=10, content=self.camera_tabs),
+                ft.Container(left=10, top=44, content=self.camera_tools),
                 self.video_diag_panel,
                 ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
             ],
@@ -1550,14 +1552,15 @@ class ScreenMixin:
                 else t("VÍDEO")
             )
         )
-        self.camera_chips.controls = [
-            *self.chips(data),
+        self.camera_chips.controls = self.chips(data)
+        self.camera_tools.controls = [
             ft.Container(
-                bgcolor="#8C000000",
+                bgcolor=ACCENT if self.video_diag_panel.visible else "#8C000000",
                 border_radius=6,
                 padding=ft.Padding.symmetric(horizontal=8, vertical=3),
                 on_click=self.toggle_video_diag,
-                content=ft.Text(t("Diagnóstico"), size=11, weight=ft.FontWeight.BOLD),
+                tooltip=t("Diagnóstico"),
+                content=ft.Icon(ft.Icons.INFO_OUTLINE, size=14, color=TEXT),
             ),
             ft.Container(
                 bgcolor=ACCENT if self.ar_canvas.visible else "#8C000000",
@@ -1577,6 +1580,7 @@ class ScreenMixin:
                 self.ar_camera,
                 self.ar_size,
                 session.manager.gps_position_age_s(),
+                top=44,  # below the drone tabs
             )
         if self.video_diag_panel.visible:
             self.video_diag.value = "\n".join(self.video_diagnostics(key))

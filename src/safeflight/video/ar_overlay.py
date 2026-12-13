@@ -36,7 +36,7 @@ def attitude(vehicle):
     return math.degrees(att.pitch), math.degrees(att.roll)
 
 
-def banner(camera, has_pose, att, width, scale) -> list[cv.Shape]:
+def banner(camera, has_pose, att, width, scale, top=0.0) -> list[cv.Shape]:
     """Top-right AR status label."""
     reason = arp.accuracy(camera, att)
     if not has_pose:
@@ -47,11 +47,11 @@ def banner(camera, has_pose, att, width, scale) -> list[cv.Shape]:
         label, color = t("AR APROXIMADA: ORIENTACION DE CAMARA NO FIABLE"), "#ffc800"
     else:
         label, color = "AR", "#00ff00"
-    size = max(7.0, 14 * min(1.0, scale))
+    size = max(10.0, 14 * min(1.0, scale))
     return [
         cv.Text(
             width - 16 * min(1.0, scale),
-            10 * min(1.0, scale),
+            top + 10 * min(1.0, scale),
             f" {label} ",
             style=ft.TextStyle(size=size, color=color, bgcolor="#000000"),
             alignment=ft.Alignment.TOP_RIGHT,
@@ -59,7 +59,7 @@ def banner(camera, has_pose, att, width, scale) -> list[cv.Shape]:
     ]
 
 
-def shapes(vehicle, home, points, camera, canvas_size, position_age_s, frame=FRAME):
+def shapes(vehicle, home, points, camera, canvas_size, position_age_s, frame=FRAME, top=0.0):
     """Shapes for a canvas of canvas_size over the video of this vehicle."""
     cw, ch = canvas_size
     if vehicle is None or cw <= 0 or ch <= 0:
@@ -113,7 +113,7 @@ def shapes(vehicle, home, points, camera, canvas_size, position_age_s, frame=FRA
 
     ar_pose = pose(vehicle, position_age_s)
     ar_att = attitude(vehicle)
-    drawn: list[cv.Shape] = banner(camera, ar_pose is not None, ar_att, cw, scale)
+    drawn: list[cv.Shape] = banner(camera, ar_pose is not None, ar_att, cw, scale, top)
     if ar_pose is None:
         return drawn
 
