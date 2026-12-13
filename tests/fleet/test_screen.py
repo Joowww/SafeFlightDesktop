@@ -111,3 +111,44 @@ def test_a_real_drone_gets_the_physical_checklist_never_a_simulation_session(tmp
     session = fleet.vehicles["drone_03"]
     assert fleet.authorize("drone_03", session.connection_id, [True] * 5, "3") == "ok"
     assert calls == ["physical"]
+
+
+class FakeController:
+    def __init__(self):
+        self.keys = set()
+
+    def set_pressed_keys(self, keys):
+        self.keys = set(keys)
+
+
+def keyboard_ui(tmp_path):
+    from types import SimpleNamespace
+
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs(), log_dir=tmp_path)
+    ui.keyboard = SimpleNamespace(value=True)
+    ui.pressed_keys = set()
+    ui.keyboard_id = "drone_01"
+    manager = ui.fleet.vehicles["drone_01"].manager
+    manager.kb_controller = FakeController()
+    manager.current_mode = manager.MODE_MANUAL_KEYBOARD
+    stops = []
+    manager.stop_active_controller = lambda: stops.append(True)
+    return ui, manager, stops
+
+
+def test_held_keys_reach_the_selected_drone_and_release_stops_it(tmp_path):
+    from types import SimpleNamespace
+
+    ui, manager, stops = keyboard_ui(tmp_path)
+    ui.key_down(SimpleNamespace(key="Arrow Up"))
+    ui.key_down(SimpleNamespace(key="A"))
+    assert manager.kb_controller.keys == {"arrow up", "a"}
+    ui.key_up(SimpleNamespace(key="Arrow Up"))
+    assert manager.kb_controller.keys == {"a"}
+    ui.release_keyboard()
+    assert stops == [True] and ui.keyboard_id is None and ui.keyboard.value is False
+    ui.key_down(SimpleNamespace(key="Arrow Up"))  # ignored once released
+    assert ui.pressed_keys == set()

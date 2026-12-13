@@ -192,6 +192,9 @@ class ScreenMixin:
     load_selected: Any
     make_media_slot: Any
     manual_pad: Any
+    keyboard: Any
+    speed_slider: Any
+    altitude_slider: Any
     map: Any
     media_slots: Any
     message: Any
@@ -461,12 +464,14 @@ class ScreenMixin:
                     heading(t("Vuelo")),
                     self.flight_target,
                     self.altitude,
+                    self.altitude_slider,
                     ft.Row(
                         [
                             ft.Container(expand=True, content=self.speed_input),
                             ft.TextButton(t("Aplicar"), on_click=self.apply_speed),
                         ]
                     ),
+                    self.speed_slider,
                     self.speed_status,
                     self.return_status,
                     self.status,
@@ -478,6 +483,7 @@ class ScreenMixin:
                         ],
                         wrap=True,
                     ),
+                    self.keyboard,
                     ft.Text(
                         t("Manual: pulsos de 250 ms al vehículo seleccionado"), size=12, color=MUTED
                     ),

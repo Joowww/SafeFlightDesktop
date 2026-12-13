@@ -75,7 +75,7 @@ class FleetApp(ScreenMixin):
             label=t("Consigna horizontal GUIDED (m/s)"),
             value="1.0",
             dense=True,
-            on_change=lambda e: None,
+            on_change=lambda e: self.field_to_slider(self.speed_slider, e.control.value),
         )
         self.photo_data, self.photo_images, self.photo_labels = {}, {}, {}
         self.photo_attributions, self.photo_detail_buttons = {}, {}
@@ -140,7 +140,7 @@ class FleetApp(ScreenMixin):
             label=t("Altura TAKEOFF / punto del mapa (1–10 m)"),
             value="3",
             dense=True,
-            on_change=lambda e: None,
+            on_change=lambda e: self.field_to_slider(self.altitude_slider, e.control.value),
         )
         self.supervisor_path = ft.TextField(
             label=t("Archivo de estado del supervisor TFG"), dense=True, on_change=lambda e: None
@@ -321,7 +321,40 @@ class FleetApp(ScreenMixin):
                 ]
             ],
         )
+        # Keyboard flight of the selected drone (arrows, A/D yaw, W/S climb), as in --single.
+        self.keyboard = ft.Switch(
+            label=t("Teclado: flechas mueven, A/D giran, W/S suben y bajan"),
+            value=False,
+            on_change=self.toggle_keyboard,
+        )
+        self.keyboard_id = None
+        self.pressed_keys = set()
+        self.key_listener = ft.KeyboardListener(
+            autofocus=True,
+            content=ft.Container(width=0, height=0),
+            on_key_down=self.key_down,
+            on_key_up=self.key_up,
+        )
+        self.speed_slider = ft.Slider(
+            min=0.1,
+            max=5,
+            divisions=49,
+            value=1.0,
+            label="{value} m/s",
+            on_change=lambda e: self.slider_to_field(self.speed_input, e.control.value, 1),
+        )
+        self.altitude_slider = ft.Slider(
+            min=1,
+            max=10,
+            divisions=9,
+            value=3,
+            label="{value} m",
+            on_change=lambda e: self.slider_to_field(self.altitude, e.control.value, 0),
+        )
         self.build_screen(page)
+        overlay = getattr(page, "overlay", None)
+        if overlay is not None:
+            overlay.append(self.key_listener)
         # Flight buttons enabled only by the local guard (refresh); TAKEOFF opens the authorisation.
         self.normal_buttons = [self.mission_button]
         self.emergency_buttons = [self.rtl_button]
@@ -547,7 +580,60 @@ class FleetApp(ScreenMixin):
             f"{p.x:.7f}, {p.y:.7f}, {p.z:g}" for p in s.trajectory.points
         )
 
+    def field_to_slider(self, slider, text):
+        with contextlib.suppress(ValueError):
+            value = float(text)
+            if slider.min <= value <= slider.max:
+                slider.value = value
+                self._update_control(slider)
+
+    def slider_to_field(self, field, value, digits):
+        field.value = f"{value:.{digits}f}"
+        self._update_control(field)
+
+    def toggle_keyboard(self, e=None):
+        if not self.keyboard.value:
+            self.release_keyboard()
+            self.show(t("Teclado desactivado"))
+            return
+        s = self.selected()
+        self.pressed_keys.clear()
+        if not s.manager.set_mode_infantil():
+            self.keyboard.value = False
+            self.show(s.manager.last_error or t("Teclado: conecta y autoriza el dron antes"))
+            return
+        self.keyboard_id = s.config.vehicle_id
+        self.show(t("Teclado activo en ") + self.keyboard_id)
+        self.page.run_task(self.key_listener.focus)
+
+    def release_keyboard(self):
+        """Stops keyboard flight: keys released and a zero velocity sent once."""
+        key, self.keyboard_id = self.keyboard_id, None
+        self.pressed_keys.clear()
+        self.keyboard.value = False
+        session = self.fleet.vehicles.get(key) if key else None
+        if session and session.manager.current_mode == session.manager.MODE_MANUAL_KEYBOARD:
+            session.manager.stop_active_controller()
+
+    def key_down(self, e):
+        if self.keyboard_id:
+            self.pressed_keys.add((e.key or "").strip().lower())
+            self.push_keys()
+
+    def key_up(self, e):
+        if self.keyboard_id:
+            self.pressed_keys.discard((e.key or "").strip().lower())
+            self.push_keys()
+
+    def push_keys(self):
+        session = self.fleet.vehicles.get(self.keyboard_id)
+        controller = session.manager.kb_controller if session else None
+        if controller is not None:
+            controller.set_pressed_keys(self.pressed_keys)
+
     def select_id(self, key):
+        if self.keyboard_id and self.keyboard_id != key:
+            self.release_keyboard()
         self.fleet.select(key)
         self.draw.value = False
         self.load_selected()
@@ -1509,6 +1595,14 @@ class FleetApp(ScreenMixin):
                 self.status.value = s.manager.guard.status_text() + (
                     "\n" + s.fault if s.fault else ""
                 )
+                if self.keyboard_id:
+                    kb = self.fleet.vehicles.get(self.keyboard_id)
+                    if (
+                        kb is None
+                        or kb.manager.guard.state != cg.AUTHORIZED
+                        or kb.manager.current_mode != kb.manager.MODE_MANUAL_KEYBOARD
+                    ):
+                        self.release_keyboard()
                 self.render_screen()
                 authorized = s.manager.guard.state == cg.AUTHORIZED and not (
                     s.manager.guard.session and s.manager.guard.session.recovery_only
@@ -1528,6 +1622,7 @@ class FleetApp(ScreenMixin):
     def disconnected(self, e=None):
         """The browser left (closed tab, reload, lost network): authorisations are revoked
         and trajectories stop, but the screen keeps running for when it reconnects."""
+        self.release_keyboard()
         self.fleet.detach_ui()
         self.message.value = t("El navegador se desconectó: autorización revocada")
 
