@@ -646,7 +646,13 @@ class ScreenMixin:
             mavlink=field(
                 "MAVLink", c.link or endpoint_text(c.endpoint), expand=14, disabled=connected
             ),
-            sysid=field("SYSID", str(c.system_id), expand=10, disabled=connected),
+            local=field(
+                t("Puerto local UDP"),
+                str(c.endpoint.local_port or ""),
+                expand=10,
+                disabled=connected or c.real,
+            ),
+            sysid=field("SYSID", str(c.system_id), expand=8, disabled=connected),
             video=field(t("Vídeo"), c.video_source, expand=14, disabled=connected),
             ceiling=field(
                 t("Techo validado (m)"),
@@ -717,7 +723,7 @@ class ScreenMixin:
                         spacing=8,
                         controls=[
                             kind,
-                            ft.Row([fields["mavlink"], fields["sysid"]]),
+                            ft.Row([fields["mavlink"], fields["local"], fields["sysid"]]),
                             ft.Row([fields["video"], fields["ceiling"]]),
                             fields["camera"],
                             self.card_heartbeats[key],
@@ -908,12 +914,18 @@ class ScreenMixin:
         ceiling = fields["ceiling"].value.strip()
         real = fields["kind"].value == REAL
         mavlink = fields["mavlink"].value.strip()
+        endpoint = session.config.endpoint
+        if not real:
+            endpoint = parse_endpoint(mavlink, endpoint)
+            local = fields["local"].value.strip()
+            if endpoint.transport == "udp":
+                if local and not local.isdigit():
+                    raise ValueError(t("Puerto local UDP: un número, o vacío para elegirlo solo"))
+                endpoint = replace(endpoint, local_port=int(local or 0))
         return replace(
             session.config,
             link=mavlink if real else "",
-            endpoint=session.config.endpoint
-            if real
-            else parse_endpoint(mavlink, session.config.endpoint),
+            endpoint=endpoint,
             system_id=int(fields["sysid"].value),
             video_source=fields["video"].value.strip(),
             validated_ceiling_m=float(ceiling) if ceiling else None,
@@ -930,6 +942,7 @@ class ScreenMixin:
             fields["mavlink"].value = endpoint_text(session.config.endpoint)
             fields["video"].value = f"sim:{key}"
         fields["camera"].value, fields["camera"].disabled = False, real
+        fields["local"].disabled = real
         self.page.update()
 
     def toggle_virtual_camera(self, key):

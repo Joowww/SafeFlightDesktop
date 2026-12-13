@@ -113,6 +113,36 @@ def test_a_real_drone_gets_the_physical_checklist_never_a_simulation_session(tmp
     assert calls == ["physical"]
 
 
+def card_ui(tmp_path, **values):
+    from types import SimpleNamespace
+
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs(), log_dir=tmp_path)
+    config = ui.fleet.vehicles["drone_01"].config
+    fields = dict(
+        kind="sitl",
+        mavlink=endpoint_text(config.endpoint),
+        local="",
+        sysid=str(config.system_id),
+        video=config.video_source,
+        ceiling="",
+    )
+    fields.update(values)
+    ui.card_fields = {"drone_01": {k: SimpleNamespace(value=v) for k, v in fields.items()}}
+    return ui
+
+
+def test_the_card_sets_the_udp_local_port_or_leaves_it_free(tmp_path):
+    ui = card_ui(tmp_path, mavlink="udp:127.0.0.1:15860", local="15870")
+    assert ui.config_from_card("drone_01").endpoint == Endpoint("udp", "127.0.0.1", 15860, 15870)
+    ui = card_ui(tmp_path, mavlink="udp:127.0.0.1:15860", local="")
+    assert ui.config_from_card("drone_01").endpoint.local_port == 0
+    with pytest.raises(ValueError):
+        card_ui(tmp_path, mavlink="udp:127.0.0.1:15860", local="abc").config_from_card("drone_01")
+
+
 class FakeController:
     def __init__(self):
         self.keys = set()

@@ -444,6 +444,8 @@
 "Prueba sintética superada: no es una validación SITL" = "Synthetic test passed: this is not a SITL validation"
 "Puerto fuera de rango" = "Port out of range"
 "Puerto local" = "Local port"
+"Puerto local UDP" = "Local UDP port"
+"Puerto local UDP: un número, o vacío para elegirlo solo" = "Local UDP port: a number, or empty to pick one automatically"
 "Puerto remoto" = "Remote port"
 "Puerto serie" = "Serial port"
 "Pérdida de enlace" = "Link loss"
