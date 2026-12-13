@@ -198,6 +198,9 @@ class ScreenMixin:
     load_selected: Any
     make_media_slot: Any
     manual_pad: Any
+    clear_map_view: Any
+    save_map_view: Any
+    toggle_follow: Any
     load_trajectory: Any
     save_trajectory: Any
     ask_altitude: Any
@@ -309,6 +312,11 @@ class ScreenMixin:
             t("MISIÓN"), lambda e: self.dispatch("PATH"), icon=ft.Icons.PLAY_ARROW
         )
         self.selected_pill = ft.Row(spacing=14, tight=True)
+        self.follow_button = icon_button(
+            ft.Icons.MY_LOCATION,
+            t("Seguir al dron seleccionado"),
+            lambda e: self.page.run_task(self.toggle_follow),
+        )
         self.bottom_bar = ft.Container(
             left=PAD,
             right=PAD,
@@ -317,6 +325,7 @@ class ScreenMixin:
                 [
                     icon_button(ft.Icons.MENU, t("Configuración"), self.open_setup),
                     icon_button(ft.Icons.SHOW_CHART, t("Gráfica de altura"), self.toggle_alt_chart),
+                    self.follow_button,
                     self.flight_button,
                     self.rtl_button,
                     self.mission_button,
@@ -552,6 +561,26 @@ class ScreenMixin:
                             ft.TextButton(t("Vaciar"), on_click=self.clear_path),
                             ft.TextButton(t("Guardar…"), on_click=self.save_trajectory),
                             ft.TextButton(t("Cargar…"), on_click=self.load_trajectory),
+                        ],
+                    ),
+                ),
+                box(
+                    heading(t("Mapa")),
+                    ft.Text(
+                        t("El mapa se centra en el dron seleccionado con su primer GPS válido."),
+                        size=12,
+                        color=MUTED,
+                    ),
+                    ft.Row(
+                        wrap=True,
+                        controls=[
+                            ft.TextButton(
+                                t("Guardar esta vista como ubicación inicial"),
+                                on_click=self.save_map_view,
+                            ),
+                            ft.TextButton(
+                                t("Olvidar vista guardada"), on_click=self.clear_map_view
+                            ),
                         ],
                     ),
                 ),

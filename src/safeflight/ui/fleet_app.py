@@ -21,7 +21,7 @@ from PIL import Image
 from safeflight import i18n
 from safeflight.camera.virtual_photo_album import read_photo_report
 from safeflight.config.connection_profiles import redact_url
-from safeflight.config.map_view import vehicle_position
+from safeflight.config.map_view import MapFollower, MapViewStore, vehicle_position
 from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.fleet.fleet_video import FleetVideo
 from safeflight.i18n import t
@@ -33,7 +33,15 @@ from safeflight.supervisor.fleet_adapter import SupervisorFleetAdapter
 from safeflight.supervisor.mission import read_snapshot_file
 from safeflight.supervisor.observation import document_relation, parse_observation
 from safeflight.ui.live_video import LiveVideo
-from safeflight.ui.screen import COLORS, MAX_VEHICLES, ScreenMixin, telemetry, vehicle_color
+from safeflight.ui.screen import (
+    ACCENT,
+    COLORS,
+    GLASS,
+    MAX_VEHICLES,
+    ScreenMixin,
+    telemetry,
+    vehicle_color,
+)
 
 _shared_fleet = None
 
@@ -114,10 +122,19 @@ class FleetApp(ScreenMixin):
             ],
         )
         self.markers, self.paths = fm.MarkerLayer(markers=[]), fm.PolylineLayer(polylines=[])
+        # Saved initial view (as in --single); the map centres once on the selected drone's
+        # first trustworthy position and follows it only while "Seguir dron" is on.
+        self.map_view_store = MapViewStore().load()
+        self.map_follower = MapFollower(follow=False)
+        self.follow_key = None
+        start = self.map_view_store.saved
         self.map = fm.Map(
-            initial_center=fm.MapLatitudeLongitude(41.388, 2.169),
-            initial_zoom=17,
+            initial_center=fm.MapLatitudeLongitude(start.lat, start.lon)
+            if start
+            else fm.MapLatitudeLongitude(41.388, 2.169),
+            initial_zoom=start.zoom if start else 17,
             on_tap=self.map_click,
+            on_position_change=self.map_moved,
             expand=True,
             layers=[
                 fm.TileLayer(
@@ -875,6 +892,58 @@ class FleetApp(ScreenMixin):
         else:
             self.add_map_point(p.latitude, p.longitude, self.altitude.value)
 
+    def map_moved(self, e):
+        if getattr(e, "has_gesture", False) and self.map_follower.user_moved_map():
+            self.show(t("Seguimiento desactivado al mover el mapa"))
+            self.render_follow()
+
+    def render_follow(self):
+        self.follow_button.bgcolor = ACCENT if self.map_follower.follow else GLASS
+        self._update_control(self.follow_button)
+
+    async def toggle_follow(self, e=None):
+        view = self.map_follower.set_follow(not self.map_follower.follow)
+        self.render_follow()
+        if not self.map_follower.follow:
+            self.show(t("Seguimiento del dron desactivado"))
+        elif view is None:
+            self.show(t("Seguir dron: se centrará con su primer GPS 3D válido"))
+        else:
+            self.show(t("Siguiendo al dron seleccionado"))
+            await self.center_map(view)
+
+    async def center_map(self, view):
+        """Moves the map; False while it is not mounted (retried on the next update)."""
+        try:
+            await self.map.center_on(
+                point=fm.MapLatitudeLongitude(view.lat, view.lon), zoom=view.zoom
+            )
+            return True
+        except Exception:
+            return False
+
+    async def follow_selected(self, key, position):
+        if key != self.follow_key:
+            self.map_follower.reset()  # a newly selected drone is centred once
+            self.follow_key = key
+        target = self.map_follower.update(position)
+        if target is not None and not await self.center_map(target):
+            self.map_follower.centred_on = None
+
+    async def save_map_view(self, e=None):
+        try:
+            camera = await self.map.get_camera()
+            self.map_view_store.save_view(
+                camera.center.latitude, camera.center.longitude, camera.zoom
+            )
+            self.show(t("Vista guardada como ubicación inicial del mapa."))
+        except Exception as exc:
+            self.show(t("No se pudo guardar la vista del mapa: {exc}", exc=exc))
+
+    def clear_map_view(self, e=None):
+        self.map_view_store.clear()
+        self.show(t("Vista inicial eliminada: el mapa abrirá en la vista por defecto."))
+
     def add_map_point(self, lat, lon, altitude):
         try:
             points = [(w.x, w.y, w.z) for w in self.selected().trajectory.points]
@@ -1591,14 +1660,14 @@ class FleetApp(ScreenMixin):
                         )
                     if vehicle:
                         loc = vehicle.location.global_relative_frame
-                        if (
-                            vehicle_position(
-                                loc.lat, loc.lon, snap.gps_fix, s.manager.gps_position_age_s()
-                            )
-                            is not None
-                        ):
+                        position = vehicle_position(
+                            loc.lat, loc.lon, snap.gps_fix, s.manager.gps_position_age_s()
+                        )
+                        if position is not None:
                             data = telemetry(s) | {"position": (loc.lat, loc.lon)}
                             markers.append(self.marker(i, key, data))
+                            if key == self.fleet.active_id:
+                                await self.follow_selected(key, position)
                     points = [fm.MapLatitudeLongitude(p.x, p.y) for p in s.trajectory.points]
                     if points:
                         paths.append(

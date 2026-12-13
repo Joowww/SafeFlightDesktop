@@ -247,3 +247,28 @@ def test_a_sitl_result_is_shown_and_never_unlocks_anything(tmp_path):
     assert texts[0].endswith(mplan.STATUS_LABELS[sitl.mission_status(plan, result)])
     assert any("no autoriza ninguna ejecución física" in line for line in texts)
     assert all(s.manager.guard.state != "AUTHORIZED" for s in ui.fleet.vehicles.values())
+
+
+def test_the_map_centres_once_on_each_selected_drone_and_follows_only_when_asked():
+    import asyncio
+
+    from safeflight.config.map_view import MapFollower
+    from safeflight.ui.fleet_app import FleetApp
+
+    moves = []
+
+    class FakeMap:
+        async def center_on(self, point, zoom):
+            moves.append((round(point.latitude, 5), round(point.longitude, 5)))
+
+    ui = object.__new__(FleetApp)
+    ui.map, ui.map_follower, ui.follow_key = FakeMap(), MapFollower(follow=False), None
+    run = asyncio.run
+    run(ui.follow_selected("drone_01", (41.0, 2.0)))
+    run(ui.follow_selected("drone_01", (41.001, 2.0)))  # ~110 m away: not followed
+    assert moves == [(41.0, 2.0)]
+    run(ui.follow_selected("drone_02", (41.2, 2.1)))  # another drone: centred once
+    assert moves[-1] == (41.2, 2.1)
+    ui.map_follower.set_follow(True)
+    run(ui.follow_selected("drone_02", (41.201, 2.1)))
+    assert moves[-1] == (41.201, 2.1)
