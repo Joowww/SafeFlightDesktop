@@ -11,10 +11,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import math
+import time
+from collections import deque
 from dataclasses import replace
 from typing import Any
 
 import flet as ft
+import flet_charts as fch
 import flet_map as fm
 
 from safeflight.config.connection_profiles import builtin_default
@@ -29,6 +32,7 @@ ACCENT, OK, WARN, BAD = "#3b82f6", "#22c55e", "#f59e0b", "#ef4444"
 GLASS = "#E00E1116"
 COLORS = ["#38bdf8", "#f472b6", "#facc15", "#a78bfa", "#fb923c", "#34d399"]
 MAX_VEHICLES = 6
+ALT_SAMPLES = 120  # one per second: the last two minutes
 
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
 PAD, HEADER, GAP = 20, 52, 14
@@ -310,6 +314,7 @@ class ScreenMixin:
             content=ft.Row(
                 [
                     icon_button(ft.Icons.MENU, t("Configuración"), self.open_setup),
+                    icon_button(ft.Icons.SHOW_CHART, t("Gráfica de altura"), self.toggle_alt_chart),
                     self.flight_button,
                     self.rtl_button,
                     self.mission_button,
@@ -344,9 +349,45 @@ class ScreenMixin:
             bottom=PAD + 60,
             content=ft.Text(t("Mapa: Esri World Imagery y proveedores"), size=10, color=MUTED),
         )
+        self.alt_history: dict[str, deque] = {}
+        self.alt_sampled_at = 0.0
+        self.alt_chart = fch.LineChart(
+            data_series=[],
+            border=ft.Border.all(1, LINE),
+            horizontal_grid_lines=fch.ChartGridLines(color=LINE, width=1),
+            left_axis=fch.ChartAxis(label_size=34),
+            bottom_axis=fch.ChartAxis(label_size=0),
+            min_x=0,
+            max_x=ALT_SAMPLES - 1,
+            min_y=0,
+            max_y=10,
+            expand=True,
+        )
+        self.alt_panel = glass(
+            ft.Column(
+                [
+                    ft.Text(t("Altura (m) · últimos 2 minutos"), size=12, color=MUTED),
+                    ft.Container(height=140, content=self.alt_chart),
+                ],
+                spacing=6,
+                tight=True,
+            ),
+            left=PAD,
+            bottom=PAD + 84,
+            width=380,
+            padding=12,
+            border_radius=14,
+            visible=False,
+        )
         self.map_controls = ft.Stack(
             expand=True,
-            controls=[self.attribution, self.camera_overlay, self.bottom_bar, self.banner],
+            controls=[
+                self.attribution,
+                self.alt_panel,
+                self.camera_overlay,
+                self.bottom_bar,
+                self.banner,
+            ],
         )
 
         self.extra_title = ft.Text(size=20, weight=ft.FontWeight.BOLD)
@@ -1165,12 +1206,48 @@ class ScreenMixin:
             row(t("Enlace"), *link),
         ]
 
+    def toggle_alt_chart(self, e=None):
+        self.alt_panel.visible = not self.alt_panel.visible
+        self.page.update()
+
+    def sample_altitudes(self, readings):
+        """One altitude per drone and second; a gap where the link does not say."""
+        now = time.monotonic()
+        if now - self.alt_sampled_at < 1:
+            return
+        self.alt_sampled_at = now
+        for key in list(self.alt_history):
+            if key not in readings:
+                del self.alt_history[key]
+        for key, alt in readings.items():
+            self.alt_history.setdefault(key, deque(maxlen=ALT_SAMPLES)).append(alt)
+
+    def render_alt_chart(self, keys):
+        series, top = [], 10.0
+        for index, key in enumerate(keys):
+            history = self.alt_history.get(key, ())
+            offset = ALT_SAMPLES - len(history)
+            points = [
+                fch.LineChartDataPoint(offset + i, alt)
+                for i, alt in enumerate(history)
+                if alt is not None
+            ]
+            if points:
+                top = max(top, max(p.y for p in points) + 2)
+                series.append(
+                    fch.LineChartData(points=points, stroke_width=2, color=vehicle_color(index))
+                )
+        self.alt_chart.data_series = series
+        self.alt_chart.max_y = math.ceil(top)
+
     def render_screen(self):
         keys = list(self.fleet.vehicles)
         connected, with_video = 0, 0
+        altitudes = {}
         for index, key in enumerate(keys):
             session = self.fleet.vehicles[key]
             data = telemetry(session)
+            altitudes[key] = data["alt"] if data["fresh"] else None
             connected += bool(data["fresh"])
             video = session.config.video_source
             with_video += bool(data["fresh"] and video)
@@ -1205,6 +1282,9 @@ class ScreenMixin:
         self.stat_configured.value = f"{count} / {MAX_VEHICLES}"
         self.stat_connected.value = str(connected)
         self.stat_video.value = str(with_video)
+        self.sample_altitudes(altitudes)
+        if self.alt_panel.visible:
+            self.render_alt_chart(keys)
         everyone = connected == count
         self.connect_all_button.content = (
             t("DESCONECTAR TODOS") if everyone else t("CONECTAR TODOS")
