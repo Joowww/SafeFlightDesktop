@@ -408,6 +408,9 @@ class FleetApp(ScreenMixin):
             src=self.placeholder,
             expand=True,
             fit=ft.BoxFit.COVER,
+            # Keep the last frame while the next one decodes; without a GPU the browser
+            # decodes slower than frames arrive and would only ever show black.
+            gapless_playback=True,
             semantics_label=t("Vídeo ") + key,
         )
         self.image_layers[key] = ft.Container(content=self.images[key], bgcolor="black")
