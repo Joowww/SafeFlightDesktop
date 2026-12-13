@@ -232,7 +232,8 @@ class LiveCamera(FleetVideo):
         except Exception as exc:
             self.error = str(exc)
             frame = np.full((CAMERA.height_px, CAMERA.width_px, 3), 40, np.uint8)
-        ground = t(" · EN TIERRA") if pose.alt_m < MIN_ALT_M else ""
+        # Below MIN_ALT_M the picture is drawn as seen from MIN_ALT_M.
+        ground = t(" · vista a {m:g} m", m=MIN_ALT_M) if pose.alt_m < MIN_ALT_M else ""
         lines = [
             f"{self.vehicle_id} · {pose.alt_m:.1f} m · {pose.yaw_deg:03.0f}°{ground}",
             t("CÁMARA VIRTUAL · ortofoto ICGC"),
