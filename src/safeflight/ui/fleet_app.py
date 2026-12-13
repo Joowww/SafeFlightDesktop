@@ -56,7 +56,7 @@ class FleetApp(ScreenMixin):
         page.title = "SafeFlight"
         i18n.apply_to_page(page)
         page.theme_mode = ft.ThemeMode.DARK
-        page.on_disconnect = self.close
+        page.on_disconnect = self.disconnected
         page.on_close = self.close
         if not page.web:
             page.window.prevent_close = True
@@ -1496,7 +1496,15 @@ class FleetApp(ScreenMixin):
             except Exception as exc:
                 if not self.closed:
                     self.message.value = t("Actualización: ") + str(exc)
+                    with contextlib.suppress(Exception):
+                        self.page.update()
             await asyncio.sleep(0.25)
+
+    def disconnected(self, e=None):
+        """The browser left (closed tab, reload, lost network): authorisations are revoked
+        and trajectories stop, but the screen keeps running for when it reconnects."""
+        self.fleet.detach_ui()
+        self.message.value = t("El navegador se desconectó: autorización revocada")
 
     def close(self, e=None):
         if self.closed:
