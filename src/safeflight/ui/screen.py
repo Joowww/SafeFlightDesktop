@@ -228,6 +228,7 @@ class ScreenMixin:
     attach_video: Any
     cameras: Any
     videos: Any
+    open_cameras: Any
     clear_path: Any
     dispatch: Any
     draw: Any
@@ -344,6 +345,12 @@ class ScreenMixin:
             tooltip=t("Diagnóstico"),
             content=ft.Icon(ft.Icons.INFO_OUTLINE, size=14, color=TEXT),
         )
+        self.camera_button = button(
+            t("Abrir cámara"),
+            lambda e: self.page.run_task(self.toggle_camera),
+            icon=ft.Icons.VIDEOCAM,
+        )
+        self.camera_button.visible = False
         self.ar_button = ft.Container(
             bgcolor="#8C000000",
             border_radius=6,
@@ -387,6 +394,7 @@ class ScreenMixin:
                     content=self.camera_label,
                 ),
                 ft.Container(right=10, top=10, content=self.camera_tabs),
+                ft.Container(left=10, top=54, content=self.camera_button),
                 self.video_diag_panel,
                 ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
             ],
@@ -1264,6 +1272,7 @@ class ScreenMixin:
         for video in (self.videos.pop(key, None), self.cameras.pop(key, None)):
             if video:
                 video.close()
+        self.open_cameras.discard(key)
         self.tile_overlays.pop(key, None)
         self.photo_cards.controls = [
             card
@@ -1534,6 +1543,31 @@ class ScreenMixin:
             t("{key}: ortomosaico de {n} fotos en {path}", key=key, n=len(log.poses), path=mosaic)
         )
 
+    async def toggle_camera(self):
+        """Shows or stops the selected real drone's camera. It only concerns this screen:
+        the camera on the drone is not switched on or off."""
+        key = self.fleet.active_id
+        if self.camera_button.disabled:
+            return
+        self.camera_button.disabled = True
+        try:
+            self.open_cameras ^= {key}
+            video = self.videos.get(key)
+            if video is not None:
+                await asyncio.to_thread(video.close)  # waits for the camera being read
+            self.attach_video(key, self.fleet.vehicles[key].config.video_source)
+        finally:
+            self.camera_button.disabled = False
+        self.render_camera_button(key)
+        self.page.update()
+
+    def render_camera_button(self, key):
+        config = self.fleet.vehicles[key].config
+        opened = key in self.open_cameras
+        self.camera_button.visible = config.real and bool(config.video_source)
+        self.camera_button.content = t("Cerrar cámara") if opened else t("Abrir cámara")
+        self.camera_button.icon = ft.Icons.VIDEOCAM_OFF if opened else ft.Icons.VIDEOCAM
+
     def toggle_video_diag(self, e=None):
         self.video_diag_panel.visible = not self.video_diag_panel.visible
         self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
@@ -1708,7 +1742,8 @@ class ScreenMixin:
             altitudes[key] = data["alt"] if data["fresh"] else None
             connected += bool(data["fresh"])
             video = session.config.video_source
-            with_video += bool(data["fresh"] and video)
+            shown = not session.config.real or key in self.open_cameras
+            with_video += bool(data["fresh"] and video and shown)
             if self.view == "fleet":
                 self.tile_data[key].controls = self.tile_rows(data, session)
                 self.tile_names[key].value = t("Dron {i}", i=index + 1) + (
@@ -1791,6 +1826,7 @@ class ScreenMixin:
         if self.video_diag_panel.visible:
             self.video_diag.value = "\n".join(self.video_diagnostics(key))
         self.render_camera_tabs(keys, key)
+        self.render_camera_button(key)
         guard = session.manager.guard
         state = t("AUTORIZADO") if guard.state == cg.AUTHORIZED else t("SIN AUTORIZAR")
         self.selected_pill.controls = [

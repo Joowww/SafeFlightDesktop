@@ -121,3 +121,52 @@ def test_window_close_releases_native_players_before_destroying_the_window():
     app.page = SimpleNamespace(window=SimpleNamespace(destroy=destroy))
     asyncio.run(app.window_event(SimpleNamespace(type=ft.WindowEventType.CLOSE)))
     assert order == ["close", "release drone_01", "release drone_02", "destroy"]
+
+
+def test_a_real_camera_is_shown_only_while_the_operator_has_it_open(tmp_path, monkeypatch):
+    import asyncio
+    import importlib
+    from types import SimpleNamespace
+
+    from safeflight.fleet.fleet import Fleet, VehicleConfig, default_configs
+    from safeflight.link.isolated_connection import Endpoint
+
+    module = importlib.import_module("safeflight.ui.fleet_app")
+    closed = []
+
+    class Video:
+        def __init__(self, key, source):
+            self.source = source
+
+        def start(self):
+            return self
+
+        def close(self):
+            closed.append(self.source)
+
+    monkeypatch.setattr(module, "FleetVideo", Video)
+    camera = "rtsp://192.168.144.25:8554/main.264"
+    fleet = Fleet(default_configs(), log_dir=tmp_path / "logs")
+    fleet.add(
+        VehicleConfig(
+            "drone_03", "Real", 3, Endpoint(port=15790), camera, link="udpin:0.0.0.0:14550"
+        )
+    )
+    monkeypatch.setattr(fleet, "start", lambda: None)
+    page = SimpleNamespace(
+        web=True, add=lambda *args: None, run_task=lambda *_: None, update=lambda: None
+    )
+    ui = module.FleetApp(page, fleet)
+    assert "drone_01" in ui.videos and "drone_03" not in ui.videos
+    ui.render_camera_button("drone_01")
+    assert not ui.camera_button.visible  # simulated drones keep their picture
+
+    fleet.select("drone_03")
+    ui.render_camera_button("drone_03")
+    assert ui.camera_button.visible and ui.camera_button.content == "Abrir cámara"
+    asyncio.run(ui.toggle_camera())
+    assert ui.videos["drone_03"].source == camera
+    assert ui.camera_button.content == "Cerrar cámara"
+    asyncio.run(ui.toggle_camera())
+    assert "drone_03" not in ui.videos and camera in closed
+    assert ui.camera_button.content == "Abrir cámara" and not ui.camera_button.disabled

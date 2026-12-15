@@ -63,6 +63,8 @@ class FleetApp(ScreenMixin):
         self.live, self.media_slots, self.image_layers = {}, {}, {}
         # SITL virtual cameras publishing over RTSP (camera/live_camera.py), per vehicle.
         self.cameras = {}
+        # Real cameras shown on request: closed until the operator opens them.
+        self.open_cameras: set[str] = set()
         buffer = io.BytesIO()
         Image.new("RGB", (640, 360), "#121e30").save(buffer, "JPEG")
         self.placeholder = buffer.getvalue()
@@ -427,6 +429,8 @@ class FleetApp(ScreenMixin):
         for old in (self.videos.pop(key, None), self.cameras.pop(key, None)):
             if old:
                 old.close()
+        if self.fleet.vehicles[key].config.real and key not in self.open_cameras:
+            source = ""
         slot, image_layer = self.media_slots[key], self.image_layers[key]
         if source.startswith("nadir:"):
             source = self.start_virtual_camera(key)

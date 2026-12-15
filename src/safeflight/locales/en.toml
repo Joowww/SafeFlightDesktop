@@ -128,6 +128,8 @@
 "Cargar…" = "Load…"
 "Centrar observaciones" = "Centre observations"
 "Cerrar" = "Close"
+"Cerrar cámara" = "Close camera"
+"Abrir cámara" = "Open camera"
 "Cierre bloqueado: vehículo armado o estado desconocido; enlaces conservados, sesiones revocadas. Autoriza recuperación LAND/RTL." = "Close blocked: vehicle armed or state unknown; links kept, sessions revoked. Authorise LAND/RTL recovery."
 "Comando duplicado" = "Duplicate command"
 "Comando {name} no admitido para {value}." = "Command {name} not accepted for {value}."

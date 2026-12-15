@@ -83,6 +83,8 @@ Las conversiones y valores inválidos están en [el contrato MAVLink](../shared/
 
 Individual: reproductor RTSP nativo (`flet-video`/libmpv, `src/safeflight/ui/live_video.py`) con reconexión automática, cambio de perfil/fuente y estado de vídeo por eventos; AR dibujada en un `Canvas` superpuesto. Flota: un reproductor RTSP nativo por tarjeta (`src/safeflight/ui/live_video.py`) o, para fuentes `sim:`, imagen SIMULADO de `FleetVideo` con estados de obsolescencia/posible congelación. Dos vídeos sintéticos cambiantes están probados; ello no acredita dos cámaras físicas o dos RTSP reales simultáneos. Una imagen repetida puede ser una escena estática; no demuestra pérdida de red.
 
+La cámara de un dron real no se muestra al conectar: se abre y se cierra con «Abrir cámara» / «Cerrar cámara» sobre el recuadro del vídeo. El botón solo afecta a esta pantalla; no enciende ni apaga la cámara del dron.
+
 La proyección AR de HOME/waypoints es aproximada sin calibración. No convierte el vídeo recibido en fotografía georreferenciada ni ejecuta fotogrametría. El diseño de cámara virtual queda separado en [cámaras y agricultura](CAMARAS_VIRTUALES_Y_AGRICULTURA.md).
 
 ## Relación con el TFG y límites
