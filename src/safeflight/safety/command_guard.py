@@ -54,6 +54,7 @@ POSITION = "POSITION"
 YAW = "YAW"
 SPEED = "SPEED"
 MISSION = "MISSION"  # upload; verified simulator only
+UPLOAD = "UPLOAD"  # upload to a disarmed real drone; never arms nor starts
 AUTO = "AUTO"  # fly the stored mission; verified simulator only
 START = "START"
 
@@ -249,6 +250,10 @@ class CommandGuard:
         self._transport_check: Callable[[], str] = lambda: ""
         self.flight_check: Callable[[str, str | None], str] = lambda kind, mode: ""
         self.validated_altitude_limit_m = None
+        # Reason to refuse a mission for a real drone. Closed until the link manager sets it.
+        self.mission_check: Callable[[list[tuple]], str] = lambda items: t(
+            "Este vehículo no admite misiones"
+        )
 
     def bind_route(self, token, system, check):
         """Opt-in fleet isolation. A connection generation owns its authorisation."""
@@ -578,7 +583,53 @@ class CommandGuard:
 
     def end_mission(self) -> None:
         with self._lock:
-            self._permits = [p for p in self._permits if p.kind != MISSION]
+            self._permits = [p for p in self._permits if p.kind not in (MISSION, UPLOAD)]
+
+    def request_upload(self, mission: list[tuple], system_id: int) -> Decision:
+        """Lets exactly these items through to a disarmed real drone until :meth:`end_mission`.
+
+        It is not a control session: nothing else becomes allowed. ``mission_check`` gives the
+        reason to refuse them, and refuses everything until someone installs it."""
+        snap = self.snapshot()
+        reason = self._transport_error() or self._route_error()
+        if self._route_check is not None:
+            reason = t("La flota requiere autorización SITL, nunca autorización física")
+        elif not reason:
+            if not snap.connected or snap.system_id != system_id:
+                reason = t("Vehículo no coincide con la sesión autorizada")
+            elif snap.heartbeat_age_s is None or snap.heartbeat_age_s > HEARTBEAT_MAX_AGE_S:
+                reason = t("Telemetría no vigente")
+            elif snap.armed is not False:
+                reason = t("La misión solo se sube con el vehículo desarmado")
+            elif not mission:
+                reason = t("Misión vacía")
+            else:
+                reason = self.mission_check(mission)
+        if reason:
+            return self._deny(UPLOAD, reason)
+        target = (snap.system_id, snap.component_id or 0)
+        allowed = self._same_mission(mission, target, lambda: True)
+        with self._lock:
+            expires = self._clock() + MISSION_TTL_S
+            self._permits.append(Permit(UPLOAD, allowed, expires, UPLOAD, True))
+        self._record("AUTORIZADO", f"{UPLOAD} SYSID {system_id}")
+        return Decision(True, t("Autorizado"), UPLOAD)
+
+    def _same_mission(self, mission, target, valid):
+        items = {item[0]: item for item in mission}
+
+        def allowed(m):
+            if not valid() or self.snapshot().armed is not False:
+                return False
+            if (m.target_system, m.target_component) != target or m.mission_type != 0:
+                return False
+            if m.get_type() == "MISSION_COUNT":
+                return m.count == len(mission)
+            if m.get_type() != "MISSION_ITEM_INT":
+                return False
+            return items.get(m.seq) == tuple(getattr(m, name) for name in MISSION_FIELDS)
+
+        return allowed
 
     def _mission_predicate(self, mission, session, snap: Snapshot):
         if not session.simulation:
@@ -591,20 +642,7 @@ class CommandGuard:
         if any(item[-1] > limit for item in mission[1:]):
             return None, t("La misión supera el techo de {limit:g} m", limit=limit)
         target = (session.system_id, session.component_id)
-        items = {item[0]: item for item in mission}
-
-        def allowed(m):
-            if self.session is not session or self.snapshot().armed is not False:
-                return False
-            if (m.target_system, m.target_component) != target or m.mission_type != 0:
-                return False
-            if m.get_type() == "MISSION_COUNT":
-                return m.count == len(mission)
-            if m.get_type() != "MISSION_ITEM_INT":
-                return False
-            return items.get(m.seq) == tuple(getattr(m, name) for name in MISSION_FIELDS)
-
-        return allowed, ""
+        return self._same_mission(mission, target, lambda: self.session is session), ""
 
     def _start_predicate(self, kind, session, snap: Snapshot):
         if not session.simulation:
@@ -746,7 +784,10 @@ class CommandGuard:
                         continue
                 permit = next((p for p in self._permits if self._safe(p.predicate, msg)), None)
                 if permit is not None:
-                    if permit.kind not in EMERGENCY_KINDS and self.flight_check(permit.kind, None):
+                    # An upload moves nothing, so it needs no flight conditions (GPS, return).
+                    if permit.kind not in (*EMERGENCY_KINDS, UPLOAD) and self.flight_check(
+                        permit.kind, None
+                    ):
                         self._permits.remove(permit)
                         self._note_block("FLIGHT_CONDITIONS:" + mtype)
                         continue

@@ -4,7 +4,8 @@ Only what can be checked against the plan is accepted: positions relative to hom
 the application ceiling, starting with TAKEOFF and ending with RTL or LAND. Geofence and
 rally points are never sent: the ones in the autopilot stay as they are.
 
-CommandGuard only lets a mission through to a verified simulator.
+CommandGuard lets a mission through to a verified simulator, or to a disarmed real drone when
+exactly those items were flown whole in the simulator.
 """
 
 from __future__ import annotations
@@ -106,8 +107,9 @@ class MissionTransfer:
         "MISSION_ITEM_INT",
     )
 
-    def __init__(self, vehicle, target):
+    def __init__(self, vehicle, target, mission_type=0):
         self.vehicle, self.target, self.inbox = vehicle, target, Queue()
+        self.mission_type = mission_type  # 0 mission, 1 fence (only read here)
 
     def __enter__(self):
         for kind in self.KINDS:
@@ -123,13 +125,13 @@ class MissionTransfer:
 
     def _send(self, name, *args):
         encode = getattr(self.vehicle.message_factory, name + "_encode")
-        self.vehicle.send_mavlink(encode(*self.target, *args))
+        self.vehicle.send_mavlink(encode(*self.target, *args, mission_type=self.mission_type))
 
     def _wait(self, *kinds):
         try:
             while True:
                 msg = self.inbox.get(timeout=REPLY_TIMEOUT_S)
-                if msg.get_type() in kinds and getattr(msg, "mission_type", 0) == 0:
+                if msg.get_type() in kinds and getattr(msg, "mission_type", 0) == self.mission_type:
                     return msg
         except Empty:
             return None

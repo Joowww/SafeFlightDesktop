@@ -14,13 +14,17 @@ from safeflight.link.drone_connection import DroneConnection
 from safeflight.link.heartbeat_monitor import HeartbeatMonitor
 from safeflight.link.keyboard_controller import KeyboardController
 from safeflight.link.protocols import mavlink_constants
-from safeflight.mission import mission_upload
+from safeflight.mission import fence, flown_plans, mission_upload
+from safeflight.mission import mission_plan as mp
 from safeflight.mission.trajectory_controller import TrajectoryController
 from safeflight.safety import command_guard as cg
 from safeflight.safety import physical_checks
 from safeflight.safety import simulation_provenance as sp
 
 OBSERVED = (*fc.PARAMETERS, *physical_checks.PARAMETERS)
+
+FENCE_MARGIN_M = 2.0
+POLYGON_FENCE = 4  # FENCE_TYPE bit
 
 load_dotenv()
 
@@ -71,6 +75,8 @@ class DroneManager:
         self.last_error = ""
         self.mission_sha256 = None  # plan stored in the autopilot and read back equal
         self.mission_items = []
+        self.real = False  # set by the fleet for the physical drone
+        self.flight_watch = None  # follows an AUTO flight in the simulator
         self._position_rx = {}  # message type -> monotonic reception time
         self.sim_evidence = sp.SimEvidence()  # SITL provenance, collected read-only from the link
         self.guard.set_provenance_source(self.provenance)
@@ -102,6 +108,7 @@ class DroneManager:
         self.guard.revoke(t("Nueva conexión"))
         self.identity = None
         self.mission_sha256, self.mission_items = None, []
+        self.flight_watch = None
         self._position_rx = {}
         self.observed_parameters = {}
         self.home_observed = None
@@ -136,6 +143,7 @@ class DroneManager:
             vehicle.add_message_listener("PARAM_VALUE", self._on_param_value)
             vehicle.add_message_listener("SYS_STATUS", self._on_sys_status)
             vehicle.add_message_listener("HOME_POSITION", self._on_home)
+            vehicle.add_message_listener("MISSION_ITEM_REACHED", self._on_item_reached)
             vehicle.add_message_listener("EXTENDED_SYS_STATE", self._on_landed_state)
             vehicle.add_message_listener("*", self._on_any_message)
             self.request_provenance()
@@ -159,6 +167,27 @@ class DroneManager:
                 f"[LINK] Heartbeat de otro autopiloto: SYSID {identity[0]} (sesión: {self.identity[0]})"
             )
             self.identity = identity
+        self._watch_flight(msg)
+
+    # ------------------------------------------------------- flight of a plan in the simulator
+    def _on_item_reached(self, _vehicle, _name, msg):
+        if self.flight_watch is not None:
+            self.flight_watch.on_reached(int(msg.seq))
+
+    def _watch_flight(self, msg):
+        watch = self.flight_watch
+        if watch is None or msg.get_srcComponent() != self.identity[1]:
+            return
+        outcome = watch.on_heartbeat(bool(msg.base_mode & 128), int(msg.custom_mode))
+        if outcome is None:
+            return
+        self.flight_watch = None
+        if outcome and self.provenance()[0].verified:
+            try:
+                flown_plans.save(watch.items, watch.plan_sha256, watch.max_altitude)
+                print("[MISSION] Plan volado entero en el simulador")
+            except OSError as exc:
+                print(f"[MISSION] No se pudo guardar el vuelo: {exc}")
 
     # ------------------------------------------------------- SITL provenance
     def _on_any_message(self, vehicle, _name, msg):
@@ -262,6 +291,8 @@ class DroneManager:
 
     def _on_position_message(self, _vehicle, name, _msg):
         self._position_rx[name] = time.monotonic()
+        if name == "GLOBAL_POSITION_INT" and self.flight_watch is not None:
+            self.flight_watch.on_altitude(_msg.relative_alt / 1000.0)
         if name == "GLOBAL_POSITION_INT" and all(
             hasattr(_msg, field) for field in ("vx", "vy", "vz")
         ):
@@ -501,8 +532,39 @@ class DroneManager:
         self.current_mode = self.MODE_GUIDED_STATIONARY
         return True
 
+    def _upload_reason(self, vehicle, plan, items):
+        """Why a real drone must not receive this plan; empty when it may."""
+        if flown_plans.find(items, plan.sha256) is None:
+            return t("Vuela antes este mismo .plan entero en el simulador")
+        snap = self.snapshot()
+        if snap.armed is not False:
+            return t("La misión solo se sube con el vehículo desarmado")
+        if self.observed_parameters.get("FENCE_ENABLE") != 1:
+            return t("La valla del dron no está activada o no se ha leído")
+        if not int(self.observed_parameters.get("FENCE_TYPE") or 0) & POLYGON_FENCE:
+            return t("El dron no usa su valla de polígono")
+        ceiling = self.observed_parameters.get("FENCE_ALT_MAX")
+        points = [i for i in items[1:] if i[2] in mission_upload.POSITIONED]
+        if ceiling is None or max(i[11] for i in points) > ceiling - FENCE_MARGIN_M:
+            return t("La misión sube demasiado cerca del techo de la valla del dron")
+        home = (items[0][9] / 1e7, items[0][10] / 1e7)
+        route = [home, *((i[9] / 1e7, i[10] / 1e7) for i in points if i[9] or i[10])]
+        if items[-1][2] == mp.NAV_RETURN_TO_LAUNCH:
+            route.append(home)
+        with mission_upload.MissionTransfer(vehicle, self.identity[:2], 1) as transfer:
+            margin = fence.clearance(route, transfer.read())
+        if margin < FENCE_MARGIN_M:
+            return t(
+                "La ruta queda a {margin:.1f} m de la valla del dron (mínimo {minimum:g} m)",
+                margin=margin,
+                minimum=FENCE_MARGIN_M,
+            )
+        return ""
+
     def upload_mission(self, plan):
-        """Stores the plan in the simulator and reads it back. It never arms nor starts it."""
+        """Stores the plan in the autopilot and reads it back. It never arms nor starts it.
+
+        A real drone only takes a plan flown whole in the simulator and inside its own fence."""
         vehicle = self.link.vehicle if self.link else None
         if not vehicle or self.identity is None:
             return self._fail(t("Sin vehículo"))
@@ -510,14 +572,27 @@ class DroneManager:
         self.mission_sha256, self.mission_items = None, []
         try:
             items = mission_upload.mission_items(plan)
-            decision = self.guard.request(cg.MISSION, mission=items)
+            if self.real:
+                reason = self._upload_reason(vehicle, plan, items)
+                if reason:
+                    return self._fail(reason)
+                with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
+                    previous = transfer.read()
+                if len(previous) > 1:
+                    flown_plans.backup(previous)
+                self.guard.mission_check = lambda sent: (
+                    "" if sent == items else t("La misión no es la comprobada")
+                )
+                decision = self.guard.request_upload(items, self.identity[0])
+            else:
+                decision = self.guard.request(cg.MISSION, mission=items)
             if not decision:
                 return self._fail(decision.reason)
             with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
                 transfer.upload(items)
                 self.guard.end_mission()
                 changed = mission_upload.differences(items, transfer.read())
-        except (ValueError, TimeoutError) as exc:
+        except (ValueError, TimeoutError, OSError) as exc:
             return self._fail(str(exc))
         finally:
             self.guard.end_mission()
@@ -580,6 +655,7 @@ class DroneManager:
             should_stop,
         ):
             return self._fail(t("El autopiloto no confirmó el modo AUTO"))
+        self.flight_watch = flown_plans.FlightWatch(self.mission_items, self.mission_sha256)
         decision = self.guard.request(cg.START)
         if not decision:
             return self._fail(decision.reason)

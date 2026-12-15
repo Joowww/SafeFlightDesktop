@@ -5,6 +5,14 @@
 > 15/12/2026: la subida, la relectura (`mission_upload.py`) y el arranque en AUTO están hechos **solo para
 > el simulador**: `CommandGuard` la rechaza en una sesión con hardware. El resto de esta
 > propuesta, incluida la sesión real, sigue sin implementar.
+>
+> Después, el mismo día, se permitió **guardar** la misión en el dron real (no arrancarla). Solo con
+> los motores parados, si esos mismos ítems y ese fichero ya volaron enteros en AUTO en el
+> simulador (`flown_plans.py`) y si la ruta cabe en la valla guardada en el dron con 2 m de
+> margen (`fence.py`). La misión que había se copia antes en `replaced_missions`. El registro
+> del vuelo es un fichero local **sin firma**: evita errores, no una falsificación. Es más
+> sencillo que el recibo HMAC que pide esta propuesta. Una vez guardada, el piloto puede
+> lanzarla desde el mando poniendo AUTO.
 
 ## Contexto
 SafeFlight Desktop importa y valida `.plan` de QGroundControl, pero con el dron real solo

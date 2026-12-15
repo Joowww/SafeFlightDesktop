@@ -603,10 +603,10 @@ class ScreenMixin:
                                 t("Importar resultado SITL…"), on_click=self.import_sitl_result
                             ),
                             ft.TextButton(
-                                t("Subir al simulador seleccionado"),
+                                t("Subir al dron seleccionado"),
                                 on_click=self.upload_plan,
                                 tooltip=t(
-                                    "Guarda el .plan entero en el dron simulado y lo relee. No arma ni despega."
+                                    "Guarda el .plan en el autopiloto y lo relee. No arma ni despega. Un dron real solo acepta planes ya volados enteros en el simulador."
                                 ),
                             ),
                             ft.TextButton(
@@ -1592,7 +1592,7 @@ class ScreenMixin:
         self.alt_chart.max_y = math.ceil(top)
 
     async def upload_plan(self, e=None):
-        """Whole loaded .plan to the selected drone. CommandGuard refuses a real one."""
+        """Whole loaded .plan to the selected drone; a real one only takes a plan already flown."""
         plan = getattr(self, "mission_plan", None)
         if plan is None:
             self.show(t("Carga antes el .plan de la misión"))

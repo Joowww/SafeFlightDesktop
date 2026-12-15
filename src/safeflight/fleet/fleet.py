@@ -177,6 +177,7 @@ class Fleet:
 
     def _connect_real(self, session):
         manager = DroneManager()
+        manager.real = True
         session.manager, session.connection_id = manager, uuid.uuid4().hex
         manager.guard._log = lambda text: self.log(session.config.vehicle_id, "COMMAND", text)
         manager.guard.flight_check = lambda kind, mode: self.flight_reason(session, kind, mode)
