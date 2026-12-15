@@ -41,6 +41,10 @@ if args.synthetic:
 
 
 def main(page):
+    if args.web:
+        # Without a CDN, Flet cannot find its default font: point it at the copy it ships.
+        page.fonts = dict.fromkeys(("Roboto", "Consolas"), "/assets/fonts/roboto.woff2")
+        page.theme = page.dark_theme = ft.Theme(font_family="Roboto")
     FleetApp(page, fleet)
 
 
@@ -50,4 +54,5 @@ ft.run(
     view=ft.AppView.WEB_BROWSER if args.web else ft.AppView.FLET_APP,
     host="127.0.0.1",
     port=args.port,
+    no_cdn=True,  # the MK32 hotspot has no internet
 )
