@@ -1206,6 +1206,9 @@ class ScreenMixin:
 
     async def toggle_connection(self, key):
         session = self.fleet.vehicles[key]
+        if session.busy:  # repeated clicks would connect and disconnect in turns
+            self.show(t("Conectando ") + key + "…")
+            return
         if session.manager.link and session.manager.link.is_connected:
             await asyncio.to_thread(self.fleet.disconnect, key)
             self.show(t("Desconectado ") + key)
@@ -1224,7 +1227,15 @@ class ScreenMixin:
             ok = await asyncio.to_thread(self.fleet.connect, key)
             self.show(
                 key
-                + (t(" conectado · solo monitorización") if ok else " · " + (session.fault or ""))
+                + (
+                    t(" conectado · solo monitorización")
+                    if ok
+                    else " · "
+                    + (
+                        session.fault
+                        or t("Sin respuesta: revisa la wifi y cierra QGroundControl en este PC")
+                    )
+                )
             )
         if self.setup_layer.visible:
             self.render_cards()

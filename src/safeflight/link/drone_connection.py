@@ -68,6 +68,9 @@ class DroneConnection:
             )
 
             if self.vehicle:
+                # DroneKit stops reading for good after this long without heartbeats. A radio
+                # link comes back: keep reading. CommandGuard already stops trusting it at once.
+                self.vehicle._heartbeat_error = 0
                 self.is_connected = True
                 print("Conexión establecida con éxito.")
                 return True

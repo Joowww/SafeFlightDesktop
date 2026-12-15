@@ -14,6 +14,7 @@
 "La ruta queda a {margin:.1f} m de la valla del dron (mínimo {minimum:g} m)" = "The route is {margin:.1f} m from the drone fence (minimum {minimum:g} m)"
 "La valla del dron no está activada o no se ha leído" = "The drone fence is off or has not been read"
 "La valla del dron no se entiende" = "The drone fence cannot be understood"
+"Sin respuesta: revisa la wifi y cierra QGroundControl en este PC" = "No answer: check the Wi-Fi and close QGroundControl on this PC"
 "Subir al dron seleccionado" = "Upload to the selected drone"
 "Vuela antes este mismo .plan entero en el simulador" = "Fly this same .plan whole in the simulator first"
 "\nBatería {value} · autonomía N/D · {value2} · último WP {get}" = "\nBattery {value} · endurance N/A · {value2} · last WP {get}"
