@@ -46,7 +46,9 @@ class VehicleConfig:
             raise ValueError(t("Nombre y SYSID 1–254 obligatorios"))
         self.endpoint.validate()
         if self.link and parse_connection_string(self.link) is None:
-            raise ValueError(t("MAVLink del dron real: usa udpin:0.0.0.0:14550, udp:… o tcp:…"))
+            raise ValueError(
+                t("MAVLink del dron real: usa udpout:192.168.144.12:19856, udpin:… o tcp:…")
+            )
         if not math.isfinite(self.requested_speed_mps) or not 0.1 <= self.requested_speed_mps <= 5:
             raise ValueError(t("Velocidad solicitada 0.1–5 m/s"))
         if self.validated_ceiling_m is not None and (

@@ -30,6 +30,11 @@ def test_defaults_contain_required_profiles(store):
         validate_profile(profile)
 
 
+def test_the_mk32_profile_goes_straight_to_the_ground_unit(store):
+    link = store.get("mk32-hotspot").mavlink_connection_string()
+    assert link == "udpout:192.168.144.12:19856"
+
+
 def test_default_active_profile_preserves_previous_behaviour(store):
     # v0.2 used udpin:0.0.0.0:14560 in development mode.
     assert store.active.id == "sitl"

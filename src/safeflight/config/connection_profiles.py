@@ -394,10 +394,12 @@ def default_profiles() -> list[ConnectionProfile]:
             builtin=True,
             notes=(
                 t(
-                    "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y recibe el MAVLink del dron igual que la app del mando. Puerto PROVISIONAL: comprobar en el MK32 a qué IP y puerto envía el MAVLink. El vídeo por 5G es opcional."
+                    "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y habla con la unidad de tierra (192.168.144.12, UDP 19856), en los dos sentidos. Comprobado el 15/12/2026. El vídeo por 5G es opcional."
                 )
             ),
-            mavlink=MavlinkEndpoint(transport="udp_listen", local_host="0.0.0.0", local_port=14550),
+            mavlink=MavlinkEndpoint(
+                transport="udp_connect", remote_host="192.168.144.12", remote_port=19856
+            ),
             video=VideoSource(mode="rtsp", rtsp_url=LEGACY_RTSP_URL, rtsp_transport="tcp"),
             timeouts=Timeouts(),
         ),
