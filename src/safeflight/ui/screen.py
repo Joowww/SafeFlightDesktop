@@ -601,6 +601,13 @@ class ScreenMixin:
                             ft.TextButton(
                                 t("Importar resultado SITL…"), on_click=self.import_sitl_result
                             ),
+                            ft.TextButton(
+                                t("Subir al simulador seleccionado"),
+                                on_click=self.upload_plan,
+                                tooltip=t(
+                                    "Guarda el .plan entero en el dron simulado y lo relee. No arma ni despega."
+                                ),
+                            ),
                         ],
                     ),
                 ),
@@ -1562,6 +1569,41 @@ class ScreenMixin:
                 )
         self.alt_chart.data_series = series
         self.alt_chart.max_y = math.ceil(top)
+
+    async def upload_plan(self, e=None):
+        """Whole loaded .plan to the selected drone. CommandGuard refuses a real one."""
+        plan = getattr(self, "mission_plan", None)
+        if plan is None:
+            self.show(t("Carga antes el .plan de la misión"))
+            return
+        s = self.selected()
+        key, token, manager = s.config.vehicle_id, s.connection_id, s.manager
+        if self.pending.get(key):
+            self.show(key + t(" · espera la confirmación de la orden pendiente"))
+            return
+        self.pending[key] = "MISSION"
+
+        def execute():
+            with s.operation_lock:
+                if s.connection_id != token or s.manager is not manager:
+                    return False
+                return manager.upload_mission(plan)
+
+        try:
+            ok = await asyncio.to_thread(execute)
+            self.show(
+                key
+                + (
+                    t(" · misión guardada y releída igual que el .plan")
+                    if ok
+                    else t(" · misión no subida: ") + manager.last_error
+                )
+            )
+        except Exception as exc:
+            self.show(key + " · " + str(exc))
+        finally:
+            if self.pending.get(key) == "MISSION":
+                self.pending.pop(key, None)
 
     async def import_sitl_result(self, e=None):
         """Reads a SITL result of the loaded .plan. Display only: it never enables a command."""

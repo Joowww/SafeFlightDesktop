@@ -1,9 +1,8 @@
 """Read-only import and validation of QGroundControl ``.plan`` missions.
 
 The mission is parsed, checked against what ArduCopter / ArduRover accept and
-shown on the map. Nothing here talks to the vehicle: there is no upload path,
-and CommandGuard has no permit kind for mission messages, so MISSION_COUNT /
-MISSION_ITEM_INT stay blocked at the link even during a control session.
+shown on the map. Nothing here talks to the vehicle: safeflight.mission.mission_upload
+does, and CommandGuard only lets mission messages through to a verified simulator.
 
 Input contract: the QGC plan format (``fileType: "Plan"``, ``version: 1``,
 ``mission.version: 2``) as written by QGroundControl and by the planner of
@@ -173,6 +172,7 @@ class MissionItem:
     alt: float | None
     relative_alt: float | None
     param1: float | None = None
+    params: tuple[float | None, ...] = ()
 
     @property
     def position(self) -> tuple[float, float] | None:
@@ -499,6 +499,7 @@ def _parse_items(plan, mission, error, warning):
                 alt,
                 relative_alt,
                 _num(params[0]),
+                tuple(_num(p) for p in params),
             )
         )
 

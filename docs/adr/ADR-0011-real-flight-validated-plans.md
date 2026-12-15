@@ -2,14 +2,18 @@
 
 **Estado:** Propuesta (diseño, sin implementar) · **Fecha:** 2026-12-14
 
+> 15/12/2026: la subida y relectura de la misión (`mission_upload.py`) está hecha **solo para
+> el simulador**: `CommandGuard` la rechaza en una sesión con hardware. El resto de esta
+> propuesta, incluida la sesión real, sigue sin implementar.
+
 ## Contexto
 SafeFlight Desktop importa y valida `.plan` de QGroundControl, pero con el dron real solo
 puede monitorizar:
 
 * `CommandGuard.authorize_simulation()` solo abre sesión con un simulador verificado
   (`simulation_provenance`) y exige `FS_GCS_ENABLE` activo.
-* `mission_plan.py` no tiene camino de subida y `CommandGuard` no tiene permiso para
-  `MISSION_COUNT` / `MISSION_ITEM_INT`, que quedan bloqueados en el enlace.
+* `CommandGuard` solo deja pasar `MISSION_COUNT` / `MISSION_ITEM_INT` hacia un simulador
+  verificado; con hardware quedan bloqueados en el enlace.
 * En SITL el vuelo se hace por puntos GUIDED desde el PC: si cae el PC, se para la ruta.
 
 Ya existe la pieza que liga una misión a su ejecución simulada:

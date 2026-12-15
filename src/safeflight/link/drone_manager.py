@@ -14,6 +14,7 @@ from safeflight.link.drone_connection import DroneConnection
 from safeflight.link.heartbeat_monitor import HeartbeatMonitor
 from safeflight.link.keyboard_controller import KeyboardController
 from safeflight.link.protocols import mavlink_constants
+from safeflight.mission import mission_upload
 from safeflight.mission.trajectory_controller import TrajectoryController
 from safeflight.safety import command_guard as cg
 from safeflight.safety import simulation_provenance as sp
@@ -65,6 +66,7 @@ class DroneManager:
         self._landed_state = None
         self.identity = None  # (sysid, compid, type) of the autopilot heartbeat
         self.last_error = ""
+        self.mission_sha256 = None  # plan stored in the autopilot and read back equal
         self._position_rx = {}  # message type -> monotonic reception time
         self.sim_evidence = sp.SimEvidence()  # SITL provenance, collected read-only from the link
         self.guard.set_provenance_source(self.provenance)
@@ -95,6 +97,7 @@ class DroneManager:
             return False
         self.guard.revoke(t("Nueva conexión"))
         self.identity = None
+        self.mission_sha256 = None
         self._position_rx = {}
         self.observed_parameters = {}
         self.home_observed = None
@@ -492,6 +495,31 @@ class DroneManager:
             )
         print(f"[CMD] Altitud alcanzada: {vehicle.location.global_relative_frame.alt:.1f} m")
         self.current_mode = self.MODE_GUIDED_STATIONARY
+        return True
+
+    def upload_mission(self, plan):
+        """Stores the plan in the simulator and reads it back. It never arms nor starts it."""
+        vehicle = self.link.vehicle if self.link else None
+        if not vehicle or self.identity is None:
+            return self._fail(t("Sin vehículo"))
+        self.last_error = ""
+        self.mission_sha256 = None
+        try:
+            items = mission_upload.mission_items(plan)
+            decision = self.guard.request(cg.MISSION, mission=items)
+            if not decision:
+                return self._fail(decision.reason)
+            with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
+                transfer.upload(items)
+                self.guard.end_mission()
+                changed = mission_upload.differences(items, transfer.read())
+        except (ValueError, TimeoutError) as exc:
+            return self._fail(str(exc))
+        finally:
+            self.guard.end_mission()
+        if changed:
+            return self._fail(t("La misión guardada no coincide: ") + "; ".join(changed[:3]))
+        self.mission_sha256 = plan.sha256
         return True
 
     def land(self):

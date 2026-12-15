@@ -53,6 +53,7 @@ VELOCITY = "VELOCITY"
 POSITION = "POSITION"
 YAW = "YAW"
 SPEED = "SPEED"
+MISSION = "MISSION"  # upload; verified simulator only
 
 EMERGENCY_KINDS = {LAND, RTL}
 MOVEMENT_KINDS = {VELOCITY, POSITION, YAW}
@@ -107,12 +108,28 @@ READ_ONLY_COMMANDS = {
     mavlink2.MAV_CMD_REQUEST_PROTOCOL_VERSION,  # 519
     mavlink2.MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES,  # 520
 }
+# MISSION_ITEM_INT fields compared with the authorised mission.
+MISSION_FIELDS = (
+    "seq",
+    "frame",
+    "command",
+    "current",
+    "autocontinue",
+    "param1",
+    "param2",
+    "param3",
+    "param4",
+    "x",
+    "y",
+    "z",
+)
 FORCE_ARM_MAGIC = 21196  # forced arm/disarm bypasses autopilot checks: never allowed
 
 # Limits and timings (seconds / metres).
 HEARTBEAT_MAX_AGE_S = 2.0
 DUPLICATE_WINDOW_S = 2.0
 PERMIT_TTL_S = 3.0
+MISSION_TTL_S = 60.0
 SESSION_DURATION_S = 20 * 60
 MAX_TAKEOFF_ALT_M = 10.0
 MIN_TAKEOFF_ALT_M = 1.0
@@ -150,6 +167,7 @@ class Permit:
     predicate: Callable[[object], bool]
     expires_at: float
     description: str
+    repeated: bool = False  # a mission is many messages, and the autopilot may ask twice
 
 
 @dataclass
@@ -493,8 +511,10 @@ class CommandGuard:
         mode: str | None = None,
         altitude: float | None = None,
         speed: float | None = None,
+        mission: list[tuple] | None = None,
     ) -> Decision:
-        """Validates a command and, if allowed, issues a one-shot permit."""
+        """Validates a command and, if allowed, issues a one-shot permit (a mission: one that
+        lets exactly those items through until :meth:`end_mission`)."""
         label = f"{kind}{':' + mode if mode else ''}"
         self.tick()
         snap = self.snapshot()
@@ -531,12 +551,16 @@ class CommandGuard:
         condition = self.flight_check(kind, mode)
         if condition:
             return self._deny(label, condition)
-        predicate, reason = self._build_predicate(kind, mode, altitude, snap, speed)
+        if kind == MISSION:
+            predicate, reason = self._mission_predicate(mission, session, snap)
+        else:
+            predicate, reason = self._build_predicate(kind, mode, altitude, snap, speed)
         if predicate is None:
             return self._deny(label, reason)
 
         with self._lock:
-            self._permits.append(Permit(kind, predicate, now + PERMIT_TTL_S, label))
+            ttl = MISSION_TTL_S if kind == MISSION else PERMIT_TTL_S
+            self._permits.append(Permit(kind, predicate, now + ttl, label, kind == MISSION))
             if kind not in MOVEMENT_KINDS:
                 self._last_request[label] = now
         if kind not in MOVEMENT_KINDS:
@@ -544,6 +568,36 @@ class CommandGuard:
                 "AUTORIZADO", label + (f" {altitude:.1f} m" if altitude is not None else "")
             )
         return Decision(True, t("Autorizado"), label)
+
+    def end_mission(self) -> None:
+        with self._lock:
+            self._permits = [p for p in self._permits if p.kind != MISSION]
+
+    def _mission_predicate(self, mission, session, snap: Snapshot):
+        if not session.simulation:
+            return None, t("Subir misiones solo está permitido en el simulador")
+        if snap.armed is not False:
+            return None, t("La misión solo se sube con el vehículo desarmado")
+        if not mission:
+            return None, t("Misión vacía")
+        limit = min(MAX_TAKEOFF_ALT_M, self.validated_altitude_limit_m or MAX_TAKEOFF_ALT_M)
+        if any(item[-1] > limit for item in mission[1:]):
+            return None, t("La misión supera el techo de {limit:g} m", limit=limit)
+        target = (session.system_id, session.component_id)
+        items = {item[0]: item for item in mission}
+
+        def allowed(m):
+            if self.session is not session or self.snapshot().armed is not False:
+                return False
+            if (m.target_system, m.target_component) != target or m.mission_type != 0:
+                return False
+            if m.get_type() == "MISSION_COUNT":
+                return m.count == len(mission)
+            if m.get_type() != "MISSION_ITEM_INT":
+                return False
+            return items.get(m.seq) == tuple(getattr(m, name) for name in MISSION_FIELDS)
+
+        return allowed, ""
 
     def _build_predicate(self, kind, mode, altitude, snap: Snapshot, speed=None):
         if kind == SPEED:
@@ -672,10 +726,11 @@ class CommandGuard:
                         self._permits.remove(permit)
                         self._note_block("FLIGHT_CONDITIONS:" + mtype)
                         continue
-                    self._permits.remove(permit)
+                    if not permit.repeated:
+                        self._permits.remove(permit)
                     allowed += msg.get_msgbuf()
                     self.sent_control.append(mtype)
-                    if permit.kind not in MOVEMENT_KINDS:
+                    if permit.kind not in MOVEMENT_KINDS and mtype != "MISSION_ITEM_INT":
                         self._record("ENVIADO", f"{permit.description} ({mtype})")
                     continue
                 command = getattr(msg, "command", None)
