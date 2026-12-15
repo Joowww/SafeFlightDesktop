@@ -1120,11 +1120,12 @@ class ScreenMixin:
             self.dispatch("LAND")
         elif not state["fresh"]:
             self.show(t("Conecta el dron en ☰ antes de despegar"))
-        elif s.manager.guard.state == cg.AUTHORIZED:
-            self.dispatch("TAKEOFF")
-        elif s.config.real:
-            self.open_auth(e)
-        elif self.authorize_simulator():
+        elif s.config.real and (
+            s.manager.guard.state != cg.AUTHORIZED
+            or not all(c.ok for c in self.fleet.physical_checks(s.config.vehicle_id))
+        ):
+            self.open_auth(e, takeoff=True)
+        elif s.manager.guard.state == cg.AUTHORIZED or self.authorize_simulator():
             self.dispatch("TAKEOFF")
 
     def fly_mission(self, e=None):

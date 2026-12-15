@@ -102,15 +102,26 @@ def test_the_real_drone_link_survives_save_and_load(tmp_path):
 
 
 def test_a_real_drone_gets_the_physical_checklist_never_a_simulation_session(tmp_path):
+    from safeflight.safety.physical_checks import Check
+
     fleet = Fleet([real_drone()], log_dir=tmp_path)
     guard = fleet.vehicles["drone_03"].manager.guard
     calls = []
-    guard.authorize = lambda *a, **k: calls.append("physical") or "ok"
+    guard.authorize = lambda *a, **k: calls.append(("physical", k["recovery_only"])) or "ok"
     guard.authorize_simulation = lambda *a, **k: calls.append("simulation") or "ok"
     fleet.flight_reason = lambda *a: ""
-    session = fleet.vehicles["drone_03"]
-    assert fleet.authorize("drone_03", session.connection_id, [True] * 5, "3") == "ok"
-    assert calls == ["physical"]
+    token = fleet.vehicles["drone_03"].connection_id
+    # Nothing connected: every box confirmed by hand is not enough.
+    assert not fleet.authorize("drone_03", token, [True] * 5, "3")
+    assert calls == []
+    fleet.physical_checks = lambda key: [Check("battery failsafe", False)]
+    refused = fleet.authorize("drone_03", token, [True] * 5, "3")
+    assert not refused and "battery failsafe" in refused.reason
+    # Already flying: LAND/RTL stay available whatever is missing.
+    assert fleet.authorize("drone_03", token, [True] * 5, "3", recovery_only=True) == "ok"
+    fleet.physical_checks = lambda key: [Check("battery failsafe", True)]
+    assert fleet.authorize("drone_03", token, [True] * 5, "3") == "ok"
+    assert calls == [("physical", True), ("physical", False)]
 
 
 def card_ui(tmp_path, **values):
@@ -403,7 +414,7 @@ def one_click_ui(tmp_path, configs, decision):
     ui.fleet, ui.mission_plan = fleet, copter_plan()
     ui.show = lambda message: None
     ui.dispatch = calls.append
-    ui.open_auth = lambda e: calls.append("checklist")
+    ui.open_auth = lambda e, takeoff=False: calls.append("checklist")
     return ui, calls
 
 

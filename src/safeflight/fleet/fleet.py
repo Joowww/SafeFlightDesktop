@@ -21,6 +21,7 @@ from safeflight.link.drone_manager import DroneManager
 from safeflight.link.isolated_connection import Endpoint, IsolatedConnection
 from safeflight.mission.trajectory import Trajectory
 from safeflight.safety import command_guard as cg
+from safeflight.safety.physical_checks import Check, physical_checks
 
 
 @dataclass(frozen=True)
@@ -282,19 +283,39 @@ class Fleet:
             return cg.Decision(False, t("La conexión cambió; vuelve a abrir la autorización"))
         if len(confirmations) != 5:
             return cg.Decision(False, t("Se requieren las cinco confirmaciones SITL"))
+        if session.config.real and not recovery_only:
+            failed = [c.label for c in self.physical_checks(vehicle_id) if not c.ok]
+            if failed:
+                return cg.Decision(False, t("Falta: ") + "; ".join(failed))
         if not recovery_only:
             reason = self.flight_reason(session, "NEW_FLIGHT", None)
             if reason:
                 return cg.Decision(False, reason)
         if session.config.real:
-            # Physical checklist of the single view; never a simulation authorisation.
-            return session.manager.guard.authorize(confirmations, typed_system_id)
+            # Never a simulation authorisation. A drone already flying only gets LAND/RTL.
+            return session.manager.guard.authorize(
+                confirmations, typed_system_id, recovery_only=recovery_only
+            )
         decision = session.manager.guard.authorize_simulation(
             confirmations, typed_system_id, recovery_only=recovery_only
         )
         if decision and session.manager.link:
             session.manager.link.heartbeat_inhibited = False
         return decision
+
+    def physical_checks(self, vehicle_id) -> list[Check]:
+        session = self.vehicles[vehicle_id]
+        manager = session.manager
+        reason = self.flight_reason(session, "NEW_FLIGHT", None)
+        return [
+            *physical_checks(
+                manager.snapshot(),
+                session.config.system_id,
+                manager.parameter_snapshot(),
+                manager.sim_evidence.prearm_ok,
+            ),
+            Check(t("Regreso a casa calculado"), not reason, reason),
+        ]
 
     def flight_reason(self, session, kind, mode):
         if kind in (cg.LAND, cg.RTL) or mode in ("LAND", "RTL"):

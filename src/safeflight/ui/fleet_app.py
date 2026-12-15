@@ -728,37 +728,67 @@ class FleetApp(ScreenMixin):
         )
         return bool(decision)
 
-    def open_auth(self, e):
+    def open_auth(self, e, takeoff=False):
+        """Simulator: one click. Real drone: the application shows what it has verified and
+        one button confirms what only the pilot can see."""
         s = self.selected()
         if not s.config.real:
             self.authorize_simulator()
             return
         key, token = s.config.vehicle_id, s.connection_id
-        checks = [
-            ft.Checkbox(label=label)
-            for label in (
-                t("Piloto con mando RC presente y control manual verificado"),
-                t("Zona despejada; hélices, estructura y batería inspeccionadas"),
-                t("Comprobaciones pre-arm del autopiloto sin errores"),
-                t("Failsafes del autopiloto configurados (RC, batería, GCS)"),
-                t("Autorizo esta sesión de pruebas (caduca a los 20 min)"),
-            )
-        ]
-        typed = ft.TextField(label=t("Escribe el SYSID"), on_change=lambda e: None)
+        recovery = s.manager.snapshot().armed is True
+        rows = ft.Column(tight=True, spacing=8)
         error = ft.Text(color="#fb7185")
-        verdict, _ = s.manager.provenance()
 
         def confirm(e):
             decision = self.fleet.authorize(
-                key, token, [bool(c.value) for c in checks], typed.value or ""
+                key, token, [True] * 5, str(s.config.system_id), recovery_only=recovery
             )
-            if decision:
-                self.page.pop_dialog()
-                self.show(key + " · " + decision.reason)
-            else:
+            if not decision:
                 error.value = decision.reason
-                self.page.update()
+                refresh()
+                return
+            self.page.pop_dialog()
+            self.show(key + " · " + decision.reason + (t(" · solo LAND/RTL") if recovery else ""))
+            if takeoff and not recovery and self.fleet.active_id == key:
+                self.dispatch("TAKEOFF")
 
+        accept = ft.Button(
+            t("Confirmo y despegar") if takeoff and not recovery else t("Confirmo y autorizar"),
+            on_click=confirm,
+        )
+
+        async def check_again(e):
+            error.value = ""
+            s.manager.request_provenance()  # read-only: asks for the parameters again
+            await asyncio.sleep(1.5)
+            refresh()
+
+        def refresh():
+            checks = [] if recovery else self.fleet.physical_checks(key)
+            rows.controls = [
+                ft.Row(
+                    [
+                        ft.Icon(
+                            ft.Icons.CHECK_CIRCLE if c.ok else ft.Icons.CANCEL,
+                            color="#22c55e" if c.ok else "#fb7185",
+                            size=20,
+                        ),
+                        ft.Text(c.label + (f" · {c.detail}" if c.detail else ""), expand=True),
+                    ]
+                )
+                for c in checks
+            ]
+            accept.disabled = not all(c.ok for c in checks)
+            self.page.update()
+
+        statement = (
+            t("El dron ya está en marcha: solo se autorizan LAND y RTL.")
+            if recovery
+            else t(
+                "Tengo el mando en la mano y puedo tomar el control. La zona está despejada y he revisado hélices y batería."
+            )
+        )
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
@@ -767,19 +797,17 @@ class FleetApp(ScreenMixin):
                 content=ft.Column(
                     tight=True,
                     width=540,
-                    controls=[
-                        ft.Text(verdict.status + " · " + "; ".join(verdict.reasons)),
-                        *checks,
-                        typed,
-                        error,
-                    ],
+                    scroll=ft.ScrollMode.AUTO,
+                    controls=[rows, ft.Text(statement, weight=ft.FontWeight.BOLD), error],
                 ),
                 actions=[
                     ft.TextButton(t("Cancelar"), on_click=lambda e: self.page.pop_dialog()),
-                    ft.Button(t("Autorizar"), on_click=confirm),
+                    ft.TextButton(t("Volver a comprobar"), on_click=check_again),
+                    accept,
                 ],
             )
         )
+        refresh()
 
     def dispatch(self, kind):
         s = self.selected()  # Capture synchronously, before scheduling a worker.

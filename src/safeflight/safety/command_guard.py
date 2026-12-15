@@ -295,6 +295,8 @@ class CommandGuard:
         confirmations: list[bool],
         typed_system_id: str,
         duration_s: float = SESSION_DURATION_S,
+        *,
+        recovery_only=False,
     ) -> Decision:
         """Operator-initiated control session (never automatic)."""
         snap = self.snapshot()
@@ -321,6 +323,7 @@ class CommandGuard:
             self.session = Session(
                 snap.system_id, snap.component_id or 0, snap.vehicle_type, now, now + duration_s
             )
+            self.session.recovery_only = recovery_only
             self.state = AUTHORIZED
             self.session.route_token = self._route_token
             self.suspend_reason = ""

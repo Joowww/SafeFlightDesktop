@@ -17,7 +17,10 @@ from safeflight.link.protocols import mavlink_constants
 from safeflight.mission import mission_upload
 from safeflight.mission.trajectory_controller import TrajectoryController
 from safeflight.safety import command_guard as cg
+from safeflight.safety import physical_checks
 from safeflight.safety import simulation_provenance as sp
+
+OBSERVED = (*fc.PARAMETERS, *physical_checks.PARAMETERS)
 
 load_dotenv()
 
@@ -195,7 +198,7 @@ class DroneManager:
         name = msg.param_id.rstrip("\x00") if isinstance(msg.param_id, str) else msg.param_id
         if isinstance(name, bytes):
             name = name.decode("ascii", errors="replace").rstrip("\x00")
-        if name in fc.PARAMETERS:
+        if name in OBSERVED:
             self.observed_parameters[name] = float(msg.param_value)
         if name == "SIM_SPEEDUP":
             self.sim_evidence.sim_speedup = float(msg.param_value)
@@ -237,7 +240,7 @@ class DroneManager:
             for name in (
                 b"SIM_SPEEDUP",
                 b"FS_GCS_ENABLE",
-                *(n.encode("ascii") for n in fc.PARAMETERS),
+                *(n.encode("ascii") for n in OBSERVED),
             ):
                 vehicle.send_mavlink(
                     vehicle.message_factory.param_request_read_encode(0, 0, name, -1)
@@ -309,7 +312,7 @@ class DroneManager:
         values = dict(self.observed_parameters)
         vehicle = self.link.vehicle if self.link else None
         if vehicle is not None:
-            for name in fc.PARAMETERS:
+            for name in OBSERVED:
                 if name not in values:
                     try:
                         value = vehicle.parameters.get(name, wait_ready=False)
