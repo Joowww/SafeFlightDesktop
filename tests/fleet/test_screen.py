@@ -391,3 +391,37 @@ def test_photos_of_the_virtual_camera_end_in_a_mosaic(tmp_path, monkeypatch):
     ui.cameras = {}
     asyncio.run(ui.toggle_photos())
     assert "cámara virtual" in shown[-1]
+
+
+def one_click_ui(tmp_path, configs, decision):
+    from safeflight.ui.fleet_app import FleetApp
+
+    fleet = Fleet(configs, log_dir=tmp_path)
+    calls = []
+    fleet.authorize = lambda *a, **k: calls.append("authorize") or decision
+    ui = object.__new__(FleetApp)
+    ui.fleet, ui.mission_plan = fleet, copter_plan()
+    ui.show = lambda message: None
+    ui.dispatch = calls.append
+    ui.open_auth = lambda e: calls.append("checklist")
+    return ui, calls
+
+
+def test_one_click_authorises_and_flies_only_in_the_simulator(tmp_path, monkeypatch):
+    from safeflight.safety.command_guard import Decision
+    from safeflight.ui import screen
+
+    monkeypatch.setattr(screen, "telemetry", lambda s: {"armed": False, "fresh": True})
+    yes, no = Decision(True, "ok"), Decision(False, "not verified")
+    ui, calls = one_click_ui(tmp_path, default_configs(), yes)
+    ui.fly_mission()
+    ui.takeoff_or_land()
+    assert calls == ["authorize", "MISSION", "authorize", "TAKEOFF"]
+    ui, calls = one_click_ui(tmp_path, default_configs(), no)
+    ui.fly_mission()
+    ui.takeoff_or_land()
+    assert calls == ["authorize", "authorize"]
+    ui, calls = one_click_ui(tmp_path, [real_drone()], yes)
+    ui.fly_mission()
+    ui.takeoff_or_land()
+    assert calls == ["checklist"]

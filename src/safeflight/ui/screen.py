@@ -321,6 +321,7 @@ class ScreenMixin:
             expand=True, visible=False, controls=[self.fleet_tiles, self.fleet_header]
         )
 
+        self.setup_message = ft.Text(size=13, color=MUTED, text_align=ft.TextAlign.RIGHT)
         self.camera_tabs = ft.Row(spacing=6)
         self.drone_tabs: dict[str, ft.Container] = {}
         self.camera_chips = ft.Row(spacing=6, wrap=True)
@@ -608,6 +609,13 @@ class ScreenMixin:
                                     "Guarda el .plan entero en el dron simulado y lo relee. No arma ni despega."
                                 ),
                             ),
+                            ft.TextButton(
+                                t("Volar la misión"),
+                                on_click=self.fly_mission,
+                                tooltip=t(
+                                    "Autoriza, sube el .plan y lo vuela en AUTO en el simulador seleccionado."
+                                ),
+                            ),
                         ],
                     ),
                 ),
@@ -730,8 +738,8 @@ class ScreenMixin:
                                     t("Configuración"),
                                     size=20,
                                     weight=ft.FontWeight.BOLD,
-                                    expand=True,
                                 ),
+                                ft.Container(expand=True, content=self.setup_message),
                                 icon_button(ft.Icons.CLOSE, t("Cerrar"), self.close_setup, size=44),
                             ]
                         ),
@@ -1112,10 +1120,22 @@ class ScreenMixin:
             self.dispatch("LAND")
         elif not state["fresh"]:
             self.show(t("Conecta el dron en ☰ antes de despegar"))
-        elif s.manager.guard.state != cg.AUTHORIZED:
-            self.open_auth(e)
-        else:
+        elif s.manager.guard.state == cg.AUTHORIZED:
             self.dispatch("TAKEOFF")
+        elif s.config.real:
+            self.open_auth(e)
+        elif self.authorize_simulator():
+            self.dispatch("TAKEOFF")
+
+    def fly_mission(self, e=None):
+        """One click in the simulator: authorise, upload the plan if it is not there, and fly."""
+        s = self.selected()
+        if s.config.real:
+            self.show(t("Arrancar misiones solo está permitido en el simulador"))
+        elif self.mission_plan is None:
+            self.show(t("Carga antes el .plan de la misión"))
+        elif s.manager.guard.state == cg.AUTHORIZED or self.authorize_simulator():
+            self.dispatch("MISSION")
 
     def config_from_card(self, key):
         session = self.fleet.vehicles[key]

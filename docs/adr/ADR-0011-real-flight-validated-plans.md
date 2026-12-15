@@ -2,7 +2,7 @@
 
 **Estado:** Propuesta (diseño, sin implementar) · **Fecha:** 2026-12-14
 
-> 15/12/2026: la subida y relectura de la misión (`mission_upload.py`) está hecha **solo para
+> 15/12/2026: la subida, la relectura (`mission_upload.py`) y el arranque en AUTO están hechos **solo para
 > el simulador**: `CommandGuard` la rechaza en una sesión con hardware. El resto de esta
 > propuesta, incluida la sesión real, sigue sin implementar.
 

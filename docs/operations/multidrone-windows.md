@@ -94,7 +94,7 @@ Elegir **una** de las dos formas siguientes en cada ejecución; no conectar la v
 
    Comprueba el manifiesto y el kernel/transporte, identidad y procedencia SITL, pre-arm y failsafe; luego ejecuta GUIDED → ARM → TAKEOFF simultáneos (3/4 m), dos rutas de tres puntos, LAND/RTL independientes, desarmado y un segundo vuelo con pérdida individual de enlace. El simulador afectado recupera mediante su failsafe GCS. Resultado en `build/fleet-sitl/validation.json` y logs JSONL separados. No ejecuta AUTO ni importa `.plan`.
 
-2. **Demostración interactiva**: arrancar `uv run safeflight --fleet` o `python scripts/fleet_ui.py --config build/fleet-interactive-config`. Conectar Dron 1 y Dron 2. Esperar a procedencia/pre-arm/failsafe válidos, abrir y confirmar la autorización de cada uno escribiendo su SYSID. TAKEOFF no inicia la ruta automáticamente: asignarla y pulsar `Ejecutar GUIDED` en cada selección. Se supervisan ambas aunque solo una tenga control manual seleccionado. LAND y RTL se aplican al vehículo capturado al pulsar el botón.
+2. **Demostración interactiva**: arrancar `uv run safeflight --fleet` o `python scripts/fleet_ui.py --config build/fleet-interactive-config`. Conectar Dron 1 y Dron 2. Esperar a procedencia/pre-arm/failsafe válidos, pulsar Autorizar en cada uno (un clic). TAKEOFF no inicia la ruta automáticamente: asignarla y pulsar `Ejecutar GUIDED` en cada selección. Se supervisan ambas aunque solo una tenga control manual seleccionado. LAND y RTL se aplican al vehículo capturado al pulsar el botón.
 
    Si se revocó o cerró la vista en vuelo, abrir `Autorizar SITL` ofrece una autorización restringida a recuperación LAND/RTL. No vuelve a autorizar navegación en vuelo automáticamente.
 

@@ -54,6 +54,8 @@ POSITION = "POSITION"
 YAW = "YAW"
 SPEED = "SPEED"
 MISSION = "MISSION"  # upload; verified simulator only
+AUTO = "AUTO"  # fly the stored mission; verified simulator only
+START = "START"
 
 EMERGENCY_KINDS = {LAND, RTL}
 MOVEMENT_KINDS = {VELOCITY, POSITION, YAW}
@@ -553,6 +555,8 @@ class CommandGuard:
             return self._deny(label, condition)
         if kind == MISSION:
             predicate, reason = self._mission_predicate(mission, session, snap)
+        elif kind in (AUTO, START):
+            predicate, reason = self._start_predicate(kind, session, snap)
         else:
             predicate, reason = self._build_predicate(kind, mode, altitude, snap, speed)
         if predicate is None:
@@ -598,6 +602,23 @@ class CommandGuard:
             return items.get(m.seq) == tuple(getattr(m, name) for name in MISSION_FIELDS)
 
         return allowed, ""
+
+    def _start_predicate(self, kind, session, snap: Snapshot):
+        if not session.simulation:
+            return None, t("Arrancar misiones solo está permitido en el simulador")
+        if not snap.armed:
+            return None, t("El vehículo no está armado")
+        if snap.gps_fix is None or snap.gps_fix < MIN_GPS_FIX:
+            return None, t("GPS sin fix 3D")
+        if kind == AUTO:
+            return (lambda m: _matches_mode(m, ARDUCOPTER_MODES["AUTO"])), ""
+        if snap.mode != "AUTO":
+            return None, t("La misión solo arranca en modo AUTO")
+        return (
+            lambda m: (
+                _is_command(m, mavlink2.MAV_CMD_MISSION_START) and m.param1 == 0 and m.param2 == 0
+            )
+        ), ""
 
     def _build_predicate(self, kind, mode, altitude, snap: Snapshot, speed=None):
         if kind == SPEED:

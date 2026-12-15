@@ -300,6 +300,8 @@ class Fleet:
         if kind in (cg.LAND, cg.RTL) or mode in ("LAND", "RTL"):
             return ""
         maximum = max((p.z for p in session.trajectory.points), default=0)
+        if kind in (cg.AUTO, cg.START):
+            maximum = max((item[-1] for item in session.manager.mission_items[1:]), default=0)
         forecast = session.manager.return_forecast(maximum, session.config.validated_ceiling_m)
         if not forecast.known or not forecast.compatible:
             return t("Condiciones de vuelo: ") + forecast.reason

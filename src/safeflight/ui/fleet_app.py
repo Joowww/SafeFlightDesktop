@@ -597,7 +597,8 @@ class FleetApp(ScreenMixin):
             self.page.update()
 
     def show(self, message):
-        self.message.value = str(message)
+        # The settings window covers the bar, so it repeats the message.
+        self.message.value = self.setup_message.value = str(message)
         if not self.closed:
             self.page.update()
 
@@ -707,27 +708,40 @@ class FleetApp(ScreenMixin):
         s.manager._stop_controllers_silently()
         self.show(t("Revocada ") + s.config.vehicle_id)
 
+    def authorize_simulator(self):
+        """One click. CommandGuard itself checks what the operator used to confirm by hand:
+        verified local simulator, expected vehicle, pre-arm and ground station failsafe."""
+        s = self.selected()
+        recovery = s.manager.snapshot().armed is True
+        decision = self.fleet.authorize(
+            s.config.vehicle_id,
+            s.connection_id,
+            [True] * 5,
+            str(s.config.system_id),
+            recovery_only=recovery,
+        )
+        self.show(
+            s.config.vehicle_id
+            + " · "
+            + decision.reason
+            + (t(" · solo LAND/RTL") if decision and recovery else "")
+        )
+        return bool(decision)
+
     def open_auth(self, e):
         s = self.selected()
+        if not s.config.real:
+            self.authorize_simulator()
+            return
         key, token = s.config.vehicle_id, s.connection_id
-        recovery = s.manager.snapshot().armed is True and not s.config.real
-        physical = (
-            t("Piloto con mando RC presente y control manual verificado"),
-            t("Zona despejada; hélices, estructura y batería inspeccionadas"),
-            t("Comprobaciones pre-arm del autopiloto sin errores"),
-            t("Failsafes del autopiloto configurados (RC, batería, GCS)"),
-            t("Autorizo esta sesión de pruebas (caduca a los 20 min)"),
-        )
-        checks = [ft.Checkbox(label=label) for label in physical if s.config.real] or [
+        checks = [
             ft.Checkbox(label=label)
             for label in (
-                t("El enlace identifica un ArduPilot SITL local y único"),
-                t("Ningún Cube Orange, Raspberry, radio o vehículo físico conectado"),
-                t("Pre-arm del simulador superado"),
-                t("Failsafe GCS del simulador activo"),
-                t("Autorizo este vehículo y esta conexión durante 20 minutos")
-                if not recovery
-                else t("Autorizo RECUPERACIÓN: solo LAND/RTL en este vehículo y conexión"),
+                t("Piloto con mando RC presente y control manual verificado"),
+                t("Zona despejada; hélices, estructura y batería inspeccionadas"),
+                t("Comprobaciones pre-arm del autopiloto sin errores"),
+                t("Failsafes del autopiloto configurados (RC, batería, GCS)"),
+                t("Autorizo esta sesión de pruebas (caduca a los 20 min)"),
             )
         ]
         typed = ft.TextField(label=t("Escribe el SYSID"), on_change=lambda e: None)
@@ -736,11 +750,7 @@ class FleetApp(ScreenMixin):
 
         def confirm(e):
             decision = self.fleet.authorize(
-                key,
-                token,
-                [bool(c.value) for c in checks],
-                typed.value or "",
-                recovery_only=recovery,
+                key, token, [bool(c.value) for c in checks], typed.value or ""
             )
             if decision:
                 self.page.pop_dialog()
@@ -752,10 +762,7 @@ class FleetApp(ScreenMixin):
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    t("Autorizar ")
-                    + key
-                    + f" · SYSID {s.config.system_id}"
-                    + (t(" · DRON REAL") if s.config.real else "")
+                    t("Autorizar ") + key + f" · SYSID {s.config.system_id}" + t(" · DRON REAL")
                 ),
                 content=ft.Column(
                     tight=True,
@@ -781,7 +788,7 @@ class FleetApp(ScreenMixin):
             return
         if kind in ("LAND", "RTL"):
             s.stop_event.set()
-        elif kind == "TAKEOFF":
+        elif kind in ("TAKEOFF", "MISSION"):
             s.stop_event.clear()
         try:
             altitude = float(self.altitude.value) if kind == "TAKEOFF" else 3.0
@@ -808,6 +815,17 @@ class FleetApp(ScreenMixin):
                     if kind == "TAKEOFF":
                         return manager.arm_and_takeoff_safe(
                             altitude, stop_event=s.stop_event, closing_checker=lambda: self.closed
+                        )
+                    if kind == "MISSION":
+                        plan = self.mission_plan
+                        if (
+                            plan is not None
+                            and manager.mission_sha256 != plan.sha256
+                            and not manager.upload_mission(plan)
+                        ):
+                            return False
+                        return manager.start_mission(
+                            stop_event=s.stop_event, closing_checker=lambda: self.closed
                         )
                     if kind == "PATH":
                         return manager.set_mode_trajectory(trajectory)

@@ -46,7 +46,7 @@ docker compose -f docker/rtsp-test-server/compose.yaml up -d   # vídeo de prueb
 |---|---|---|
 | **Flota sintética sin SITL** 🔵 | Terminal 1: `uv run python scripts/mavlink/fleet_synthetic.py`. Terminal 2: `uv run python scripts/fleet_ui.py --synthetic`. Conectar cada dron | Dos tarjetas independientes con vídeo simulado (colores distintos), telemetría, SYSID 1 y 2, iconos en el mapa |
 | **Selector de vehículo** 🔵 | Cambiar el dron del selector | Cambia solo el control manual; el otro sigue supervisado y nada se mezcla |
-| **Autorización SITL por vehículo** 🔵/🟠 | «Autorizar SITL» en un dron: cinco confirmaciones y SYSID | Solo autoriza ese dron; el otro sigue en monitorización. Con la flota sintética la autorización pasa, pero el despegue se rechaza (el par sintético no se puede armar) |
+| **Autorización SITL por vehículo** 🔵/🟠 | «Autorizar» en un dron simulado: un clic | Solo autoriza ese dron; el otro sigue en monitorización. Con la flota sintética la autorización pasa, pero el despegue se rechaza (el par sintético no se puede armar) |
 | **Vuelo simultáneo GUIDED** 🟠 | `scripts/sitl/fleet_sitl.py` (dos contenedores SITL), autorizar ambos, ARM, TAKEOFF, asignar trayectorias | Cada dron sigue su ruta; «Detener trayectoria» lo deja en el sitio |
 | **Recuperación LAND/RTL** 🟠 | Cerrar la ventana con un dron armado | El cierre se bloquea, se revocan las sesiones y se pide autorizar la recuperación |
 

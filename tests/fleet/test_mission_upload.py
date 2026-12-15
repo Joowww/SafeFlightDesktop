@@ -41,9 +41,9 @@ def plan(*changes):
     return parse_plan_bytes(json.dumps(doc).encode())
 
 
-def guard(simulation=True, armed=False):
+def guard(simulation=True, armed=False, mode="STABILIZE", gps=3):
     g = cg.CommandGuard(clock=lambda: 100.0, log=lambda _: None)
-    snap = cg.Snapshot(True, 1, 1, "2", 0.1, armed, "STABILIZE", 3, 10)
+    snap = cg.Snapshot(True, 1, 1, "2", 0.1, armed, mode, gps, 10)
     g.set_snapshot_source(lambda: snap)
     g.session = cg.Session(1, 1, "2", 100.0, 1000.0, simulation=simulation)
     g.state = cg.AUTHORIZED
@@ -182,3 +182,50 @@ def test_the_manager_sends_nothing_to_a_real_drone():
     manager.guard = guard(simulation=False)
     assert manager.upload_mission(plan()) is False
     assert vehicle.stored == {} and not hasattr(vehicle, "count")
+
+
+def command(number, *params):
+    values = [*params, *[0] * (7 - len(params))]
+    return wire(mav.MAVLink_command_long_message(1, 1, number, 0, *values))
+
+
+def test_auto_and_start_leave_once_and_only_when_asked_for():
+    auto, start = command(176, 1, 3), command(300)
+    g = guard(armed=True, mode="GUIDED")
+    assert g.filter_bytes(auto) == b""
+    assert not g.request(cg.MODE, mode="AUTO")  # the general mode request never gives AUTO
+    assert not g.request(cg.START)  # not in AUTO yet
+    assert g.request(cg.AUTO)
+    assert g.filter_bytes(auto) == auto
+    assert g.filter_bytes(auto) == b""
+    g = guard(armed=True, mode="AUTO")
+    assert g.request(cg.START)
+    assert g.filter_bytes(command(300, 3)) == b""  # from the middle of the mission
+    assert g.filter_bytes(start) == start
+
+
+@pytest.mark.parametrize(
+    "state",
+    [dict(simulation=False, armed=True), dict(armed=False), dict(armed=True, gps=1)],
+)
+def test_a_mission_never_starts_on_hardware_disarmed_or_without_gps(state):
+    assert not guard(mode="GUIDED", **state).request(cg.AUTO)
+    assert not guard(mode="AUTO", **state).request(cg.START)
+
+
+def test_the_manager_does_not_arm_when_the_mission_is_missing_changed_or_on_hardware():
+    vehicle = Autopilot()
+    vehicle.armed = False
+    manager = DroneManager()
+    manager.link = SimpleNamespace(vehicle=vehicle)
+    manager.identity = (1, 1, 2)
+    manager.guard = guard()
+    assert not manager.start_mission()
+    assert manager.upload_mission(plan())
+    manager.guard.session.simulation = False
+    assert not manager.start_mission()
+    manager.guard.session.simulation = True
+    vehicle.change = 3  # another ground station replaced an item
+    assert not manager.start_mission()
+    assert vehicle.armed is False
+    assert manager.mission_sha256 is None

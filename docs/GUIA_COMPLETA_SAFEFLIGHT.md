@@ -53,7 +53,7 @@ La monitorización de pérdida de enlace no garantiza poder enviar LAND tras per
 
 Dos vehículos simultáneos están documentados con TCP 15760/15761 y SYSID 1/2. La flota conserva rutas, parámetros de ensayo, velocidad, permisos, errores, telemetría y vídeo por vehículo. El selector cambia el control manual y su editor; el otro vehículo sigue supervisado. Las órdenes requieren capturar identidad y UUID, no solo el valor actual del selector.
 
-Se conservan GUIDED, ARM, TAKEOFF, LAND, RTL, controles manuales y ejecución de trayectoria cuando los guardas los permiten. El diálogo de simulación exige cinco confirmaciones y escribir el SYSID. LAND/RTL de recuperación tienen autorización explícita restringida; no reactivan navegación automáticamente. La vista individual conserva su checklist físico heredado, sin validación física añadida en este trabajo.
+Se conservan GUIDED, ARM, TAKEOFF, LAND, RTL, controles manuales y ejecución de trayectoria cuando los guardas los permiten. En el simulador se autoriza con un clic, y TAKEOFF y «Volar la misión» lo hacen solos: CommandGuard comprueba la procedencia, el SYSID, el pre-arm y el failsafe. El dron real mantiene su lista y el SYSID escrito. LAND/RTL de recuperación tienen autorización explícita restringida; no reactivan navegación automáticamente. La vista individual conserva su checklist físico heredado, sin validación física añadida en este trabajo.
 
 La corrección visual usa IconButton nativo para los tres controles de icono. Los handlers y los archivos de flota no cambian entre las dos ramas consolidadas. [Validación visual](operations/single-view-visual-validation.md).
 

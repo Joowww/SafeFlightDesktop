@@ -67,6 +67,7 @@ class DroneManager:
         self.identity = None  # (sysid, compid, type) of the autopilot heartbeat
         self.last_error = ""
         self.mission_sha256 = None  # plan stored in the autopilot and read back equal
+        self.mission_items = []
         self._position_rx = {}  # message type -> monotonic reception time
         self.sim_evidence = sp.SimEvidence()  # SITL provenance, collected read-only from the link
         self.guard.set_provenance_source(self.provenance)
@@ -97,7 +98,7 @@ class DroneManager:
             return False
         self.guard.revoke(t("Nueva conexión"))
         self.identity = None
-        self.mission_sha256 = None
+        self.mission_sha256, self.mission_items = None, []
         self._position_rx = {}
         self.observed_parameters = {}
         self.home_observed = None
@@ -503,7 +504,7 @@ class DroneManager:
         if not vehicle or self.identity is None:
             return self._fail(t("Sin vehículo"))
         self.last_error = ""
-        self.mission_sha256 = None
+        self.mission_sha256, self.mission_items = None, []
         try:
             items = mission_upload.mission_items(plan)
             decision = self.guard.request(cg.MISSION, mission=items)
@@ -519,7 +520,80 @@ class DroneManager:
             self.guard.end_mission()
         if changed:
             return self._fail(t("La misión guardada no coincide: ") + "; ".join(changed[:3]))
-        self.mission_sha256 = plan.sha256
+        self.mission_sha256, self.mission_items = plan.sha256, items
+        return True
+
+    def start_mission(self, *, stop_event=None, closing_checker=None):
+        """GUIDED → ARM → AUTO → start, after checking that the stored mission is still the
+        uploaded one. From there the autopilot flies it: LAND and RTL stay available."""
+        vehicle = self.link.vehicle if self.link else None
+        if not vehicle or self.identity is None:
+            return self._fail(t("Sin vehículo"))
+        self.last_error = ""
+
+        def should_stop():
+            return bool(
+                (stop_event is not None and stop_event.is_set())
+                or (closing_checker is not None and closing_checker())
+            )
+
+        session = self.guard.session
+        if self.guard.state != cg.AUTHORIZED or session is None:
+            return self._fail(t("Sesión de control no autorizada (solo monitorización)"))
+        if not session.simulation:
+            return self._fail(t("Arrancar misiones solo está permitido en el simulador"))
+        if vehicle.armed:
+            return self._fail(t("La misión solo arranca desde tierra y desarmado"))
+        if not self.mission_items:
+            return self._fail(t("Sube antes la misión a este dron"))
+        try:
+            with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
+                changed = mission_upload.differences(self.mission_items, transfer.read())
+        except TimeoutError as exc:
+            return self._fail(str(exc))
+        if changed:
+            self.mission_sha256, self.mission_items = None, []
+            return self._fail(t("La misión guardada no coincide: ") + "; ".join(changed[:3]))
+        self.stop_active_controller()
+        if (vehicle.mode is None or vehicle.mode.name != "GUIDED") and not self.set_vehicle_mode(
+            "GUIDED", should_stop
+        ):
+            return False
+        if not self._wait(lambda: vehicle.is_armable, self.ARMABLE_TIMEOUT_S, should_stop, 0.5):
+            return self._fail(t("El autopiloto no está listo para armar (pre-arm, GPS o EKF)"))
+        decision = self.guard.request(cg.ARM)
+        if not decision:
+            return self._fail(decision.reason)
+        vehicle.armed = True
+        if not self._wait(lambda: vehicle.armed, self.ARM_TIMEOUT_S, should_stop):
+            return self._fail(t("El autopiloto no confirmó el armado (revisar mensajes PreArm)"))
+        decision = self.guard.request(cg.AUTO)
+        if not decision:
+            return self._fail(decision.reason)
+        vehicle.mode = VehicleMode("AUTO")
+        if not self._wait(
+            lambda: vehicle.mode is not None and vehicle.mode.name == "AUTO",
+            self.MODE_CHANGE_TIMEOUT_S,
+            should_stop,
+        ):
+            return self._fail(t("El autopiloto no confirmó el modo AUTO"))
+        decision = self.guard.request(cg.START)
+        if not decision:
+            return self._fail(decision.reason)
+        mav = mavlink_constants()
+        vehicle.send_mavlink(
+            vehicle.message_factory.command_long_encode(
+                *self.identity[:2], mav.MAV_CMD_MISSION_START, 0, 0, 0, 0, 0, 0, 0, 0
+            )
+        )
+
+        def climbing():
+            alt = vehicle.location.global_relative_frame.alt
+            return alt is not None and alt >= 0.5
+
+        if not self._wait(climbing, 15.0, should_stop):
+            return self._fail(t("La misión no ha despegado"))
+        self.current_mode = self.MODE_IDLE
         return True
 
     def land(self):
