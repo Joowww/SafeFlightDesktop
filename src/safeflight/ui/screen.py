@@ -24,6 +24,7 @@ import flet_map as fm
 from safeflight.config.connection_profiles import builtin_default, redact_url
 from safeflight.config.map_view import distance_m
 from safeflight.i18n import t
+from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, cell_count
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
 from safeflight.mission import sitl_result as sitl
@@ -47,7 +48,7 @@ SITL, REAL = "sitl", "real"
 
 
 def mk32_link():
-    """MAVLink of the MK32 hotspot profile (PROVISIONAL port, see connection_profiles)."""
+    """MAVLink of the MK32 hotspot profile."""
     profile = builtin_default("mk32-hotspot")
     return profile.mavlink_connection_string() if profile else ""
 
@@ -158,6 +159,8 @@ def telemetry(session):
         mode=snap.mode,
         heartbeat=snap.heartbeat_age_s,
         battery=None,
+        voltage=None,
+        current=None,
         alt=None,
         speed=None,
         climb=None,
@@ -168,8 +171,12 @@ def telemetry(session):
     )
     if vehicle is None:
         return data
-    battery = getattr(getattr(vehicle, "battery", None), "level", None)
-    data["battery"] = battery if battery is not None and battery >= 0 else None
+    battery = getattr(vehicle, "battery", None)
+    level = getattr(battery, "level", None)
+    data["battery"] = level if level is not None and level >= 0 else None
+    voltage = getattr(battery, "voltage", None)
+    data["voltage"] = voltage if voltage and voltage < 65 else None  # 65.535: not measured
+    data["current"] = getattr(battery, "current", None)
     if fresh:
         loc = vehicle.location.global_relative_frame
         data["alt"] = loc.alt
@@ -185,6 +192,18 @@ def telemetry(session):
         if data["position"] and home is not None and home.lat is not None and home.lon is not None:
             data["home"] = distance_m(data["position"], (home.lat, home.lon))
     return data
+
+
+def battery_text(data):
+    """The charge estimated from the voltage ("≈") or, without it, the autopilot's."""
+    if data.get("charge") is not None:
+        return f"≈{data['charge']}%"
+    return "—" if data["battery"] is None else f"{data['battery']}%"
+
+
+def battery_percent(data):
+    charge = data.get("charge")
+    return data["battery"] if charge is None else charge
 
 
 def clock(seconds):
@@ -434,6 +453,7 @@ class ScreenMixin:
             content=ft.Text(t("Mapa: Esri World Imagery y proveedores"), size=10, color=MUTED),
         )
         self.armed_since: dict[str, float] = {}
+        self.charges: dict[str, ChargeEstimate] = {}
         self.alt_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
         self.alt_chart = fch.LineChart(
@@ -1324,10 +1344,10 @@ class ScreenMixin:
                 ),
             )
 
-        battery = data["battery"]
+        battery = battery_percent(data)
         return [
             chip(
-                "BAT " + ("—" if battery is None else f"{battery}%"),
+                "BAT " + battery_text(data),
                 battery is not None and battery < 30,
             ),
             chip("ALT " + number(data["alt"], " m")),
@@ -1345,17 +1365,28 @@ class ScreenMixin:
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             )
 
-        battery = data["battery"]
+        percent = battery_percent(data)
         battery_color = (
-            TEXT if battery is None else BAD if battery < 30 else WARN if battery < 55 else OK
+            TEXT if percent is None else BAD if percent < 30 else WARN if percent < 55 else OK
         )
+        battery = battery_text(data)
+        if data["voltage"] is not None:
+            battery += " · " + number(data["voltage"], " V")
         link = (
             ("HB " + number(data["heartbeat"], " s"), OK)
             if data["fresh"]
             else (session.fault or t("sin enlace"), MUTED)
         )
+        charge = data.get("charge")
+        disagrees = (
+            charge is not None
+            and data["battery"] is not None
+            and abs(charge - data["battery"]) > DISAGREEMENT
+        )
         return [
-            row(t("Batería"), "—" if battery is None else f"{battery}%", battery_color),
+            row(t("Batería"), battery, battery_color),
+            # Only when both disagree: the tile has no room for a fixed extra row.
+            *([row(t("% según el dron"), f"{data['battery']}%", WARN)] if disagrees else []),
             row(t("Altitud"), number(data["alt"], " m")),
             row(t("Velocidad"), number(data["speed"], " m/s")),
             row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
@@ -1375,6 +1406,16 @@ class ScreenMixin:
             since.pop(key, None)
         start = since.get(key)
         return data | {"flight_time": None if start is None else time.monotonic() - start}
+
+    def with_charge(self, key, session, data) -> dict[str, Any]:
+        """Battery percentage corrected with the voltage measured before arming."""
+        if not data["fresh"]:
+            return data | {"charge": None}
+        cells = cell_count(session.manager.parameter_snapshot().get("MOT_BAT_VOLT_MAX"))
+        charge = self.charges.setdefault(key, ChargeEstimate()).update(
+            data["voltage"], data["current"], data["battery"], data["armed"], cells
+        )
+        return data | {"charge": charge}
 
     def render_camera_tabs(self, keys, key):
         """Drone tabs over the camera, rebuilt only when the fleet changes: a control
@@ -1589,7 +1630,7 @@ class ScreenMixin:
         altitudes = {}
         for index, key in enumerate(keys):
             session = self.fleet.vehicles[key]
-            data = self.with_flight_time(key, telemetry(session))
+            data = self.with_flight_time(key, self.with_charge(key, session, telemetry(session)))
             altitudes[key] = data["alt"] if data["fresh"] else None
             connected += bool(data["fresh"])
             video = session.config.video_source
@@ -1636,7 +1677,7 @@ class ScreenMixin:
         key = self.fleet.active_id
         index = keys.index(key)
         session = self.selected()
-        data = self.with_flight_time(key, telemetry(session))
+        data = self.with_flight_time(key, self.with_charge(key, session, telemetry(session)))
         color = vehicle_color(index)
         self.flight_target.value = t("Dron {i} seleccionado", i=index + 1)
         self.camera_frame.border = ft.Border.all(1, color)
@@ -1684,9 +1725,7 @@ class ScreenMixin:
             ft.Text(data["mode"] or t("SIN ENLACE"), color=MUTED),
             ft.Text("ALT " + number(data["alt"], " m"), color=MUTED),
             ft.Text("VEL " + number(data["speed"], " m/s"), color=MUTED),
-            ft.Text(
-                "BAT " + ("—" if data["battery"] is None else f"{data['battery']}%"), color=MUTED
-            ),
+            ft.Text("BAT " + battery_text(data), color=MUTED),
             ft.Text("SAT " + ("—" if data["sats"] is None else str(data["sats"])), color=MUTED),
             ft.Text("T " + clock(data.get("flight_time")), color=MUTED),
             ft.Text(
