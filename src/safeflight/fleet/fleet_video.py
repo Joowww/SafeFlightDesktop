@@ -1,7 +1,7 @@
-"""Synthetic per-vehicle video for the fleet view (``sim:<label>`` sources).
+"""Per-vehicle video as still pictures for the fleet view.
 
-Real cameras are RTSP and are played by the native player (ui/LiveVideo.py);
-this class only draws the labelled SIMULADO pictures used by demos and tests.
+``sim:<label>`` draws labelled SIMULADO pictures for demos and tests. An RTSP address is read
+here only in the browser, which cannot play it; the window uses its player (ui/LiveVideo.py).
 Frozen/old pictures are labelled and never presented as current telemetry.
 Identical pictures may be a static scene, not a proven network fault; their
 status explicitly says 'possible freeze'."""
@@ -117,7 +117,25 @@ class FleetVideo:
                 self._publish(frame)
                 self.stop_event.wait(0.2)
             else:
-                self.stop_event.wait(1)
+                self._read_camera()
+                self.stop_event.wait(1)  # no signal yet, or lost: try again
+
+    def _read_camera(self):
+        import cv2
+
+        limits = [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 4000, cv2.CAP_PROP_READ_TIMEOUT_MSEC, 3000]
+        capture = cv2.VideoCapture(self.source, cv2.CAP_FFMPEG, limits)
+        shown_at = 0.0
+        try:
+            while not self.stop_event.is_set() and not self.paused.is_set() and capture.grab():
+                if time.monotonic() - shown_at < 0.1:
+                    continue  # every picture is read, so the delay does not grow
+                ok, picture = capture.retrieve()
+                if ok:
+                    shown_at = time.monotonic()
+                    self._publish(Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB)))
+        finally:
+            capture.release()
 
     def close(self):
         self.stop_event.set()

@@ -81,6 +81,10 @@ def test_synthetic_source_after_rtsp_shows_its_frames_again(tmp_path, monkeypatc
     ui = module.FleetApp(page, fleet)
     holder["ui"] = ui
     ui.attach_video("drone_02", "rtsp://127.0.0.1:18554/test")
+    # A browser cannot play RTSP: the application reads the camera and sends pictures.
+    assert not ui.live and ui.videos["drone_02"].source == "rtsp://127.0.0.1:18554/test"
+    page.web = False
+    ui.attach_video("drone_02", "rtsp://127.0.0.1:18554/test")
     assert "drone_02" in ui.live and not ui.image_layers["drone_02"].visible
     ui.attach_video("drone_02", "sim:vuelta")
     asyncio.run(ui.refresh())

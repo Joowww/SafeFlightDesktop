@@ -436,14 +436,15 @@ class FleetApp(ScreenMixin):
                 image_layer.visible = True
                 self._update_control(image_layer)
                 return
-        if source.startswith(("rtsp://", "rtsps://")):
+        web = bool(getattr(self.page, "web", False))
+        if source.startswith(("rtsp://", "rtsps://")) and not web:
             image_layer.visible = False
             live = self.live.get(key)
             if live is None:
                 live = self.live[key] = LiveVideo(
                     updater=self._update_control,
                     fit=ft.BoxFit.CONTAIN,
-                    web=bool(getattr(self.page, "web", False)),
+                    web=web,
                 )
                 slot.controls.insert(0, live.control)  # under the image layer, never moved again
                 self._update_control(slot)  # the player is created once its slot is on the page
