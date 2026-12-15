@@ -87,6 +87,10 @@ La cámara de un dron real no se muestra al conectar: se abre y se cierra con «
 
 La proyección AR de HOME/waypoints es aproximada sin calibración. No convierte el vídeo recibido en fotografía georreferenciada ni ejecuta fotogrametría. El diseño de cámara virtual queda separado en [cámaras y agricultura](CAMARAS_VIRTUALES_Y_AGRICULTURA.md).
 
+## Mapa sin internet
+
+La wifi del mando MK32 no tiene internet. Antes de ir a volar, en Configuración, «Guardar mapa para usarlo sin internet» guarda en este equipo la ortofoto PNOA del IGN (CC BY 4.0, solo España) en 300 m alrededor de la vista actual y de las trayectorias cargadas. Se ve debajo del mapa normal, donde este no tiene imagen. Conexión, vídeo y misiones no necesitan internet.
+
 ## Relación con el TFG y límites
 
 El productor de agentes conserva interpretación, planificación, validación, autorización y evidencias. SafeFlight consume un snapshot JSON de solo lectura; no recibe una orden operativa de un LLM. [Contrato e integración pendiente](INTEGRACION_AGENTIC_MISSION_CONTROL.md).

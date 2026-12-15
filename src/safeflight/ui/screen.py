@@ -243,6 +243,7 @@ class ScreenMixin:
     profile_store: Any
     clear_map_view: Any
     save_map_view: Any
+    save_offline_map: Any
     toggle_follow: Any
     load_trajectory: Any
     save_trajectory: Any
@@ -459,7 +460,9 @@ class ScreenMixin:
         self.attribution = ft.Container(
             left=PAD,
             bottom=PAD + 60,
-            content=ft.Text(t("Mapa: Esri World Imagery y proveedores"), size=10, color=MUTED),
+            content=ft.Text(
+                t("Mapa: Esri World Imagery y proveedores · PNOA © IGN"), size=10, color=MUTED
+            ),
         )
         self.armed_since: dict[str, float] = {}
         self.charges: dict[str, ChargeEstimate] = {}
@@ -698,6 +701,10 @@ class ScreenMixin:
                             ),
                             ft.TextButton(
                                 t("Olvidar vista guardada"), on_click=self.clear_map_view
+                            ),
+                            ft.TextButton(
+                                t("Guardar mapa para usarlo sin internet"),
+                                on_click=self.save_offline_map,
                             ),
                         ],
                     ),

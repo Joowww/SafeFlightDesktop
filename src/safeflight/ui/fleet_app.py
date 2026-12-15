@@ -20,6 +20,7 @@ from PIL import Image
 
 from safeflight import i18n
 from safeflight.camera.virtual_photo_album import read_photo_report
+from safeflight.config import offline_map
 from safeflight.config.connection_profiles import ProfileStore, redact_url
 from safeflight.config.map_view import MapFollower, MapViewStore, vehicle_position
 from safeflight.fleet.fleet import Fleet, VehicleConfig
@@ -131,6 +132,8 @@ class FleetApp(ScreenMixin):
         self.map_follower = MapFollower(follow=False)
         self.follow_key = None
         start = self.map_view_store.saved
+        # A tile that failed is asked for again once it has left the screen.
+        retry = fm.TileLayerEvictErrorTileStrategy.NOT_VISIBLE_RESPECT_MARGIN
         self.map = fm.Map(
             initial_center=fm.MapLatitudeLongitude(start.lat, start.lon)
             if start
@@ -140,9 +143,14 @@ class FleetApp(ScreenMixin):
             on_position_change=self.map_moved,
             expand=True,
             layers=[
+                # Saved beforehand; seen where the map above has nothing (no internet).
+                fm.TileLayer(
+                    url_template=offline_map.url_template(), evict_error_tile_strategy=retry
+                ),
                 fm.TileLayer(
                     url_template="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
                     user_agent_package_name="org.safeflight.desktop",
+                    evict_error_tile_strategy=retry,
                 ),
                 self.paths,
                 self.markers,
@@ -1006,6 +1014,23 @@ class FleetApp(ScreenMixin):
             self.show(t("Vista guardada como ubicación inicial del mapa."))
         except Exception as exc:
             self.show(t("No se pudo guardar la vista del mapa: {exc}", exc=exc))
+
+    async def save_offline_map(self, e=None):
+        """Stores the map around the current view and the loaded trajectories."""
+        try:
+            centre = (await self.map.get_camera()).center
+            points = [(centre.latitude, centre.longitude)]
+            for session in self.fleet.vehicles.values():
+                points += [(p.x, p.y) for p in session.trajectory.points]
+            self.show(t("Guardando el mapa de la zona…"))
+            stored, failed = await asyncio.to_thread(offline_map.save_area, points)
+            self.show(
+                t("Mapa incompleto: faltan {n} imágenes. Pulsa otra vez con internet.", n=failed)
+                if failed
+                else t("Mapa guardado: {n} imágenes. Ya se ve sin internet.", n=stored)
+            )
+        except Exception as exc:
+            self.show(t("No se pudo guardar el mapa: {exc}", exc=exc))
 
     def clear_map_view(self, e=None):
         self.map_view_store.clear()
