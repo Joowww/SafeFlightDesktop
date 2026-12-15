@@ -14,10 +14,26 @@ class _DroneKitConnect(Protocol):
         wait_ready: bool,
         heartbeat_timeout: float,
         timeout: float,
+        vehicle_class: type[Vehicle],
     ) -> Vehicle: ...
 
 
 _connect = cast(_DroneKitConnect, connect)
+
+AUTOPILOT_COMPONENT = 1
+
+
+class AutopilotVehicle(Vehicle):
+    """DroneKit vehicle that only takes heartbeats from the autopilot.
+
+    DroneKit accepts them from any component on board (radio, gimbal...): those reset the
+    armed state and the vehicle type, and would hide a lost autopilot.
+    """
+
+    def notify_message_listeners(self, name, msg):
+        if name == "HEARTBEAT" and msg.get_srcComponent() != AUTOPILOT_COMPONENT:
+            return
+        super().notify_message_listeners(name, msg)
 
 
 class DroneConnection:
@@ -48,6 +64,7 @@ class DroneConnection:
                 wait_ready=False,
                 heartbeat_timeout=self.heartbeat_timeout,
                 timeout=self.timeout,
+                vehicle_class=AutopilotVehicle,
             )
 
             if self.vehicle:
