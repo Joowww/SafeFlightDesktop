@@ -16,5 +16,3 @@ Con SafeFlight se puede:
 Con un dron real, SafeFlight muestra sus datos y su cámara y revisa que todo esté en orden antes de dar permiso para volar. La responsabilidad del vuelo es siempre del piloto, con el mando en la mano.
 
 Funciona en Windows y Linux.
-
-La cámara virtual de los drones simulados usa nadir-cam, de Juan López Rubio.
