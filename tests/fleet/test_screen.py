@@ -482,7 +482,10 @@ def test_all_fly_only_when_every_drone_is_ready_with_its_plan(tmp_path, monkeypa
         flown.append(key)
         return True
 
-    ui.fly_own_plan = fly
+    async def gps(keys):
+        return True
+
+    ui.fly_own_plan, ui.wait_for_gps = fly, gps
     ui.drone_plans = {"drone_01": plan}
     asyncio.run(ui.fly_all())
     assert "drone_02" in ui.shown[-1] and not flown
@@ -534,3 +537,24 @@ def test_a_low_tile_keeps_the_most_important_rows(tmp_path):
     few = ui.tile_rows(data, session, 6)
     assert len(few) == 6 < len(every)
     assert [r.controls[0].value for r in few] == [r.controls[0].value for r in every[:6]]
+
+
+def test_flying_waits_for_the_position_of_every_simulator(tmp_path, monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+
+    from safeflight.ui import screen
+
+    ui = fleet_ui(tmp_path)
+    ui.closed = False
+    fixes = {"drone_01": iter([0, 3, 3]), "drone_02": iter([0, 3])}
+    for key, fix in fixes.items():
+        ui.fleet.vehicles[key].manager.snapshot = lambda f=fix: SimpleNamespace(gps_fix=next(f))
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(screen.asyncio, "sleep", sleep)
+    assert asyncio.run(ui.wait_for_gps(["drone_01", "drone_02"]))
+    assert len(waits) == 2

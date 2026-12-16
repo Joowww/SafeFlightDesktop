@@ -1,6 +1,7 @@
 # English interface texts. Key: the Spanish source text (see src/safeflight/i18n.py).
 # Keep every {field} of the key; tests/desktop/test_i18n.py checks it.
 
+"Los simulados no tienen GPS: vuelve a pulsar «Arrancar simulados»" = "The simulated drones have no GPS: press «Start simulated drones» again"
 "{a} y {b}: pasan a {distance:.1f} m" = "{a} and {b}: they pass {distance:.1f} m apart"
 "Los planes se cruzan: " = "The plans cross: "
 "Los planes se cruzan" = "The plans cross"

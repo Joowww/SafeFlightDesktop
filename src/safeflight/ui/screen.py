@@ -1535,13 +1535,19 @@ class ScreenMixin:
             self.show(t("Falta el .plan de: ") + ", ".join(missing))
             return
         for key, state in states.items():
-            home = self.drone_plans[key].home
             if not state["fresh"]:
                 self.show(key + t(" no está conectado: pulsa «Arrancar simulados»"))
                 return
             if state["armed"] is not False or key in self.pending:
                 self.show(key + t(" ya está volando o tiene una orden pendiente"))
                 return
+        self.show(t("Preparando {count} drones…", count=len(keys)))
+        if not await self.wait_for_gps(keys):
+            self.show(t("Los simulados no tienen GPS: vuelve a pulsar «Arrancar simulados»"))
+            return
+        for key in keys:
+            state = states[key] = telemetry(self.fleet.vehicles[key])
+            home = self.drone_plans[key].home
             if (
                 state["position"]
                 and home
@@ -1557,9 +1563,17 @@ class ScreenMixin:
             if near:
                 self.warn_crossing(near)
                 return
-        self.show(t("Preparando {count} drones…", count=len(keys)))
         results = await asyncio.gather(*(self.fly_own_plan(k) for k in keys))
         self.show(t("{n} de {count} drones en vuelo", n=sum(results), count=len(keys)))
+
+    async def wait_for_gps(self, keys):
+        """A simulator just started says it is at 0, 0 until it has a fix."""
+        until = time.monotonic() + READY_TIMEOUT_S
+        while not all((self.fleet.vehicles[k].manager.snapshot().gps_fix or 0) >= 3 for k in keys):
+            if self.closed or time.monotonic() > until:
+                return False
+            await asyncio.sleep(0.5)
+        return True
 
     def route_of(self, key, state):
         plan = self.drone_plans[key]
