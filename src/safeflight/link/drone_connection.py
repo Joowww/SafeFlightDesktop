@@ -1,6 +1,8 @@
+import time
 from typing import Protocol, cast
 
 from dronekit import Vehicle, connect
+from pymavlink import mavutil
 
 
 class _DroneKitConnect(Protocol):
@@ -23,7 +25,23 @@ _connect = cast(_DroneKitConnect, connect)
 AUTOPILOT_COMPONENT = 1
 
 
-class AutopilotVehicle(Vehicle):
+class SteadyVehicle(Vehicle):
+    """DroneKit vehicle whose own heartbeat does not wait for a quiet moment.
+
+    DroneKit sends it only after emptying the queue of received messages. On a busy computer
+    the queue never empties and the autopilot sets off its ground station failsafe.
+    """
+
+    def notify_message_listeners(self, name, msg):
+        if time.monotonic() - self._heartbeat_lastsent > 1:
+            self._heartbeat_lastsent = time.monotonic()
+            self._master.mav.heartbeat_send(
+                mavutil.mavlink.MAV_TYPE_GCS, mavutil.mavlink.MAV_AUTOPILOT_INVALID, 0, 0, 0
+            )
+        super().notify_message_listeners(name, msg)
+
+
+class AutopilotVehicle(SteadyVehicle):
     """DroneKit vehicle that only takes heartbeats from the autopilot.
 
     DroneKit accepts them from any component on board (radio, gimbal...): those reset the

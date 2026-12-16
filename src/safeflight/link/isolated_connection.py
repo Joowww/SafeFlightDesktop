@@ -13,11 +13,11 @@ import time
 from dataclasses import dataclass
 from queue import Empty
 
-from dronekit import Vehicle
 from dronekit.mavlink import MAVConnection
 from pymavlink import mavutil
 
 from safeflight.i18n import t
+from safeflight.link.drone_connection import SteadyVehicle
 from safeflight.link.protocols import mavlink_constants
 
 
@@ -74,7 +74,7 @@ class FixedPeerUDP(mavutil.mavudp):
         return self.port.send(buf)
 
 
-class FleetVehicle(Vehicle):
+class FleetVehicle(SteadyVehicle):
     def initialize(self, rate=10, heartbeat_timeout=15):
         # Same handshake as DroneKit 2.9.2, with a deadline also covering
         # missing mode/parameter replies (the upstream parameter loop is unbounded).
