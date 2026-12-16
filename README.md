@@ -43,11 +43,13 @@ opcionales (`uv sync --group <grupo>`):
 | `plots` | matplotlib para las gráficas de evidencias | no |
 | `console` | pynput para la consola de vuelo SITL (`scripts/sitl/console_flight.py`) | no |
 | `gui-windows` | pywinauto para `tests/gui/` (solo Windows) | no |
-| `camera` | Motor externo de fotografía nadir, en su propio entorno ([guía](docs/VIRTUAL_NADIR_CAMERA.md)) | no |
+| `camera` | Cámara virtual de los drones simulados ([guía](docs/VIRTUAL_NADIR_CAMERA.md)) | sí |
+| `terrain` | Cámara virtual con el relieve del terreno (`rasterio`) | sí |
 
 Python 3.14 con Flet 1.1.4 está comprobado en macOS (tests, app, paquete y
 web en Docker) y en Windows 11 (tests y app: vuelo de tres drones simulados con sus
-cámaras). El grupo `camera` necesita un Mac con Apple Silicon y macOS 14 o posterior.
+cámaras). En un Mac hace falta macOS 14 o posterior; si es Intel con
+macOS 14, instalar con `uv sync --no-group terrain` (solo falta el relieve del terreno).
 
 La apertura no conecta ni autoriza automáticamente. Las instrucciones para CONNECT, laboratorio y órdenes de vuelo están diferenciadas en los manuales. No ejecutar demostraciones de control contra hardware físico.
 

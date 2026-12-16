@@ -68,8 +68,10 @@ camera = [
     "numpy==2.5.5",
     "opencv-python-headless==4.13.0.92",
     "pyproj==3.7.2",
-    "rasterio==1.4.4",
 ]
+# Only the terrain renderer (nadircam/rendering/terrain.py). On an Intel Mac it needs
+# macOS 15; with macOS 14: uv sync --no-group terrain
+terrain = ["rasterio==1.4.4"]
 
 [project.scripts]
 safeflight = "safeflight.app:run"
@@ -92,7 +94,7 @@ build-backend = "uv_build"
 module-name = ["safeflight", "nadircam"]
 
 [tool.uv]
-default-groups = ["dev", "build", "camera"]
+default-groups = ["dev", "build", "camera", "terrain"]
 
 [tool.ruff]
 line-length = 100

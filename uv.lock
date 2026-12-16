@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.14.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -1376,6 +1376,7 @@ wheels = [
 name = "safeflight"
 version = "0.3.0"
 source = { editable = "." }
+default-groups = ["build", "camera", "dev", "terrain"]
 dependencies = [
     { name = "dronekit" },
     { name = "flet" },
@@ -1398,7 +1399,6 @@ camera = [
     { name = "opencv-python-headless" },
     { name = "pillow" },
     { name = "pyproj" },
-    { name = "rasterio" },
     { name = "requests" },
 ]
 console = [
@@ -1420,6 +1420,9 @@ gui-windows = [
 ]
 plots = [
     { name = "matplotlib" },
+]
+terrain = [
+    { name = "rasterio" },
 ]
 web = [
     { name = "flet-web" },
@@ -1449,7 +1452,6 @@ camera = [
     { name = "opencv-python-headless", specifier = "==4.13.0.92" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "pyproj", specifier = "==3.7.2" },
-    { name = "rasterio", specifier = "==1.4.4" },
     { name = "requests", specifier = "==2.32.5" },
 ]
 console = [{ name = "pynput", specifier = "==1.8.2" }]
@@ -1465,6 +1467,7 @@ gui = [
 ]
 gui-windows = [{ name = "pywinauto", marker = "sys_platform == 'win32'", specifier = "==0.6.9" }]
 plots = [{ name = "matplotlib", specifier = "==3.10.8" }]
+terrain = [{ name = "rasterio", specifier = "==1.4.4" }]
 web = [{ name = "flet-web", specifier = "==1.1.4" }]
 web-tests = [{ name = "playwright", specifier = "==1.65.2" }]
 

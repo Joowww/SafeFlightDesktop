@@ -37,7 +37,7 @@ Desde la raíz de esta rama, Linux/WSL con [uv](https://docs.astral.sh/uv/):
 git clone --config core.autocrlf=false https://github.com/jlopezr/nadir-cam.git ../nadir-cam-runtime
 git -C ../nadir-cam-runtime checkout --detach f814059d8dabe4ffa02aedc064b3b6b50d924754
 uv venv --python 3.14 ../camera-runtime-env
-uv pip install --python ../camera-runtime-env --group camera --group dev
+uv pip install --python ../camera-runtime-env --group camera --group terrain --group dev
 ../camera-runtime-env/bin/python scripts/camera/virtual_camera_demo.py \
   --engine-script ../nadir-cam-runtime/nadir_cam.py --output ../captures-grid
 ```

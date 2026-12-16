@@ -1,7 +1,4 @@
-import pytest
+from importlib.util import find_spec
 
-
-def pytest_collection_modifyitems(items):
-    for item in items:
-        if item.path.name == "test_wms_orientation_integration.py":
-            item.add_marker(pytest.mark.network)
+# The terrain renderer is an optional group (pyproject.toml).
+collect_ignore = [] if find_spec("rasterio") else ["test_camera_orientation.py"]
