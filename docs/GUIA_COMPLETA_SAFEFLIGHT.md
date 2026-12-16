@@ -49,6 +49,19 @@ HEARTBEAT confirma presencia e identidad, no por sí solo procedencia SITL o per
 
 La monitorización de pérdida de enlace no garantiza poder enviar LAND tras perder el transporte. `_handle_link_loss` suspende permisos y detiene controladores; la flota inhibe heartbeat saliente al detectar pérdida de entrada; el failsafe propio del autopiloto es independiente. No se han modificado failsafes. La retención al cerrar una ventana mientras hay estado armado/desconocido tampoco protege contra apagar el PC o terminar el backend por fuerza.
 
+## Dron real o simulados
+
+En Configuración, «Con qué vuelo» cambia toda la flota con una elección: el dron real o de uno a seis simulados. Al volver al dron real se recupera su configuración. El dron real tiene dos perfiles preparados, que ponen a la vez MAVLink y vídeo: «DRON NORMAL (MANDO MK32)», por la wifi del mando y sin 5G, y «DRON CON 5G», en el que falta poner la dirección de la Raspberry en la VPN (provisional, sin comprobar).
+
+Para volar varios simulados (necesita Docker):
+
+1. Elige cuántos drones simulados.
+2. «CARGAR .plan»: con varios archivos, cada dron recibe el suyo por orden de nombre. También se puede cargar uno a uno en cada tarjeta.
+3. «Arrancar simulados»: cada uno sale del despegue de su plan, conectado y con su cámara virtual.
+4. «VOLAR TODOS». «Volver todos (RTL)» los trae de vuelta.
+
+SafeFlight no comprueba que los planes no se crucen entre sí. «VOLAR TODOS» no existe para el dron real. La cámara virtual solo tiene imagen en Cataluña.
+
 ## Multidrón e interfaz
 
 Dos vehículos simultáneos están documentados con TCP 15760/15761 y SYSID 1/2. La flota conserva rutas, parámetros de ensayo, velocidad, permisos, errores, telemetría y vídeo por vehículo. El selector cambia el control manual y su editor; el otro vehículo sigue supervisado. Las órdenes requieren capturar identidad y UUID, no solo el valor actual del selector.

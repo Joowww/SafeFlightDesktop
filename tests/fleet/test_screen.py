@@ -411,7 +411,7 @@ def one_click_ui(tmp_path, configs, decision):
     calls = []
     fleet.authorize = lambda *a, **k: calls.append("authorize") or decision
     ui = object.__new__(FleetApp)
-    ui.fleet, ui.mission_plan = fleet, copter_plan()
+    ui.fleet, ui.mission_plan, ui.drone_plans = fleet, copter_plan(), {}
     ui.show = lambda message: None
     ui.dispatch = calls.append
     ui.open_auth = lambda e, takeoff=False: calls.append("checklist")
@@ -436,3 +436,85 @@ def test_one_click_authorises_and_flies_only_in_the_simulator(tmp_path, monkeypa
     ui.fly_mission()
     ui.takeoff_or_land()
     assert calls == ["checklist"]
+
+
+def fleet_ui(tmp_path, count=2):
+    from types import SimpleNamespace
+
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.fleet = Fleet(default_configs()[:count], log_dir=tmp_path)
+    ui.fleet.save = lambda path=None: None
+    ui.mission_plan, ui.drone_plans, ui.pending = None, {}, {}
+    ui.plan_label = SimpleNamespace(value="")
+    ui.load_selected = lambda: None
+    ui.shown = []
+    ui.show = lambda message: ui.shown.append(str(message))
+    return ui
+
+
+def test_several_plans_give_each_drone_its_own(tmp_path):
+    ui = fleet_ui(tmp_path)
+    first, second = copter_plan(), copter_plan()
+    with pytest.raises(ValueError):
+        ui.assign_plans([first])
+    assert not ui.drone_plans
+    ui.assign_plans([first, second])
+    assert ui.plan_for("drone_01") is first and ui.plan_for("drone_02") is second
+    assert len(ui.fleet.vehicles["drone_02"].trajectory.points) == 3
+    ui.apply_plan(first)  # one plan shared: nobody has its own any more
+    assert not ui.drone_plans
+
+
+def test_all_fly_only_when_every_drone_is_ready_with_its_plan(tmp_path, monkeypatch):
+    import asyncio
+
+    from safeflight.ui import screen
+
+    plan = copter_plan()
+    state = {"fresh": True, "armed": False, "position": plan.home[:2]}
+    monkeypatch.setattr(screen, "telemetry", lambda s: state)
+    ui = fleet_ui(tmp_path)
+    flown = []
+
+    async def fly(key):
+        flown.append(key)
+        return True
+
+    ui.fly_own_plan = fly
+    ui.drone_plans = {"drone_01": plan}
+    asyncio.run(ui.fly_all())
+    assert "drone_02" in ui.shown[-1] and not flown
+    ui.drone_plans["drone_02"] = copter_plan()
+    for wrong in ({"fresh": False}, {"armed": True}, {"position": (41.0, 2.0)}):
+        monkeypatch.setattr(screen, "telemetry", lambda s, wrong=wrong: state | wrong)
+        asyncio.run(ui.fly_all())
+    assert not flown
+    monkeypatch.setattr(screen, "telemetry", lambda s: state)
+    asyncio.run(ui.fly_all())
+    assert flown == ["drone_01", "drone_02"]
+
+
+def test_a_real_drone_is_never_among_those_that_fly_at_once(tmp_path):
+    import asyncio
+
+    ui = fleet_ui(tmp_path)
+    ui.fleet = Fleet([real_drone()], log_dir=tmp_path)
+    ui.drone_plans = {"drone_03": copter_plan()}
+    ui.fly_own_plan = lambda key: pytest.fail("a real drone was started")
+    asyncio.run(ui.fly_all())
+    assert "simulador" in ui.shown[-1]
+
+
+def test_changing_the_fleet_keeps_the_old_one_if_the_new_is_not_valid(tmp_path):
+    from safeflight.fleet.simulator import fleet_configs
+
+    fleet = Fleet([real_drone()], log_dir=tmp_path)
+    same = fleet_configs(1)[0]
+    with pytest.raises(ValueError):
+        fleet.replace([same, same])
+    assert list(fleet.vehicles) == ["drone_03"] and fleet.active_id == "drone_03"
+    fleet.replace(fleet_configs(3))
+    assert [s.config.system_id for s in fleet.vehicles.values()] == [1, 2, 3]
+    assert fleet.active_id == "drone_01"

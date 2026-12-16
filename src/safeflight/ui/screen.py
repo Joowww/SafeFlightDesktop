@@ -21,8 +21,11 @@ import flet.canvas as cv
 import flet_charts as fch
 import flet_map as fm
 
+from safeflight.config.app_paths import user_config_dir
 from safeflight.config.connection_profiles import builtin_default, redact_url
 from safeflight.config.map_view import distance_m
+from safeflight.fleet import simulator
+from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.i18n import t
 from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, TimeLeft, cell_count
 from safeflight.link.isolated_connection import Endpoint
@@ -39,6 +42,8 @@ ACCENT, OK, WARN, BAD = "#3b82f6", "#22c55e", "#f59e0b", "#ef4444"
 GLASS = "#E00E1116"
 COLORS = ["#38bdf8", "#f472b6", "#facc15", "#a78bfa", "#fb923c", "#34d399"]
 MAX_VEHICLES = 6
+READY_TIMEOUT_S = 90  # a simulator just started needs GPS and EKF before it can arm
+MAX_FROM_HOME_M = 50  # between a simulated drone and its plan's take-off place
 ALT_SAMPLES = 120  # one per second: the last two minutes
 
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
@@ -51,6 +56,11 @@ def mk32_link():
     """MAVLink of the MK32 hotspot profile."""
     profile = builtin_default("mk32-hotspot")
     return profile.mavlink_connection_string() if profile else ""
+
+
+def mk32_video():
+    profile = builtin_default("mk32-hotspot")
+    return profile.video.rtsp_url if profile else ""
 
 
 def vehicle_color(index):
@@ -234,6 +244,10 @@ class ScreenMixin:
     apply_speed: Any
     assign_path: Any
     attach_video: Any
+    add_photo_card: Any
+    authorize_simulator: Any
+    closed: Any
+    command: Any
     cameras: Any
     videos: Any
     open_cameras: Any
@@ -296,6 +310,7 @@ class ScreenMixin:
         self.card_fields, self.card_heartbeats, self.card_buttons = {}, {}, {}
         self.plan_name = None
         self.mission_plan = None
+        self.drone_plans: dict[str, mplan.MissionPlan] = {}  # one plan for each drone
 
         self.video_layer = ft.Stack(expand=True)
         self.fleet_tiles = ft.Stack(expand=True)
@@ -305,6 +320,7 @@ class ScreenMixin:
         self.map_layer = ft.Container(content=self.map, expand=True)
         self.fleet_background = ft.Container(bgcolor=BG, expand=True, visible=False)
         self.fleet_subtitle = ft.Text(color=MUTED, size=14)
+        self.fleet_message = ft.Text(size=13, color=MUTED, text_align=ft.TextAlign.RIGHT)
         self.fleet_header = ft.Container(
             left=PAD,
             right=PAD,
@@ -321,7 +337,9 @@ class ScreenMixin:
                         spacing=0,
                         tight=True,
                     ),
-                    ft.Container(expand=True),
+                    ft.Container(expand=True, content=self.fleet_message),
+                    button(t("VOLAR TODOS"), self.fly_all, bgcolor=OK, color="#06210f"),
+                    button(t("Volver todos (RTL)"), self.return_all),
                     icon_button(ft.Icons.MENU, t("Configuración"), self.open_setup),
                 ],
                 spacing=14,
@@ -575,6 +593,25 @@ class ScreenMixin:
             t("CONECTAR TODOS"), self.connect_all, bgcolor=ACCENT, color="#ffffff"
         )
         self.flight_target = ft.Text(weight=ft.FontWeight.BOLD)
+        self.fleet_choice = ft.Dropdown(
+            label=t("Con qué vuelo"),
+            dense=True,
+            value=self.fleet_choice_value(),
+            options=[
+                ft.DropdownOption(key=REAL, text=t("Dron real")),
+                *(
+                    ft.DropdownOption(
+                        key=str(n),
+                        text=t("1 dron simulado") if n == 1 else t("{n} drones simulados", n=n),
+                    )
+                    for n in range(1, MAX_VEHICLES + 1)
+                ),
+            ],
+            on_select=self.choose_fleet,
+        )
+        self.start_button = button(
+            t("Arrancar simulados"), self.start_simulators, bgcolor=ACCENT, color="#ffffff"
+        )
 
         def stat(label, value):
             return ft.Row(
@@ -602,9 +639,29 @@ class ScreenMixin:
                     t("FLOTA · TODOS A LA VEZ"), size=12, weight=ft.FontWeight.BOLD, color=MUTED
                 ),
                 box(
+                    heading(t("Dron real o simulados")),
+                    self.fleet_choice,
+                    ft.Row(
+                        wrap=True,
+                        controls=[
+                            self.start_button,
+                            ft.TextButton(t("Parar simulados"), on_click=self.stop_simulators),
+                        ],
+                    ),
+                    ft.Text(
+                        t(
+                            "Cada simulado sale del sitio de su .plan, con su cámara virtual. Necesita Docker."
+                        ),
+                        size=12,
+                        color=MUTED,
+                    ),
+                ),
+                box(
                     heading(t("Misión de la flota")),
                     ft.Text(
-                        t("Carga un único .plan y se reparte entre todos los drones configurados."),
+                        t(
+                            "Elige varios .plan y cada dron recibe el suyo, por orden de nombre. Uno solo se reparte entre todos."
+                        ),
                         size=12,
                         color=MUTED,
                     ),
@@ -636,6 +693,8 @@ class ScreenMixin:
                                     "Autoriza, sube el .plan y lo vuela en AUTO en el simulador seleccionado."
                                 ),
                             ),
+                            button(t("VOLAR TODOS"), self.fly_all, bgcolor=OK, color="#06210f"),
+                            ft.TextButton(t("Volver todos (RTL)"), on_click=self.return_all),
                         ],
                     ),
                 ),
@@ -816,12 +875,12 @@ class ScreenMixin:
     def add_slot(self, key, session):
         index = list(self.fleet.vehicles).index(key)
         color = vehicle_color(index)
-        self.make_media_slot(key)
-        frame = ft.Container(
-            content=self.media_slots[key], clip_behavior=ft.ClipBehavior.ANTI_ALIAS
-        )
-        self.slot_frames[key] = frame
-        self.video_layer.controls.append(frame)
+        if key not in self.slot_frames:  # a drone that comes back keeps its slot and player
+            self.make_media_slot(key)
+            self.slot_frames[key] = ft.Container(
+                content=self.media_slots[key], clip_behavior=ft.ClipBehavior.ANTI_ALIAS
+            )
+            self.video_layer.controls.append(self.slot_frames[key])
         self.tile_data[key] = ft.Column(spacing=4, tight=True)
         self.tile_names[key] = ft.Text(weight=ft.FontWeight.BOLD, size=15)
         self.tile_borders[key] = ft.Container(border_radius=16, border=ft.Border.all(2, LINE))
@@ -890,12 +949,16 @@ class ScreenMixin:
             disabled=connected,
             options=[
                 ft.DropdownOption(key=SITL, text=t("Simulador (SITL)")),
-                ft.DropdownOption(key=REAL, text=t("Dron real · mando MK32")),
+                ft.DropdownOption(key=REAL, text=t("Dron real")),
             ],
             on_select=lambda e, k=key: self.change_kind(k),
         )
         fields["kind"] = kind
-        profiles = self.profile_store.profiles
+        # The two ways of flying the real drone first.
+        profiles = sorted(
+            self.profile_store.profiles,
+            key=lambda p: {"mk32-hotspot": 0, "cellular-vpn": 1}.get(p.id, 2),
+        )
         fields["profile"] = ft.Dropdown(
             label=t("Perfil de conexión"),
             width=300,
@@ -930,7 +993,14 @@ class ScreenMixin:
             bgcolor=PANEL2 if connected else ACCENT,
             color=TEXT if connected else "#ffffff",
         )
-        actions = [self.card_buttons[key]]
+        plan = self.drone_plans.get(key)
+        actions = [
+            self.card_buttons[key],
+            ft.TextButton(
+                t("Plan: {name}", name=plan.source_name) if plan else t("Cargar su plan"),
+                on_click=lambda e, k=key: self.page.run_task(self.load_drone_plan, k),
+            ),
+        ]
         if len(self.fleet.vehicles) > 1:
             actions.append(
                 ft.TextButton(t("Quitar"), on_click=lambda e, k=key: self.remove_vehicle(k))
@@ -1157,7 +1227,7 @@ class ScreenMixin:
         s = self.selected()
         if s.config.real:
             self.show(t("Arrancar misiones solo está permitido en el simulador"))
-        elif self.mission_plan is None:
+        elif self.plan_for(s.config.vehicle_id) is None:
             self.show(t("Carga antes el .plan de la misión"))
         elif s.manager.guard.state == cg.AUTHORIZED or self.authorize_simulator():
             self.dispatch("MISSION")
@@ -1193,7 +1263,9 @@ class ScreenMixin:
         real = fields["kind"].value == REAL
         if real:
             fields["mavlink"].value = session.config.link or mk32_link()
-            fields["video"].value = ""
+            fields["video"].value = (
+                session.config.video_source if session.config.real else mk32_video()
+            )
         else:
             fields["mavlink"].value = endpoint_text(session.config.endpoint)
             fields["video"].value = f"sim:{key}"
@@ -1282,6 +1354,15 @@ class ScreenMixin:
         except Exception as exc:
             self.show(exc)
             return
+        self.drop_slot(key)
+        self.fleet.save()
+        self.select_id(self.fleet.active_id)
+        self.render_cards()
+        self.layout_screen()
+        self.page.update()
+
+    def drop_slot(self, key):
+        """Everything the screen keeps for a drone that leaves the fleet."""
         live = self.live.get(key)
         if live is not None:
             live.set_source(None)  # the player stays in its slot, paused and hidden
@@ -1289,44 +1370,259 @@ class ScreenMixin:
             if video:
                 video.close()
         self.open_cameras.discard(key)
-        self.tile_overlays.pop(key, None)
+        for kept in (
+            self.tile_overlays,
+            self.drone_plans,
+            self.charges,
+            self.times_left,
+            self.armed_since,
+            self.photo_logs,
+        ):
+            kept.pop(key, None)
         self.photo_cards.controls = [
             card
             for card in self.photo_cards.controls
             if card.content.controls[0] is not self.photo_labels.get(key)
         ]
+
+    # -- simulated fleet -----------------------------------------------------------------
+    def simulated(self):
+        return [k for k, s in self.fleet.vehicles.items() if not s.config.real]
+
+    async def choose_fleet(self, e=None):
+        """One choice sets the whole fleet: the real drone or 1…6 simulated ones."""
+        choice = self.fleet_choice.value
+        kept = user_config_dir() / "fleet_real.json"
+        try:
+            if choice == REAL:
+                configs = (
+                    [s.config for s in Fleet.load(kept).vehicles.values()]
+                    if (kept.exists())
+                    else [
+                        VehicleConfig(
+                            "drone_01",
+                            t("Dron real"),
+                            1,
+                            video_source=mk32_video(),
+                            link=mk32_link(),
+                        )
+                    ]
+                )
+                if any(s.config.real for s in self.fleet.vehicles.values()):
+                    return
+            else:
+                configs = simulator.fleet_configs(int(choice or 1))
+                if any(s.config.real for s in self.fleet.vehicles.values()):
+                    self.fleet.save(kept)  # its link, ceiling and camera, for when it comes back
+            await self.disconnect_fleet()
+            self.use_fleet(configs)
+        except Exception as exc:
+            self.fleet_choice.value = self.fleet_choice_value()
+            self.show(exc)
+            return
+        if choice == REAL:
+            self.show(t("Dron real: elige el perfil en su tarjeta y pulsa Conectar"))
+        else:
+            self.show(t("Carga los planes y pulsa «Arrancar simulados»"))
+
+    def fleet_choice_value(self):
+        real = any(s.config.real for s in self.fleet.vehicles.values())
+        return REAL if real else str(len(self.fleet.vehicles))
+
+    async def disconnect_fleet(self):
+        linked = [
+            (k, s)
+            for k, s in self.fleet.vehicles.items()
+            if s.manager.link and s.manager.link.is_connected
+        ]
+        for key, session in linked:
+            if session.manager.snapshot().armed is not False:
+                raise ValueError(t("{key} está volando: aterrízalo antes", key=key))
+        for key, _ in linked:
+            await asyncio.to_thread(self.fleet.disconnect, key)
+
+    def use_fleet(self, configs):
+        before = list(self.fleet.vehicles)
+        self.fleet.replace(configs)
+        for key in before:
+            self.drop_slot(key)
+        self.mission_plan = None
+        self.plan_label.value = t("Ningún .plan cargado")
+        for key, session in self.fleet.vehicles.items():
+            self.add_slot(key, session)
+            self.add_photo_card(key, session)
         self.fleet.save()
-        self.select_id(self.fleet.active_id)
+        self.fleet_choice.value = self.fleet_choice_value()
+        self.load_selected()
         self.render_cards()
         self.layout_screen()
         self.page.update()
+        for key, session in self.fleet.vehicles.items():
+            if session.config.video_source.startswith(("rtsp://", "rtsps://")):
+                self.attach_video(key, session.config.video_source)
 
-    async def load_plan(self, e=None):
+    async def start_simulators(self, e=None):
+        """Starts one simulator per simulated drone, at its plan's home, and connects them."""
+        keys = self.simulated()
+        if keys != [c.vehicle_id for c in simulator.fleet_configs(len(self.fleet.vehicles))]:
+            self.show(t("Elige antes cuántos drones simulados quieres"))
+            return
+        if self.start_button.disabled:
+            return
+        self.start_button.disabled = True
+        try:
+            await self.disconnect_fleet()
+            self.show(t("Arrancando {count} drones simulados…", count=len(keys)))
+            plans = [self.drone_plans.get(k) for k in keys]
+            homes = simulator.spread_homes([p.home if p else None for p in plans])
+            await asyncio.to_thread(simulator.start, homes)
+            results = await asyncio.gather(*(self.connect_started(k) for k in keys))
+            self.show(
+                t("{n} de {count} simulados conectados", n=sum(results), count=len(keys))
+                + ("" if all(results) else " · " + t("vuelve a pulsar «Arrancar simulados»"))
+            )
+        except Exception as exc:
+            self.show(exc)
+        finally:
+            self.start_button.disabled = False
+            self.render_cards()
+            self.page.update()
+
+    async def connect_started(self, key):
+        for _ in range(4):  # the port opens before the simulator answers
+            if await asyncio.to_thread(self.fleet.connect, key):
+                return True
+            await asyncio.sleep(2)
+        return False
+
+    async def stop_simulators(self, e=None):
+        try:
+            keys = self.simulated()
+            if len(keys) != len(self.fleet.vehicles):
+                raise ValueError(t("No hay drones simulados en la flota"))
+            for key in keys:
+                await asyncio.to_thread(self.fleet.disconnect, key)
+            await asyncio.to_thread(simulator.stop, len(keys))
+            self.show(t("Simulados parados"))
+        except Exception as exc:
+            self.show(exc)
+        self.render_cards()
+        self.page.update()
+
+    def plan_for(self, key):
+        """The drone's own plan or, without one, the last one loaded for the fleet."""
+        return self.drone_plans.get(key) or self.mission_plan
+
+    async def fly_all(self, e=None):
+        """One click: every simulated drone flies its own plan at the same time."""
+        keys = self.simulated()
+        missing = [k for k in keys if k not in self.drone_plans]
+        states = {k: telemetry(self.fleet.vehicles[k]) for k in keys}
+        if not keys:
+            self.show(t("Arrancar misiones solo está permitido en el simulador"))
+            return
+        if missing:
+            self.show(t("Falta el .plan de: ") + ", ".join(missing))
+            return
+        for key, state in states.items():
+            home = self.drone_plans[key].home
+            if not state["fresh"]:
+                self.show(key + t(" no está conectado: pulsa «Arrancar simulados»"))
+                return
+            if state["armed"] is not False or key in self.pending:
+                self.show(key + t(" ya está volando o tiene una orden pendiente"))
+                return
+            if (
+                state["position"]
+                and home
+                and (distance_m(state["position"], home[:2]) > MAX_FROM_HOME_M)
+            ):
+                self.show(
+                    key + t(" no está donde despega su plan: pulsa otra vez «Arrancar simulados»")
+                )
+                return
+        self.show(t("Preparando {count} drones…", count=len(keys)))
+        results = await asyncio.gather(*(self.fly_own_plan(k) for k in keys))
+        self.show(t("{n} de {count} drones en vuelo", n=sum(results), count=len(keys)))
+
+    async def fly_own_plan(self, key):
+        session = self.fleet.vehicles[key]
+        token = session.connection_id
+        self.pending[key] = "MISSION"
+        session.stop_event.clear()
+        try:
+            until = time.monotonic() + READY_TIMEOUT_S
+            while session.manager.guard.state != cg.AUTHORIZED:
+                if self.closed or session.stop_event.is_set() or time.monotonic() > until:
+                    return False
+                if not self.authorize_simulator(session):
+                    await asyncio.sleep(1)
+            return await self.command("MISSION", key, token, 3.0, session.trajectory)
+        finally:
+            self.pending.pop(key, None)
+
+    def return_all(self, e=None):
+        """RTL for every simulated drone in the air."""
+        flying = [k for k in self.simulated() if telemetry(self.fleet.vehicles[k])["armed"] is True]
+        for key in flying:
+            self.dispatch("RTL", key)
+        if not flying:
+            self.show(t("Ningún simulado en vuelo"))
+
+    # -- plans ---------------------------------------------------------------------------
+    async def pick_plans(self, multiple):
         picker = getattr(self, "file_picker", None)
         if picker is None:
-            self.show(t("Selector de archivos no disponible"))
-            return
-        try:
-            files = await picker.pick_files(
-                dialog_title=t("Cargar misión QGroundControl (.plan)"),
-                with_data=bool(self.page.web),
-                allow_multiple=False,
-                file_type=ft.FilePickerFileType.CUSTOM,
-                allowed_extensions=["plan"],
-            )
-            if not files:
-                return
-            chosen = files[0]
+            raise ValueError(t("Selector de archivos no disponible"))
+        files = await picker.pick_files(
+            dialog_title=t("Cargar misión QGroundControl (.plan)"),
+            with_data=bool(self.page.web),
+            allow_multiple=multiple,
+            file_type=ft.FilePickerFileType.CUSTOM,
+            allowed_extensions=["plan"],
+        )
+        plans = []
+        for chosen in sorted(files or [], key=lambda f: f.name):
             if self.page.web:
                 data = chosen.bytes or b""
             else:
                 with open(chosen.path, "rb") as source:
                     data = source.read()
-            plan = mplan.parse_plan_bytes(data, source_name=chosen.name)
-            self.apply_plan(plan)
+            plans.append(mplan.parse_plan_bytes(data, source_name=chosen.name))
+        return plans
+
+    async def load_plan(self, e=None):
+        """One file is shared among the drones; several, one for each drone in name order."""
+        try:
+            plans = await self.pick_plans(multiple=True)
+            if not plans:
+                return
+            if len(plans) == 1:
+                self.apply_plan(plans[0])
+            else:
+                self.assign_plans(plans)
         except Exception as exc:
             self.show(t("No se pudo cargar el .plan: ") + str(exc))
             return
+        self.render_cards()
+        self.page.update()
+        await self.show_plan_on_map(plans[0])
+
+    async def load_drone_plan(self, key):
+        try:
+            plans = await self.pick_plans(multiple=False)
+            if not plans:
+                return
+            self.give_plan({key: plans[0]})
+        except Exception as exc:
+            self.show(t("No se pudo cargar el .plan: ") + str(exc))
+            return
+        self.show(t("{name} asignado a {key}", name=plans[0].source_name, key=key))
+        self.render_cards()
+        self.page.update()
+        await self.show_plan_on_map(plans[0])
+
+    async def show_plan_on_map(self, plan):
         view = mplan.fit_view(plan)
         if view is not None:
             with contextlib.suppress(Exception):  # map not mounted yet
@@ -1335,28 +1631,53 @@ class ScreenMixin:
                 )
 
     def apply_plan(self, plan):
+        keys = list(self.fleet.vehicles)
         if plan.errors:
             raise ValueError(t("{len} error(es): ", len=len(plan.errors)) + str(plan.errors[0]))
-        keys = list(self.fleet.vehicles)
-        shares = split_plan(plan, len(keys))
-        previous = {
-            k: [(p.x, p.y, p.z) for p in self.fleet.vehicles[k].trajectory.points] for k in keys
-        }
-        try:
-            for key, points in zip(keys, shares, strict=True):
-                self.fleet.set_trajectory(key, points)
-        except Exception:
-            for key, points in previous.items():
-                self.fleet.set_trajectory(key, points)
-            raise
-        self.fleet.save()
+        self.set_trajectories(dict(zip(keys, split_plan(plan, len(keys)), strict=True)))
         self.mission_plan = plan
+        self.drone_plans = {keys[0]: plan} if len(keys) == 1 else {}
         self.plan_name = plan.source_name
         self.plan_label.value = t(
             "{name} · repartido en {count} drones", name=plan.source_name, count=len(keys)
         )
         self.load_selected()
         self.show(t("Misión cargada y repartida. Nada se ejecuta sin autorizar cada dron."))
+
+    def set_trajectories(self, shares):
+        """Every drone's points, or none if one of them is not valid."""
+        previous = {
+            k: [(p.x, p.y, p.z) for p in self.fleet.vehicles[k].trajectory.points] for k in shares
+        }
+        try:
+            for key, points in shares.items():
+                self.fleet.set_trajectory(key, points)
+        except Exception:
+            for key, points in previous.items():
+                self.fleet.set_trajectory(key, points)
+            raise
+        self.fleet.save()
+
+    def assign_plans(self, plans):
+        keys = list(self.fleet.vehicles)
+        if len(plans) != len(keys):
+            raise ValueError(t("{n} planes para {count} drones", n=len(plans), count=len(keys)))
+        self.give_plan(dict(zip(keys, plans, strict=True)))
+        self.show(t("Un plan para cada dron: ya se pueden volar todos a la vez"))
+
+    def give_plan(self, plans):
+        for plan in plans.values():
+            if plan.errors:
+                raise ValueError(f"{plan.source_name}: {plan.errors[0]}")
+        self.set_trajectories({k: split_plan(p, 1)[0] for k, p in plans.items()})
+        self.mission_plan = None
+        self.drone_plans |= plans
+        self.plan_label.value = "\n".join(
+            f"{k}: {self.drone_plans[k].source_name}"
+            for k in self.fleet.vehicles
+            if k in self.drone_plans
+        )
+        self.load_selected()
 
     # -- refresh -------------------------------------------------------------------------
     def marker(self, index, key, data):
@@ -1664,11 +1985,11 @@ class ScreenMixin:
 
     async def upload_plan(self, e=None):
         """Whole loaded .plan to the selected drone; a real one only takes a plan already flown."""
-        plan = getattr(self, "mission_plan", None)
+        s = self.selected()
+        plan = self.plan_for(s.config.vehicle_id)
         if plan is None:
             self.show(t("Carga antes el .plan de la misión"))
             return
-        s = self.selected()
         key, token, manager = s.config.vehicle_id, s.connection_id, s.manager
         if self.pending.get(key):
             self.show(key + t(" · espera la confirmación de la orden pendiente"))

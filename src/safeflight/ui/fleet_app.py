@@ -611,7 +611,7 @@ class FleetApp(ScreenMixin):
 
     def show(self, message):
         # The settings window covers the bar, so it repeats the message.
-        self.message.value = self.setup_message.value = str(message)
+        self.message.value = self.setup_message.value = self.fleet_message.value = str(message)
         if not self.closed:
             self.page.update()
 
@@ -721,10 +721,10 @@ class FleetApp(ScreenMixin):
         s.manager._stop_controllers_silently()
         self.show(t("Revocada ") + s.config.vehicle_id)
 
-    def authorize_simulator(self):
+    def authorize_simulator(self, s=None):
         """One click. CommandGuard itself checks what the operator used to confirm by hand:
         verified local simulator, expected vehicle, pre-arm and ground station failsafe."""
-        s = self.selected()
+        s = s or self.selected()
         recovery = s.manager.snapshot().armed is True
         decision = self.fleet.authorize(
             s.config.vehicle_id,
@@ -822,8 +822,10 @@ class FleetApp(ScreenMixin):
         )
         refresh()
 
-    def dispatch(self, kind):
-        s = self.selected()  # Capture synchronously, before scheduling a worker.
+    def dispatch(self, kind, key=None):
+        s = (
+            self.fleet.vehicles[key] if key else self.selected()
+        )  # Capture synchronously, before scheduling a worker.
         if s.config.vehicle_id in self.pending and kind not in ("LAND", "RTL"):
             self.show(s.config.vehicle_id + t(" · espera la confirmación de la orden pendiente"))
             return
@@ -858,7 +860,7 @@ class FleetApp(ScreenMixin):
                             altitude, stop_event=s.stop_event, closing_checker=lambda: self.closed
                         )
                     if kind == "MISSION":
-                        plan = self.mission_plan
+                        plan = self.plan_for(key)
                         if (
                             plan is not None
                             and manager.mission_sha256 != plan.sha256
@@ -890,11 +892,13 @@ class FleetApp(ScreenMixin):
                 + kind
                 + (t(" confirmado / enviado") if ok else " rechazado: " + manager.last_error)
             )
+            return bool(ok)
         except Exception as exc:
             self.show(key + " · " + str(exc))
         finally:
             if self.pending.get(key) == kind:
                 self.pending.pop(key, None)
+        return False
 
     async def apply_speed(self, e):
         s = self.selected()

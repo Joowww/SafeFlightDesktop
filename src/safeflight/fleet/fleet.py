@@ -136,6 +136,23 @@ class Fleet:
                 self.active_id = next(iter(self.vehicles))
         self.log(vehicle_id, "REMOVE", "Vehículo quitado de la flota")
 
+    def replace(self, configs):
+        """Another set of vehicles; the present one stays if any of the new ones is not valid."""
+        with self.lock:
+            if any(
+                s.busy or (s.manager.link and s.manager.link.is_connected)
+                for s in self.vehicles.values()
+            ):
+                raise ValueError(t("Desconecta los drones antes de cambiar la flota"))
+            before = self.vehicles, self.active_id
+            self.vehicles, self.active_id = {}, None
+            try:
+                for config in configs:
+                    self.add(config)
+            except Exception:
+                self.vehicles, self.active_id = before
+                raise
+
     def select(self, vehicle_id):
         with self.lock:
             selected = self.vehicles[vehicle_id]
