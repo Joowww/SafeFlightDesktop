@@ -125,3 +125,7 @@ indent-style = "space"
 line-ending = "lf"
 # Leave Markdown alone: docs/contracts and shared/protocols are frozen references.
 exclude = ["*.md"]
+
+[tool.flet]
+# The light client, the default on Linux, has no video player.
+desktop_flavor = "full"

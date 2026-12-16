@@ -11,6 +11,7 @@ import contextlib
 import json
 import math
 import os
+import platform
 import sys
 import threading
 import time
@@ -3167,10 +3168,17 @@ def run_self_check() -> int:
     return 0 if ok else 1
 
 
+def use_x11_on_wsl(environ, release):
+    """On WSL the video player crashes the window through Wayland (libva); X11 works."""
+    if "microsoft" in release.lower():
+        environ.setdefault("GDK_BACKEND", "x11")
+
+
 def run():
     """Command-line entry point: ``safeflight`` / ``python -m safeflight`` [--single | --self-check]."""
     if "--self-check" in sys.argv:
         sys.exit(run_self_check())
+    use_x11_on_wsl(os.environ, platform.release())
     start_session_log()
     ft.context.disable_auto_update()
     # Both views: no Flet window may outlive a crashed backend (stale control display).
