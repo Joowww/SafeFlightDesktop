@@ -163,10 +163,11 @@ def test_a_real_camera_is_shown_only_while_the_operator_has_it_open(tmp_path, mo
 
     fleet.select("drone_03")
     ui.render_camera_button("drone_03")
-    assert ui.camera_button.visible and ui.camera_button.content == "Abrir cámara"
+    assert ui.camera_button.visible and ui.camera_button.tooltip == "Abrir cámara"
     asyncio.run(ui.toggle_camera())
     assert ui.videos["drone_03"].source == camera
-    assert ui.camera_button.content == "Cerrar cámara"
+    assert ui.camera_button.tooltip == "Cerrar cámara"
+    assert not ui.camera_text.visible  # a small icon: it must not cover the picture
     asyncio.run(ui.toggle_camera())
     assert "drone_03" not in ui.videos and camera in closed
-    assert ui.camera_button.content == "Abrir cámara" and not ui.camera_button.disabled
+    assert ui.camera_button.tooltip == "Abrir cámara" and not ui.camera_button.disabled

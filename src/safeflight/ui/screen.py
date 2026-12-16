@@ -375,12 +375,26 @@ class ScreenMixin:
             tooltip=t("Diagnóstico"),
             content=ft.Icon(ft.Icons.INFO_OUTLINE, size=14, color=TEXT),
         )
-        self.camera_button = button(
-            t("Abrir cámara"),
-            lambda e: self.page.run_task(self.toggle_camera),
-            icon=ft.Icons.VIDEOCAM,
+        self.camera_icon = ft.Icon(ft.Icons.VIDEOCAM, size=14, color=TEXT)
+        self.camera_text = ft.Text(t("Abrir cámara"), size=11, weight=ft.FontWeight.BOLD)
+        self.camera_button = ft.Container(
+            bgcolor="#8C000000",
+            border_radius=6,
+            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+            on_click=lambda e: self.page.run_task(self.toggle_camera),
+            height=34,
+            visible=False,
+            content=ft.Row([self.camera_icon, self.camera_text], spacing=6, tight=True),
         )
-        self.camera_button.visible = False
+        # In the middle while there is no picture, in a corner once there is one.
+        self.camera_place = ft.Container(
+            left=10,
+            top=10,
+            right=10,
+            bottom=10,
+            alignment=ft.Alignment.CENTER,
+            content=self.camera_button,
+        )
         self.ar_button = ft.Container(
             bgcolor="#8C000000",
             border_radius=6,
@@ -424,9 +438,9 @@ class ScreenMixin:
                     content=self.camera_label,
                 ),
                 ft.Container(right=10, top=10, content=self.camera_tabs),
-                ft.Container(left=10, top=54, content=self.camera_button),
+                ft.Container(left=10, bottom=10, right=50, content=self.camera_chips),
+                self.camera_place,
                 self.video_diag_panel,
-                ft.Container(left=10, bottom=10, right=10, content=self.camera_chips),
             ],
         )
 
@@ -1995,8 +2009,10 @@ class ScreenMixin:
         config = self.fleet.vehicles[key].config
         opened = key in self.open_cameras
         self.camera_button.visible = config.real and bool(config.video_source)
-        self.camera_button.content = t("Cerrar cámara") if opened else t("Abrir cámara")
-        self.camera_button.icon = ft.Icons.VIDEOCAM_OFF if opened else ft.Icons.VIDEOCAM
+        self.camera_button.tooltip = t("Cerrar cámara") if opened else t("Abrir cámara")
+        self.camera_icon.icon = ft.Icons.VIDEOCAM_OFF if opened else ft.Icons.VIDEOCAM
+        self.camera_text.visible = not opened
+        self.camera_place.alignment = ft.Alignment.BOTTOM_RIGHT if opened else ft.Alignment.CENTER
 
     def toggle_video_diag(self, e=None):
         self.video_diag_panel.visible = not self.video_diag_panel.visible
