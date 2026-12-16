@@ -33,6 +33,7 @@ planned path).
 from __future__ import annotations
 
 import asyncio
+import platform
 from collections.abc import Callable, Sequence
 
 import flet as ft
@@ -48,6 +49,11 @@ CALL_TIMEOUT_S = 1.5
 # Time for the client to dispose a removed player before the window closes.
 RELEASE_WAIT_S = 0.7
 WEB_NOTICE = t("Vídeo no disponible en la versión web: el navegador no reproduce RTSP.")
+
+
+def hardware_acceleration(release: str | None = None) -> bool:
+    """Off on WSL: there the player looks for a video card and closes the whole window."""
+    return "microsoft" not in (release or platform.release()).lower()
 
 
 def player_properties(rtsp_transport: str) -> dict:
@@ -160,7 +166,10 @@ class LiveVideo:
             wakelock=False,
             fit=self._fit,
             expand=True,
-            configuration=fv.VideoConfiguration(mpv_properties=player_properties(self._transport)),
+            configuration=fv.VideoConfiguration(
+                enable_hardware_acceleration=hardware_acceleration(),
+                mpv_properties=player_properties(self._transport),
+            ),
             on_error=on_error,
             on_complete=on_complete,
         )
