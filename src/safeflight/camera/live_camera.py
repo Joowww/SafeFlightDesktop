@@ -36,6 +36,8 @@ from safeflight.i18n import t
 
 # RTSP server of docker/virtual-camera/compose.yaml.
 RTSP_BASE = "rtsp://127.0.0.1:18555"
+CONTAINER = "safeflight-virtual-camera"
+RETRY_S = 2.0
 CAMERA = CameraSpec(width_px=640, height_px=360, hfov_deg=70.0)
 FPS = 5
 # Below this the drone is on the ground: the picture is drawn from here so it stays usable.
@@ -170,11 +172,16 @@ def label(frame: np.ndarray, lines: list[str]) -> np.ndarray:
 
 
 def ffmpeg_command(url: str, cam: CameraSpec = CAMERA, fps: int = FPS) -> list[str]:
-    executable = shutil.which("ffmpeg")
-    if executable is None:
+    """ffmpeg of this computer or, if it has none, the one in the RTSP server's container."""
+    if executable := shutil.which("ffmpeg"):
+        program = [executable]
+    elif docker := shutil.which("docker"):
+        program = [docker, "exec", "-i", CONTAINER, "ffmpeg"]
+        url = url.replace(RTSP_BASE, "rtsp://127.0.0.1:8554")
+    else:
         raise RuntimeError(t("Falta ffmpeg para emitir la cámara virtual por RTSP"))
     return [
-        executable,
+        *program,
         "-hide_banner",
         "-loglevel",
         "error",
@@ -226,6 +233,7 @@ class LiveCamera(FleetVideo):
         self.url = rtsp_url(vehicle_id)
         self.publish_rtsp = publish_rtsp
         self.process: subprocess.Popen | None = None
+        self.next_start = 0.0
         # Set while recording survey photos (camera/orthomosaic.py PhotoLog).
         self.photos: Any = None
         self.error = ""
@@ -258,11 +266,15 @@ class LiveCamera(FleetVideo):
         if not self.publish_rtsp:
             return
         if self.process is None or self.process.poll() is not None:
+            if time.monotonic() < self.next_start:
+                return
+            self.next_start = time.monotonic() + RETRY_S
             self.process = subprocess.Popen(
                 ffmpeg_command(self.url, fps=self.fps),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         assert self.process.stdin is not None
         try:

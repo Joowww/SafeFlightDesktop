@@ -71,8 +71,10 @@ def compose(folder, *args, env=None):
             ["docker", "compose", "-f", str(file), *args],
             env=os.environ | (env or {}),
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except FileNotFoundError:
         raise RuntimeError(t("Falta Docker: es quien ejecuta los drones simulados")) from None

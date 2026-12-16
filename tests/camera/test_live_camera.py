@@ -93,3 +93,33 @@ def test_rtsp_address_and_encoder_stay_local(monkeypatch):
     command = lc.ffmpeg_command(url)
     assert command[0] == "/usr/bin/ffmpeg" and command[-1] == url
     assert "640x360" in command
+
+
+def test_without_ffmpeg_here_the_one_in_the_container_sends_the_camera(monkeypatch):
+    found = {"docker": "/usr/bin/docker"}
+    monkeypatch.setattr(lc.shutil, "which", found.get)
+    command = lc.ffmpeg_command(lc.rtsp_url("drone_02"))
+    assert command[:5] == ["/usr/bin/docker", "exec", "-i", lc.CONTAINER, "ffmpeg"]
+    assert command[-1] == "rtsp://127.0.0.1:8554/drone_02"
+    found.clear()
+    with pytest.raises(RuntimeError):
+        lc.ffmpeg_command(lc.rtsp_url("drone_02"))
+
+
+def test_a_camera_that_cannot_be_sent_is_not_retried_with_every_picture(monkeypatch):
+    starts = []
+
+    class Finished:
+        def poll(self):
+            return 1
+
+        class stdin:
+            write = staticmethod(lambda data: None)
+            flush = staticmethod(lambda: None)
+
+    monkeypatch.setattr(lc, "ffmpeg_command", lambda url, fps: ["ffmpeg"])
+    monkeypatch.setattr(lc.subprocess, "Popen", lambda *a, **k: starts.append(1) or Finished())
+    camera = lc.LiveCamera("drone_01", lambda: None)
+    for _ in range(10):
+        camera._send(np.zeros((2, 2, 3), np.uint8))
+    assert len(starts) == 1
