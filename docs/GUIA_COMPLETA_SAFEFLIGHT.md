@@ -60,7 +60,7 @@ Para volar varios simulados (necesita Docker):
 3. «Arrancar simulados»: cada uno sale del despegue de su plan, conectado y con su cámara virtual.
 4. «VOLAR TODOS». «Volver todos (RTL)» los trae de vuelta.
 
-SafeFlight no comprueba que los planes no se crucen entre sí. «VOLAR TODOS» no existe para el dron real. La cámara virtual solo tiene imagen en Cataluña.
+Antes de salir, SafeFlight compara las rutas, incluida la vuelta, y avisa si dos pasan a menos de 5 m con menos de 3 m de diferencia de altura. No mira si coinciden en el tiempo ni esquiva a nadie: se puede cancelar o volar igualmente. «VOLAR TODOS» no existe para el dron real. La cámara virtual solo tiene imagen en Cataluña.
 
 ## Multidrón e interfaz
 

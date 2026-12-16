@@ -27,9 +27,11 @@ from safeflight.config.map_view import distance_m
 from safeflight.fleet import simulator
 from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.i18n import t
+from safeflight.link import flight_conditions as fc
 from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, TimeLeft, cell_count
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
+from safeflight.mission import separation
 from safeflight.mission import sitl_result as sitl
 from safeflight.safety import command_guard as cg
 from safeflight.safety import sitl_trust
@@ -49,6 +51,7 @@ ALT_SAMPLES = 120  # one per second: the last two minutes
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
 PAD, HEADER, GAP = 20, 52, 14
 DEFAULT_SIZE = (1366, 768)
+TILE_ROW_H = 24
 SITL, REAL = "sitl", "real"
 
 
@@ -910,7 +913,14 @@ class ScreenMixin:
                         content=self.tile_data[key],
                     ),
                     badge,
-                    ft.Container(left=12, bottom=12, content=self.tile_names[key]),
+                    ft.Container(
+                        right=62,
+                        top=17,
+                        bgcolor="#C70A0C10",
+                        border_radius=8,
+                        padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                        content=self.tile_names[key],
+                    ),
                 ]
             ),
         )
@@ -1513,7 +1523,7 @@ class ScreenMixin:
         """The drone's own plan or, without one, the last one loaded for the fleet."""
         return self.drone_plans.get(key) or self.mission_plan
 
-    async def fly_all(self, e=None):
+    async def fly_all(self, e=None, crossing_accepted=False):
         """One click: every simulated drone flies its own plan at the same time."""
         keys = self.simulated()
         missing = [k for k in keys if k not in self.drone_plans]
@@ -1541,9 +1551,67 @@ class ScreenMixin:
                     key + t(" no está donde despega su plan: pulsa otra vez «Arrancar simulados»")
                 )
                 return
+        if not crossing_accepted:
+            routes = {k: self.route_of(k, states[k]) for k in keys}
+            near = await asyncio.to_thread(separation.conflicts, routes)
+            if near:
+                self.warn_crossing(near)
+                return
         self.show(t("Preparando {count} drones…", count=len(keys)))
         results = await asyncio.gather(*(self.fly_own_plan(k) for k in keys))
         self.show(t("{n} de {count} drones en vuelo", n=sum(results), count=len(keys)))
+
+    def route_of(self, key, state):
+        plan = self.drone_plans[key]
+        try:
+            parameters = self.fleet.vehicles[key].manager.parameter_snapshot()
+            rtl = fc.converted(parameters, "RTL_ALT_M", "RTL_ALT")
+        except ValueError:
+            rtl = None
+        start = state["position"] or (plan.home or (0.0, 0.0))[:2]
+        return separation.route(plan, start, separation.RTL_ALT_M if rtl is None else rtl)
+
+    def warn_crossing(self, near):
+        names = {k: t("Dron {i}", i=i + 1) for i, k in enumerate(self.fleet.vehicles)}
+        lines = [
+            t(
+                "{a} y {b}: pasan a {distance:.1f} m",
+                a=names[c.first],
+                b=names[c.second],
+                distance=c.distance_m,
+            )
+            for c in near
+        ]
+
+        def fly(e):
+            self.page.pop_dialog()
+            self.page.run_task(self.fly_all, None, True)
+
+        self.show(t("Los planes se cruzan: ") + "; ".join(lines))
+        self.page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(t("Los planes se cruzan")),
+                content=ft.Column(
+                    tight=True,
+                    controls=[
+                        *(ft.Text(line, weight=ft.FontWeight.BOLD) for line in lines),
+                        ft.Text(
+                            t(
+                                "Con menos de {h:g} m entre rutas y {v:g} m de altura, dos drones podrían chocar si pasan a la vez. SafeFlight no los esquiva. Lo más seguro es cambiar los planes.",
+                                h=separation.HORIZONTAL_M,
+                                v=separation.VERTICAL_M,
+                            ),
+                            size=13,
+                        ),
+                    ],
+                ),
+                actions=[
+                    ft.TextButton(t("Cancelar"), on_click=lambda e: self.page.pop_dialog()),
+                    ft.TextButton(t("Volar igualmente"), on_click=fly),
+                ],
+            )
+        )
 
     async def fly_own_plan(self, key):
         session = self.fleet.vehicles[key]
@@ -1740,7 +1808,7 @@ class ScreenMixin:
             chip(data["mode"] or t("SIN ENLACE")),
         ]
 
-    def tile_rows(self, data, session) -> list[ft.Control]:
+    def tile_rows(self, data, session, limit=None) -> list[ft.Control]:
         def row(label, value, color=TEXT):
             return ft.Row(
                 [
@@ -1768,20 +1836,21 @@ class ScreenMixin:
             and data["battery"] is not None
             and abs(charge - data["battery"]) > DISAGREEMENT
         )
-        return [
+        # In order of importance: a low tile shows only the first ones.
+        rows: list[ft.Control] = [
             row(t("Batería"), battery, battery_color),
-            # Only when both disagree: the tile has no room for a fixed extra row.
             *([row(t("% según el dron"), f"{data['battery']}%", WARN)] if disagrees else []),
             row(t("Tiempo de batería"), time_left_text(data)),
             row(t("Altitud"), number(data["alt"], " m")),
             row(t("Velocidad"), number(data["speed"], " m/s")),
-            row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
+            row(t("Modo"), data["mode"] or "—"),
+            row(t("Enlace"), *link),
             row(t("Distancia a casa"), number(data["home"], " m", 0)),
             row(t("Tiempo de vuelo"), clock(data.get("flight_time"))),
-            row(t("Modo"), data["mode"] or "—"),
             row("GPS", "—" if data["sats"] is None else f"{data['sats']} sat"),
-            row(t("Enlace"), *link),
+            row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
         ]
+        return rows[:limit]
 
     def with_flight_time(self, key, data) -> dict[str, Any]:
         """Time since the drone armed, measured here (it restarts when it disarms)."""
@@ -2081,6 +2150,8 @@ class ScreenMixin:
 
     def render_screen(self):
         keys = list(self.fleet.vehicles)
+        # Margins and padding of the panel, then one row every TILE_ROW_H.
+        rows = int((self.grid_cells()[0][3] - 44) // TILE_ROW_H)
         connected, with_video = 0, 0
         altitudes = {}
         for index, key in enumerate(keys):
@@ -2092,7 +2163,7 @@ class ScreenMixin:
             shown = not session.config.real or key in self.open_cameras
             with_video += bool(data["fresh"] and video and shown)
             if self.view == "fleet":
-                self.tile_data[key].controls = self.tile_rows(data, session)
+                self.tile_data[key].controls = self.tile_rows(data, session, rows)
                 self.tile_names[key].value = t("Dron {i}", i=index + 1) + (
                     t(" · REAL") if session.config.real else ""
                 )

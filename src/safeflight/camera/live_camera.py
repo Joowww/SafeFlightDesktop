@@ -154,10 +154,17 @@ def label(frame: np.ndarray, lines: list[str]) -> np.ndarray:
     """Writes the lines on the picture (Pillow: OpenCV fonts have no accents)."""
     picture = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(picture)
-    top = picture.height - 95 - 22 * len(lines)  # above the screen's own chips
+    # On the right and above the screen's own chips: the fleet view has its data on the left.
+    top = picture.height - 95 - 22 * len(lines)
     for i, text in enumerate(lines):
         draw.text(
-            (10, top + 22 * i), text, fill="white", font=FONT, stroke_width=2, stroke_fill="black"
+            (picture.width - 24, top + 22 * i),
+            text,
+            fill="white",
+            font=FONT,
+            anchor="ra",
+            stroke_width=2,
+            stroke_fill="black",
         )
     return cv2.cvtColor(np.array(picture), cv2.COLOR_RGB2BGR)
 

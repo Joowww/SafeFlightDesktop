@@ -492,7 +492,11 @@ def test_all_fly_only_when_every_drone_is_ready_with_its_plan(tmp_path, monkeypa
         asyncio.run(ui.fly_all())
     assert not flown
     monkeypatch.setattr(screen, "telemetry", lambda s: state)
-    asyncio.run(ui.fly_all())
+    warned = []
+    ui.warn_crossing = warned.extend
+    asyncio.run(ui.fly_all())  # the same plan twice: they would collide
+    assert warned and not flown
+    asyncio.run(ui.fly_all(crossing_accepted=True))
     assert flown == ["drone_01", "drone_02"]
 
 
@@ -518,3 +522,15 @@ def test_changing_the_fleet_keeps_the_old_one_if_the_new_is_not_valid(tmp_path):
     fleet.replace(fleet_configs(3))
     assert [s.config.system_id for s in fleet.vehicles.values()] == [1, 2, 3]
     assert fleet.active_id == "drone_01"
+
+
+def test_a_low_tile_keeps_the_most_important_rows(tmp_path):
+    from safeflight.ui.screen import telemetry
+
+    ui = fleet_ui(tmp_path)
+    session = ui.fleet.vehicles["drone_01"]
+    data = telemetry(session)
+    every = ui.tile_rows(data, session)
+    few = ui.tile_rows(data, session, 6)
+    assert len(few) == 6 < len(every)
+    assert [r.controls[0].value for r in few] == [r.controls[0].value for r in every[:6]]
