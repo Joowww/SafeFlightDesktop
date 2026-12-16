@@ -46,7 +46,8 @@ opcionales (`uv sync --group <grupo>`):
 | `camera` | Motor externo de fotografía nadir, en su propio entorno ([guía](docs/VIRTUAL_NADIR_CAMERA.md)) | no |
 
 Python 3.14 con Flet 1.1.4 está comprobado en macOS (tests, app, paquete y
-web en Docker); en Windows queda pendiente de comprobar.
+web en Docker) y en Windows 11 (tests y app: vuelo de tres drones simulados con sus
+cámaras). El grupo `camera` necesita un Mac con Apple Silicon y macOS 14 o posterior.
 
 La apertura no conecta ni autoriza automáticamente. Las instrucciones para CONNECT, laboratorio y órdenes de vuelo están diferenciadas en los manuales. No ejecutar demostraciones de control contra hardware físico.
 
