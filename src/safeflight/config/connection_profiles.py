@@ -42,6 +42,8 @@ RTSP_TRANSPORTS = ("tcp", "udp")
 LEGACY_MAVLINK_PORT = 14560
 LEGACY_RTSP_URL = "rtsp://192.168.144.30:8554/raspicam"
 # docker/rtsp-test-server (MediaMTX test pattern), used by the SITL profile.
+# The MK32 ground unit: what reaches the drone's HDMI input.
+MK32_RTSP_URL = "rtsp://192.168.144.25:8554/main.264"
 TEST_RTSP_URL = "rtsp://127.0.0.1:18554/test"
 
 _PROFILE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
@@ -339,7 +341,7 @@ def default_profiles() -> list[ConnectionProfile]:
         ),
         ConnectionProfile(
             id="cellular-vpn",
-            name="5G / VPN",
+            name=t("DRON CON 5G"),
             kind="cellular_vpn",
             builtin=True,
             notes=(
@@ -389,18 +391,18 @@ def default_profiles() -> list[ConnectionProfile]:
         ),
         ConnectionProfile(
             id="mk32-hotspot",
-            name=t("MANDO SIYI MK32 (HOTSPOT)"),
+            name=t("DRON NORMAL (MANDO MK32)"),
             kind="custom",
             builtin=True,
             notes=(
                 t(
-                    "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y habla con la unidad de tierra (192.168.144.12, UDP 19856), en los dos sentidos. Comprobado el 15/12/2026. El vídeo por 5G es opcional."
+                    "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y habla con la unidad de tierra (192.168.144.12, UDP 19856), en los dos sentidos. Comprobado el 15/12/2026. El vídeo es el que entra por HDMI en el dron; no necesita 5G ni internet."
                 )
             ),
             mavlink=MavlinkEndpoint(
                 transport="udp_connect", remote_host="192.168.144.12", remote_port=19856
             ),
-            video=VideoSource(mode="rtsp", rtsp_url=LEGACY_RTSP_URL, rtsp_transport="tcp"),
+            video=VideoSource(mode="rtsp", rtsp_url=MK32_RTSP_URL, rtsp_transport="tcp"),
             timeouts=Timeouts(),
         ),
     ]
@@ -480,6 +482,7 @@ class ProfileStore:
                 self.warnings.append(t("Perfil duplicado ignorado: {id}", id=profile.id))
                 continue
             seen.add(profile.id)
+            self._refresh_builtin(profile)
             profiles.append(profile)
 
         # Built-in profiles that were removed from the file are restored.
@@ -493,6 +496,18 @@ class ProfileStore:
         self.active_profile_id = (
             active if isinstance(active, str) and active in seen else profiles[0].id
         )
+
+    @staticmethod
+    def _refresh_builtin(profile: ConnectionProfile) -> None:
+        """Stored built-in profiles take the new factory name and, if it was not edited,
+        the new video address."""
+        default = builtin_default(profile.id) if profile.builtin else None
+        if default is None:
+            return
+        if profile.name in ("5G / VPN", "MANDO SIYI MK32 (HOTSPOT)"):
+            profile.name, profile.notes = default.name, default.notes
+            if profile.id == "mk32-hotspot" and profile.video.rtsp_url == LEGACY_RTSP_URL:
+                profile.video.rtsp_url = default.video.rtsp_url
 
     def _migrate_rtp_video(self, raw: Any) -> Any:
         """RTP/UDP (SDP) video was removed: built-in profiles get their factory

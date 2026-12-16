@@ -36,7 +36,7 @@
     },
     {
       "id": "cellular-vpn",
-      "name": "5G / VPN",
+      "name": "DRON CON 5G",
       "kind": "cellular_vpn",
       "builtin": true,
       "notes": "MAVProxy en la Raspberry reenvía MAVLink a este equipo (UDP 14560). Vídeo RTSP desde MediaMTX en la Raspberry. URL PROVISIONAL: poner la dirección de la Raspberry en la VPN antes de usar.",
@@ -132,10 +132,10 @@
     },
     {
       "id": "mk32-hotspot",
-      "name": "MANDO SIYI MK32 (HOTSPOT)",
+      "name": "DRON NORMAL (MANDO MK32)",
       "kind": "custom",
       "builtin": true,
-      "notes": "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y habla con la unidad de tierra (192.168.144.12, UDP 19856), en los dos sentidos. Comprobado el 15/12/2026. El vídeo por 5G es opcional.",
+      "notes": "El equipo se conecta al hotspot WiFi del mando SIYI MK32 y habla con la unidad de tierra (192.168.144.12, UDP 19856), en los dos sentidos. Comprobado el 15/12/2026. El vídeo es el que entra por HDMI en el dron; no necesita 5G ni internet.",
       "mavlink": {
         "transport": "udp_connect",
         "local_host": "0.0.0.0",
@@ -148,7 +148,7 @@
       },
       "video": {
         "mode": "rtsp",
-        "rtsp_url": "rtsp://192.168.144.30:8554/raspicam",
+        "rtsp_url": "rtsp://192.168.144.25:8554/main.264",
         "rtsp_transport": "tcp"
       },
       "timeouts": {

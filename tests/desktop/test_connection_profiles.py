@@ -35,6 +35,23 @@ def test_the_mk32_profile_goes_straight_to_the_ground_unit(store):
     assert link == "udpout:192.168.144.12:19856"
 
 
+def test_stored_profiles_take_the_new_names_but_keep_what_was_edited(tmp_path, store):
+    data = store.to_dict()
+    for raw in data["profiles"]:
+        if raw["id"] == "mk32-hotspot":
+            raw["name"] = "MANDO SIYI MK32 (HOTSPOT)"
+            raw["video"]["rtsp_url"] = "rtsp://192.168.144.30:8554/raspicam"
+        if raw["id"] == "cellular-vpn":
+            raw["name"], raw["video"]["rtsp_url"] = "5G / VPN", "rtsp://10.0.0.7:8554/cam"
+    store.path.write_text(json.dumps(data), encoding="utf-8")
+    again = ProfileStore(config_dir=tmp_path, environ={}).load()
+    normal, cellular = again.get("mk32-hotspot"), again.get("cellular-vpn")
+    assert normal.name == "DRON NORMAL (MANDO MK32)"
+    assert normal.video.rtsp_url == "rtsp://192.168.144.25:8554/main.264"
+    assert cellular.name == "DRON CON 5G"
+    assert cellular.video.rtsp_url == "rtsp://10.0.0.7:8554/cam"
+
+
 def test_default_active_profile_preserves_previous_behaviour(store):
     # v0.2 used udpin:0.0.0.0:14560 in development mode.
     assert store.active.id == "sitl"
