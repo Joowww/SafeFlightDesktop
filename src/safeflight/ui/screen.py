@@ -24,7 +24,7 @@ import flet_map as fm
 from safeflight.config.connection_profiles import builtin_default, redact_url
 from safeflight.config.map_view import distance_m
 from safeflight.i18n import t
-from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, cell_count
+from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, TimeLeft, cell_count
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
 from safeflight.mission import sitl_result as sitl
@@ -189,8 +189,11 @@ def telemetry(session):
         if velocity and len(velocity) == 3 and velocity[2] is not None:
             data["climb"] = -velocity[2]  # NED: down is positive
         home = session.manager.home_location
+        observed = session.manager.home_observed
         if data["position"] and home is not None and home.lat is not None and home.lon is not None:
             data["home"] = distance_m(data["position"], (home.lat, home.lon))
+        elif data["position"] and observed:  # a mission started without our own take-off
+            data["home"] = distance_m(data["position"], (observed["lat"], observed["lon"]))
     return data
 
 
@@ -199,6 +202,11 @@ def battery_text(data):
     if data.get("charge") is not None:
         return f"≈{data['charge']}%"
     return "—" if data["battery"] is None else f"{data['battery']}%"
+
+
+def time_left_text(data):
+    left = data.get("time_left")
+    return "—" if left is None else "≈" + clock(left)
 
 
 def battery_percent(data):
@@ -466,6 +474,7 @@ class ScreenMixin:
         )
         self.armed_since: dict[str, float] = {}
         self.charges: dict[str, ChargeEstimate] = {}
+        self.times_left: dict[str, TimeLeft] = {}
         self.alt_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
         self.alt_chart = fch.LineChart(
@@ -1442,6 +1451,7 @@ class ScreenMixin:
             row(t("Batería"), battery, battery_color),
             # Only when both disagree: the tile has no room for a fixed extra row.
             *([row(t("% según el dron"), f"{data['battery']}%", WARN)] if disagrees else []),
+            row(t("Tiempo de batería"), time_left_text(data)),
             row(t("Altitud"), number(data["alt"], " m")),
             row(t("Velocidad"), number(data["speed"], " m/s")),
             row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
@@ -1465,12 +1475,21 @@ class ScreenMixin:
     def with_charge(self, key, session, data) -> dict[str, Any]:
         """Battery percentage corrected with the voltage measured before arming."""
         if not data["fresh"]:
-            return data | {"charge": None}
-        cells = cell_count(session.manager.parameter_snapshot().get("MOT_BAT_VOLT_MAX"))
+            return data | {"charge": None, "time_left": None}
+        parameters = session.manager.parameter_snapshot()
+        cells = cell_count(parameters.get("MOT_BAT_VOLT_MAX"))
         charge = self.charges.setdefault(key, ChargeEstimate()).update(
             data["voltage"], data["current"], data["battery"], data["armed"], cells
         )
-        return data | {"charge": charge}
+        data = data | {"charge": charge}
+        left = self.times_left.setdefault(key, TimeLeft()).update(
+            time.monotonic(),
+            data["armed"],
+            data["current"],
+            battery_percent(data),
+            parameters.get("BATT_CAPACITY"),
+        )
+        return data | {"time_left": left}
 
     def render_camera_tabs(self, keys, key):
         """Drone tabs over the camera, rebuilt only when the fleet changes: a control
@@ -1842,7 +1861,13 @@ class ScreenMixin:
             ft.Text(data["mode"] or t("SIN ENLACE"), color=MUTED),
             ft.Text("ALT " + number(data["alt"], " m"), color=MUTED),
             ft.Text("VEL " + number(data["speed"], " m/s"), color=MUTED),
-            ft.Text("BAT " + battery_text(data), color=MUTED),
+            ft.Text(
+                "BAT "
+                + battery_text(data)
+                + ("" if data["voltage"] is None else " · " + number(data["voltage"], " V")),
+                color=MUTED,
+            ),
+            ft.Text(t("QUEDAN ") + time_left_text(data), color=MUTED),
             ft.Text("SAT " + ("—" if data["sats"] is None else str(data["sats"])), color=MUTED),
             ft.Text("T " + clock(data.get("flight_time")), color=MUTED),
             ft.Text(

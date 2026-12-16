@@ -1734,7 +1734,7 @@ class FleetApp(ScreenMixin):
                     battery = getattr(vehicle, "battery", None) if vehicle else None
                     level = getattr(battery, "level", None)
                     self.labels[key].value += t(
-                        "\nBatería {value} · autonomía N/D · {value2} · último WP {get}",
+                        "\nBatería {value} · {value2} · último WP {get}",
                         value=str(level) + "%" if level is not None and level >= 0 else t("N/D"),
                         value2="COMPLETADA"
                         if state.get("finished")

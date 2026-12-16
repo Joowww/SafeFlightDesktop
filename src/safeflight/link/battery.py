@@ -5,12 +5,16 @@ voltage at rest says more, so it corrects that percentage. Approximate: it assum
 LiPo and a typical discharge curve.
 """
 
+import math
 from itertools import pairwise
 
 from safeflight.link.flight_conditions import finite
 
 FULL_CELL_V = 4.2
 REST_CURRENT_A = 5.0  # above this the voltage sags and no longer tells the charge
+RESERVE_PERCENT = 20  # the time left ends here, not with the battery empty
+SMOOTHING_S = 30  # the current is averaged over about this time
+FIRST_READING_S = 10  # armed time before the first estimate
 DISAGREEMENT = 15  # points between both percentages worth a warning
 
 # Volts per cell at rest -> percent.
@@ -76,3 +80,35 @@ class ChargeEstimate:
         if self.correction is None or level is None:
             return None
         return round(min(100, max(0, level + self.correction)))
+
+
+def seconds_left(percent, capacity_mah, current_a):
+    """Flight time until the reserve at this consumption; None when something is unknown."""
+    if not all(finite(v) for v in (percent, capacity_mah, current_a)):
+        return None
+    if capacity_mah <= 0 or current_a <= 0:
+        return None
+    usable_mah = max(0, percent - RESERVE_PERCENT) / 100 * capacity_mah
+    return usable_mah * 3.6 / current_a
+
+
+class TimeLeft:
+    """Time left in flight, from the average current since the drone armed."""
+
+    def __init__(self):
+        self.since = self.last = self.current = None
+
+    def update(self, now, armed, current, percent, capacity_mah):
+        if armed is not True:
+            self.__init__()
+            return None
+        if not finite(current) or current <= 0:
+            return None
+        if self.since is None or self.last is None or self.current is None:
+            self.since, self.current = now, current
+        else:
+            self.current += (current - self.current) * -math.expm1(-(now - self.last) / SMOOTHING_S)
+        self.last = now
+        if now - self.since < FIRST_READING_S:
+            return None
+        return seconds_left(percent, capacity_mah, self.current)

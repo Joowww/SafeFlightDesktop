@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from safeflight.link.battery import ChargeEstimate, cell_count, rest_percent
+from safeflight.link.battery import ChargeEstimate, TimeLeft, cell_count, rest_percent, seconds_left
 from safeflight.ui.fleet_app import FleetApp
 from safeflight.ui.screen import battery_text
 
@@ -38,7 +38,7 @@ def test_without_a_reading_at_rest_there_is_no_estimate():
 
 def test_the_screen_marks_the_estimate_and_falls_back_to_the_drone():
     ui = object.__new__(FleetApp)
-    ui.charges = {}
+    ui.charges, ui.times_left = {}, {}
     parameters = {"MOT_BAT_VOLT_MAX": 16.8}
     session = SimpleNamespace(
         manager=SimpleNamespace(parameter_snapshot=lambda: parameters), fault=None
@@ -53,3 +53,22 @@ def test_the_screen_marks_the_estimate_and_falls_back_to_the_drone():
     assert len(agreed) == len(rows) - 1
     parameters.clear()
     assert battery_text(ui.with_charge("drone_01", session, data)) == "92%"
+
+
+def test_the_time_left_keeps_the_reserve_and_needs_every_value():
+    assert seconds_left(70, 5000, 25) == 360  # 50 % of 5 Ah at 25 A
+    assert seconds_left(15, 5000, 25) == 0
+    for unknown in ((None, 5000, 25), (70, None, 25), (70, 5000, None), (70, 0, 25), (70, 5000, 0)):
+        assert seconds_left(*unknown) is None
+
+
+def test_the_time_left_starts_in_flight_and_follows_the_average_current():
+    left = TimeLeft()
+    assert left.update(0, False, 2, 100, 5000) is None
+    assert left.update(1, True, 20, 100, 5000) is None  # too early
+    steady = left.update(12, True, 20, 100, 5000)
+    assert steady == seconds_left(100, 5000, 20)
+    peak = left.update(13, True, 60, 100, 5000)
+    assert 0.85 * steady < peak < steady  # one peak hardly moves it
+    assert left.update(14, False, 2, 100, 5000) is None
+    assert left.update(15, True, 20, 100, 5000) is None

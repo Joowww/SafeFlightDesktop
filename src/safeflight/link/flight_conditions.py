@@ -33,6 +33,7 @@ PARAMETERS = (
     "FS_GCS_TIMEOUT",
     "FS_OPTIONS",
     "MOT_BAT_VOLT_MAX",
+    "BATT_CAPACITY",
 )
 
 
