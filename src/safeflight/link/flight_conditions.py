@@ -25,6 +25,8 @@ PARAMETERS = (
     "WPNAV_SPEED_UP",
     "WP_SPD_DN",
     "WPNAV_SPEED_DN",
+    "LAND_SPD_MS",
+    "LAND_SPEED",
     "WP_ACC",
     "WPNAV_ACCEL",
     "RTL_SPEED_MS",

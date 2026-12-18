@@ -28,7 +28,19 @@ from safeflight.fleet import simulator
 from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.i18n import t
 from safeflight.link import flight_conditions as fc
-from safeflight.link.battery import DISAGREEMENT, ChargeEstimate, TimeLeft, cell_count
+from safeflight.link.battery import (
+    DISAGREEMENT,
+    LAND,
+    NORMAL,
+    RETURN,
+    WARNING,
+    ChargeEstimate,
+    ReturnLadder,
+    TimeLeft,
+    cell_count,
+    return_point,
+    return_seconds,
+)
 from safeflight.link.isolated_connection import Endpoint
 from safeflight.mission import mission_plan as mplan
 from safeflight.mission import separation
@@ -510,8 +522,11 @@ class ScreenMixin:
         self.armed_since: dict[str, float] = {}
         self.charges: dict[str, ChargeEstimate] = {}
         self.times_left: dict[str, TimeLeft] = {}
+        self.ladders: dict[str, ReturnLadder] = {}
         self.alt_history: dict[str, deque] = {}
+        self.time_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
+        self.alt_title = ft.Text(t("Altura (m) · últimos 2 minutos"), size=12, color=MUTED)
         self.alt_chart = fch.LineChart(
             data_series=[],
             border=ft.Border.all(1, LINE),
@@ -527,7 +542,7 @@ class ScreenMixin:
         self.alt_panel = glass(
             ft.Column(
                 [
-                    ft.Text(t("Altura (m) · últimos 2 minutos"), size=12, color=MUTED),
+                    self.alt_title,
                     ft.Container(height=140, content=self.alt_chart),
                 ],
                 spacing=6,
@@ -1893,7 +1908,7 @@ class ScreenMixin:
     def with_charge(self, key, session, data) -> dict[str, Any]:
         """Battery percentage corrected with the voltage measured before arming."""
         if not data["fresh"]:
-            return data | {"charge": None, "time_left": None}
+            return data | {"charge": None, "time_left": None, "needed": None}
         parameters = session.manager.parameter_snapshot()
         cells = cell_count(parameters.get("MOT_BAT_VOLT_MAX"))
         charge = self.charges.setdefault(key, ChargeEstimate()).update(
@@ -1907,7 +1922,10 @@ class ScreenMixin:
             battery_percent(data),
             parameters.get("BATT_CAPACITY"),
         )
-        return data | {"time_left": left}
+        needed = None
+        if data["home"] is not None and data["alt"] is not None:
+            needed = return_seconds(parameters, data["home"], data["alt"])
+        return data | {"time_left": left, "needed": needed}
 
     def render_camera_tabs(self, keys, key):
         """Drone tabs over the camera, rebuilt only when the fleet changes: a control
@@ -2052,19 +2070,82 @@ class ScreenMixin:
         self.alt_panel.visible = not self.alt_panel.visible
         self.page.update()
 
-    def sample_altitudes(self, readings):
-        """One altitude per drone and second; a gap where the link does not say."""
+    def sample_altitudes(self, readings, times):
+        """One altitude and battery time per drone and second; a gap where the link does not say."""
         now = time.monotonic()
         if now - self.alt_sampled_at < 1:
             return
         self.alt_sampled_at = now
-        for key in list(self.alt_history):
-            if key not in readings:
-                del self.alt_history[key]
-        for key, alt in readings.items():
-            self.alt_history.setdefault(key, deque(maxlen=ALT_SAMPLES)).append(alt)
+        for history, values in ((self.alt_history, readings), (self.time_history, times)):
+            for key in list(history):
+                if key not in values:
+                    del history[key]
+            for key, value in values.items():
+                history.setdefault(key, deque(maxlen=ALT_SAMPLES)).append(value)
+
+    def watch_battery(self, key, session, data, name):
+        """Warning, automatic return and landing as the battery runs out, each once."""
+        stage = self.ladders.setdefault(key, ReturnLadder()).update(
+            data["armed"], data.get("time_left"), data.get("needed")
+        )
+        if stage is None:
+            return
+        self.fleet.log(
+            key,
+            "BATTERY",
+            dict(stage=stage, time_left=data.get("time_left"), needed=data.get("needed")),
+        )
+        if stage == WARNING:
+            self.show(t("{name}: queda poca batería, hay que volver ya", name=name))
+        elif stage == RETURN and session.config.real:
+            # On the real drone Juan prefers landing where it is to a return flight.
+            if data["mode"] != "LAND":
+                self.dispatch("LAND", key)
+            self.show(t("{name}: batería justa, aterriza donde está (LAND)", name=name))
+        elif stage == RETURN:
+            if data["mode"] not in ("RTL", "LAND"):
+                self.dispatch("RTL", key)
+            self.show(t("{name}: batería justa para volver, vuelve solo (RTL)", name=name))
+        elif stage == LAND:
+            if data["mode"] != "LAND":
+                self.dispatch("LAND", key)
+            self.show(t("{name}: batería casi agotada, aterriza donde está (LAND)", name=name))
+        self.alt_panel.visible = True
+
+    def battery_watch_key(self, keys):
+        """The drone the battery chart follows: the selected one if it is warned, else the first."""
+        warned = [k for k in keys if self.ladders.get(k, ReturnLadder()).stage != NORMAL]
+        if self.fleet.active_id in warned:
+            return self.fleet.active_id
+        return warned[0] if warned else None
+
+    def render_time_chart(self, key, index):
+        """Battery time against the time the way home needs: when they meet, it returns."""
+        history = self.time_history.get(key, ())
+        offset = ALT_SAMPLES - len(history)
+        left, needed = [], []
+        for i, (time_left, way_home) in enumerate(history):
+            if time_left is not None:
+                left.append(fch.LineChartDataPoint(offset + i, time_left / 60))
+            if way_home is not None:
+                needed.append(fch.LineChartDataPoint(offset + i, return_point(way_home) / 60))
+        series = [
+            fch.LineChartData(points=points, stroke_width=2, color=color)
+            for points, color in ((left, vehicle_color(index)), (needed, WARN))
+            if points
+        ]
+        self.alt_title.value = t(
+            "Dron {i} · batería (color) y vuelta a casa (naranja), en minutos", i=index + 1
+        )
+        self.alt_chart.data_series = series
+        self.alt_chart.max_y = math.ceil(max([p.y for s in series for p in s.points] + [1]) + 0.5)
 
     def render_alt_chart(self, keys):
+        watched = self.battery_watch_key(keys)
+        if watched is not None:
+            self.render_time_chart(watched, keys.index(watched))
+            return
+        self.alt_title.value = t("Altura (m) · últimos 2 minutos")
         series, top = [], 10.0
         for index, key in enumerate(keys):
             history = self.alt_history.get(key, ())
@@ -2183,11 +2264,13 @@ class ScreenMixin:
         # Margins and padding of the panel, then one row every TILE_ROW_H.
         rows = int((self.grid_cells()[0][3] - 44) // TILE_ROW_H)
         connected, with_video = 0, 0
-        altitudes = {}
+        altitudes, times = {}, {}
         for index, key in enumerate(keys):
             session = self.fleet.vehicles[key]
             data = self.with_flight_time(key, self.with_charge(key, session, telemetry(session)))
             altitudes[key] = data["alt"] if data["fresh"] else None
+            times[key] = (data["time_left"], data["needed"])
+            self.watch_battery(key, session, data, t("Dron {i}", i=index + 1))
             connected += bool(data["fresh"])
             video = session.config.video_source
             shown = not session.config.real or key in self.open_cameras
@@ -2223,7 +2306,7 @@ class ScreenMixin:
         self.stat_configured.value = f"{count} / {MAX_VEHICLES}"
         self.stat_connected.value = str(connected)
         self.stat_video.value = str(with_video)
-        self.sample_altitudes(altitudes)
+        self.sample_altitudes(altitudes, times)
         if self.alt_panel.visible:
             self.render_alt_chart(keys)
         everyone = connected == count
@@ -2289,7 +2372,12 @@ class ScreenMixin:
                 + ("" if data["voltage"] is None else " · " + number(data["voltage"], " V")),
                 color=MUTED,
             ),
-            ft.Text(t("QUEDAN ") + time_left_text(data), color=MUTED),
+            ft.Text(
+                t("QUEDAN ") + time_left_text(data),
+                color={WARNING: WARN, RETURN: BAD, LAND: BAD}.get(
+                    self.ladders.get(key, ReturnLadder()).stage, MUTED
+                ),
+            ),
             ft.Text("SAT " + ("—" if data["sats"] is None else str(data["sats"])), color=MUTED),
             ft.Text("T " + clock(data.get("flight_time")), color=MUTED),
             ft.Text(

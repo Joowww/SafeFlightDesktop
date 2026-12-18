@@ -8,7 +8,7 @@ LiPo and a typical discharge curve.
 import math
 from itertools import pairwise
 
-from safeflight.link.flight_conditions import finite
+from safeflight.link.flight_conditions import converted, finite
 
 FULL_CELL_V = 4.2
 REST_CURRENT_A = 5.0  # above this the voltage sags and no longer tells the charge
@@ -16,6 +16,12 @@ RESERVE_PERCENT = 20  # the time left ends here, not with the battery empty
 SMOOTHING_S = 30  # the current is averaged over about this time
 FIRST_READING_S = 10  # armed time before the first estimate
 DISAGREEMENT = 15  # points between both percentages worth a warning
+WARN_MARGIN_S = 60  # the warning comes this long before the drone has to turn back
+RETURN_MARGIN_S = 20  # spare time the automatic return keeps before the landing step
+LAND_LEFT_S = 60  # with this little left the drone lands where it is
+
+NORMAL, WARNING, RETURN, LAND = "NORMAL", "WARNING", "RETURN", "LAND"
+STAGES = (NORMAL, WARNING, RETURN, LAND)
 
 # Volts per cell at rest -> percent.
 CURVE = (
@@ -112,3 +118,61 @@ class TimeLeft:
         if now - self.since < FIRST_READING_S:
             return None
         return seconds_left(percent, capacity_mah, self.current)
+
+
+def return_seconds(parameters, distance_m, alt_m):
+    """Time an RTL takes from here: up to the RTL height, home, and down at landing speed.
+    None when a distance or one of the autopilot's speeds is unknown."""
+    try:
+        rtl_alt = converted(parameters, "RTL_ALT_M", "RTL_ALT")
+        cruise = converted(parameters, "RTL_SPEED_MS", "RTL_SPEED") or converted(
+            parameters, "WP_SPD", "WPNAV_SPEED"
+        )
+        up = converted(parameters, "WP_SPD_UP", "WPNAV_SPEED_UP")
+        down = converted(parameters, "LAND_SPD_MS", "LAND_SPEED")
+    except ValueError:
+        return None
+    values = (distance_m, alt_m, rtl_alt, cruise, up, down)
+    if not all(finite(v) for v in values) or min(cruise, up, down) <= 0:
+        return None
+    top = max(alt_m, rtl_alt)
+    return (top - alt_m) / up + distance_m / cruise + top / down
+
+
+def return_point(needed):
+    """Battery time at which the drone turns back: the way home, a margin, and the last
+    minute of the landing step, so a return is never cut short by it."""
+    return needed + RETURN_MARGIN_S + LAND_LEFT_S
+
+
+class ReturnLadder:
+    """Warning, automatic return and landing as the flight time runs out.
+
+    Each step comes once per flight and never goes back, so a pilot who takes over
+    is not overruled again by the same step."""
+
+    def __init__(self):
+        self.stage = NORMAL
+
+    def update(self, armed, time_left, needed):
+        """The new stage when it moves up, otherwise None."""
+        if armed is not True:
+            self.stage = NORMAL
+            return None
+        if not finite(time_left):
+            return None
+        if time_left <= LAND_LEFT_S:
+            stage = LAND
+        elif not finite(needed):
+            # Without the way home only the warning is safe to give.
+            stage = WARNING if time_left <= LAND_LEFT_S + WARN_MARGIN_S else NORMAL
+        elif time_left <= return_point(needed):
+            stage = RETURN
+        elif time_left <= return_point(needed) + WARN_MARGIN_S:
+            stage = WARNING
+        else:
+            stage = NORMAL
+        if STAGES.index(stage) <= STAGES.index(self.stage):
+            return None
+        self.stage = stage
+        return stage

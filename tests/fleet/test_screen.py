@@ -223,20 +223,49 @@ def test_the_altitude_chart_keeps_two_minutes_per_drone_with_gaps(tmp_path, monk
     from safeflight.ui.fleet_app import FleetApp
 
     ui = object.__new__(FleetApp)
-    ui.alt_history, ui.alt_sampled_at = {}, 0.0
+    ui.alt_history, ui.time_history, ui.alt_sampled_at, ui.ladders = {}, {}, 0.0, {}
     ui.alt_chart = SimpleNamespace(data_series=[], max_y=10)
+    ui.alt_title = SimpleNamespace(value="")
+    ui.fleet = SimpleNamespace(active_id="drone_01")
     clock = iter(range(1000, 2000))
     monkeypatch.setattr(screen.time, "monotonic", lambda: next(clock))
     for i in range(screen.ALT_SAMPLES + 5):
-        ui.sample_altitudes({"drone_01": float(i % 20), "drone_02": None if i % 2 else 3.0})
+        ui.sample_altitudes({"drone_01": float(i % 20), "drone_02": None if i % 2 else 3.0}, {})
     assert len(ui.alt_history["drone_01"]) == screen.ALT_SAMPLES
     ui.render_alt_chart(["drone_01", "drone_02"])
     first, second = ui.alt_chart.data_series
     assert len(first.points) == screen.ALT_SAMPLES
     assert len(second.points) == screen.ALT_SAMPLES // 2  # no point where the link said nothing
     assert ui.alt_chart.max_y >= 21
-    ui.sample_altitudes({"drone_01": 1.0})
+    ui.sample_altitudes({"drone_01": 1.0}, {})
     assert "drone_02" not in ui.alt_history  # a removed drone leaves the chart
+
+
+def test_a_battery_warning_turns_the_chart_into_time_left(monkeypatch):
+    from types import SimpleNamespace
+
+    from safeflight.link.battery import WARNING, ReturnLadder, return_point
+    from safeflight.ui import screen
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    ui.alt_history, ui.time_history, ui.alt_sampled_at = {}, {}, 0.0
+    ui.ladders = {"drone_02": ReturnLadder()}
+    ui.alt_chart = SimpleNamespace(data_series=[], max_y=10)
+    ui.alt_title = SimpleNamespace(value="")
+    ui.fleet = SimpleNamespace(active_id="drone_01")
+    clock = iter(range(1000, 2000))
+    monkeypatch.setattr(screen.time, "monotonic", lambda: next(clock))
+    for left in (240, 180, None, 120):
+        ui.sample_altitudes({"drone_01": 5.0, "drone_02": 5.0}, {"drone_02": (left, 60)})
+    ui.render_alt_chart(["drone_01", "drone_02"])
+    assert ui.alt_title.value.startswith("Altura")
+    ui.ladders["drone_02"].stage = WARNING
+    ui.render_alt_chart(["drone_01", "drone_02"])
+    assert ui.alt_title.value.startswith("Dron 2")
+    left, needed = ui.alt_chart.data_series
+    assert [p.y for p in left.points] == [4, 3, 2]  # minutes, with a gap
+    assert {p.y for p in needed.points} == {return_point(60) / 60}
 
 
 def test_a_sitl_result_is_shown_and_never_unlocks_anything(tmp_path):

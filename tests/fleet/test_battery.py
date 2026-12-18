@@ -2,7 +2,19 @@
 
 from types import SimpleNamespace
 
-from safeflight.link.battery import ChargeEstimate, TimeLeft, cell_count, rest_percent, seconds_left
+from safeflight.link.battery import (
+    LAND,
+    NORMAL,
+    RETURN,
+    WARNING,
+    ChargeEstimate,
+    ReturnLadder,
+    TimeLeft,
+    cell_count,
+    rest_percent,
+    return_seconds,
+    seconds_left,
+)
 from safeflight.ui.fleet_app import FleetApp
 from safeflight.ui.screen import battery_text
 
@@ -72,3 +84,92 @@ def test_the_time_left_starts_in_flight_and_follows_the_average_current():
     assert 0.85 * steady < peak < steady  # one peak hardly moves it
     assert left.update(14, False, 2, 100, 5000) is None
     assert left.update(15, True, 20, 100, 5000) is None
+
+
+# ArduPilot defaults in the old units: cm and cm/s.
+SPEEDS = {
+    "RTL_ALT": 1500,
+    "RTL_SPEED": 0,
+    "WPNAV_SPEED": 500,
+    "WPNAV_SPEED_UP": 250,
+    "LAND_SPEED": 50,
+}
+
+
+def test_the_way_home_climbs_flies_and_lands_at_the_autopilot_speeds():
+    # 5 m up to 15 m at 2.5 m/s, 100 m at 5 m/s, 15 m down at 0.5 m/s.
+    assert return_seconds(SPEEDS, 100, 10) == 2 + 20 + 30
+    above = return_seconds(SPEEDS, 0, 20)  # already higher than the RTL height
+    assert above == 20 / 0.5
+    assert return_seconds(SPEEDS | {"RTL_SPEED": 1000}, 100, 15) == 10 + 30
+
+
+def test_without_a_speed_or_a_distance_the_way_home_is_unknown():
+    assert return_seconds(SPEEDS, None, 10) is None
+    for name in ("RTL_ALT", "WPNAV_SPEED", "WPNAV_SPEED_UP", "LAND_SPEED"):
+        speeds = {k: v for k, v in SPEEDS.items() if k != name}
+        assert return_seconds(speeds, 100, 10) is None
+    assert return_seconds(SPEEDS | {"LAND_SPEED": 0}, 100, 10) is None
+
+
+def test_the_ladder_warns_returns_and_lands_once_each():
+    ladder = ReturnLadder()
+    # Way home 60 s: it turns back with 140 s left (60 + 20 margin + the last minute).
+    assert ladder.update(True, 210, 60) is None
+    assert ladder.update(True, 190, 60) == WARNING
+    assert ladder.update(True, 185, 60) is None  # not again
+    assert ladder.update(True, 140, 60) == RETURN
+    assert ladder.update(True, 200, 10) is None  # a better reading never undoes a step
+    assert ladder.stage == RETURN
+    assert ladder.update(True, 60, 10) == LAND
+    assert ladder.update(False, 60, 10) is None
+    assert ladder.stage == NORMAL
+
+
+def test_a_late_first_reading_goes_straight_to_the_step_it_needs():
+    assert ReturnLadder().update(True, 130, 60) == RETURN
+    assert ReturnLadder().update(True, 30, 60) == LAND
+
+
+def test_without_the_way_home_it_only_warns_and_lands():
+    ladder = ReturnLadder()
+    assert ladder.update(True, 200, None) is None
+    assert ladder.update(True, 110, None) == WARNING
+    assert ladder.update(True, 70, None) is None
+    assert ladder.update(True, 50, None) == LAND
+    assert ReturnLadder().update(True, None, 60) is None
+
+
+def ladder_ui(real):
+    ui = object.__new__(FleetApp)
+    ui.ladders, sent, shown = {}, [], []
+    ui.fleet = SimpleNamespace(log=lambda *a: None)
+    ui.alt_panel = SimpleNamespace(visible=False)
+    ui.dispatch = lambda kind, key: sent.append((kind, key))
+    ui.show = shown.append
+    session = SimpleNamespace(config=SimpleNamespace(real=real))
+    return ui, session, sent, shown
+
+
+def test_the_simulated_drone_returns_and_the_real_one_lands():
+    for real, command in ((False, "RTL"), (True, "LAND")):
+        ui, session, sent, shown = ladder_ui(real)
+        data = {"armed": True, "mode": "AUTO", "time_left": 190, "needed": 60}
+        ui.watch_battery("drone_01", session, data, "Dron 1")
+        assert sent == [] and ui.alt_panel.visible
+        ui.watch_battery("drone_01", session, data | {"time_left": 130}, "Dron 1")
+        assert sent == [(command, "drone_01")]
+        ui.watch_battery("drone_01", session, data | {"time_left": 50, "mode": "LAND"}, "Dron 1")
+        assert sent == [(command, "drone_01")]  # already landing
+        assert len(shown) == 3
+
+
+def test_a_drone_already_coming_back_is_left_alone():
+    ui, session, sent, _ = ladder_ui(False)
+    ui.watch_battery(
+        "drone_01",
+        session,
+        {"armed": True, "mode": "RTL", "time_left": 130, "needed": 60},
+        "Dron 1",
+    )
+    assert sent == []

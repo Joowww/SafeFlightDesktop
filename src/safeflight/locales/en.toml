@@ -916,3 +916,8 @@
 "{key}: montando el ortomosaico de {n} fotos…" = "{key}: building the orthomosaic from {n} photos…"
 "{key}: no se pudo montar el ortomosaico: {error}" = "{key}: the orthomosaic could not be built: {error}"
 "{key}: ortomosaico de {n} fotos en {path}" = "{key}: orthomosaic of {n} photos in {path}"
+"{name}: queda poca batería, hay que volver ya" = "{name}: battery running low, it has to come back now"
+"{name}: batería justa, aterriza donde está (LAND)" = "{name}: battery just enough, it lands where it is (LAND)"
+"{name}: batería justa para volver, vuelve solo (RTL)" = "{name}: battery just enough to come back, it returns by itself (RTL)"
+"{name}: batería casi agotada, aterriza donde está (LAND)" = "{name}: battery almost empty, it lands where it is (LAND)"
+"Dron {i} · batería (color) y vuelta a casa (naranja), en minutos" = "Drone {i} · battery (colour) and way home (orange), in minutes"
