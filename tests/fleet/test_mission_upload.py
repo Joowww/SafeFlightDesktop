@@ -229,3 +229,12 @@ def test_the_manager_does_not_arm_when_the_mission_is_missing_changed_or_on_hard
     assert not manager.start_mission()
     assert vehicle.armed is False
     assert manager.mission_sha256 is None
+
+
+def test_landing_points_never_reach_the_autopilot():
+    import copy
+
+    with_points = copy.copy(plan())
+    with_points.landing_points = [(41.2766, 1.9888, 5.0)]
+    assert mu.mission_items(with_points) == mu.mission_items(plan())
+    assert all(i[2] in mu.COMMANDS or i[2] == 16 for i in mu.mission_items(with_points))

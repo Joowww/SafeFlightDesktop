@@ -203,6 +203,29 @@ def test_geofence_is_reported_but_not_validated():
     assert plan.geofence_count == 1 and "geovalla" in messages(plan, mp.WARNING)
 
 
+def test_rally_points_are_read_as_landing_points():
+    doc = copter_plan()
+    doc["rallyPoints"]["points"] = [[41.2755, 1.9875, 10], [41.2748, 1.9862, 10]]
+    plan = parse(doc)
+    assert plan.landing_points == [(41.2755, 1.9875, 10.0), (41.2748, 1.9862, 10.0)]
+    assert plan.rally_count == 2 and not plan.errors and not plan.warnings
+
+
+@pytest.mark.parametrize("point", [[41.2755, 1.9875], [91, 2, 10], ["a", 2, 10], [41.27, None, 10]])
+def test_a_wrong_landing_point_rejects_the_plan(point):
+    doc = copter_plan()
+    doc["rallyPoints"]["points"] = [point]
+    plan = parse(doc)
+    assert "aterrizaje 1" in messages(plan, mp.ERROR) and not plan.landing_points
+
+
+def test_a_landing_point_far_from_home_is_a_warning():
+    doc = copter_plan()
+    doc["rallyPoints"]["points"] = [[41.30, 1.987, 10]]
+    plan = parse(doc)
+    assert not plan.errors and "más de 2000 m" in messages(plan, mp.WARNING)
+
+
 def test_parsing_does_not_modify_input():
     doc = copter_plan()
     before = copy.deepcopy(doc)

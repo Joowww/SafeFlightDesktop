@@ -587,3 +587,52 @@ def test_flying_waits_for_the_position_of_every_simulator(tmp_path, monkeypatch)
     monkeypatch.setattr(screen.asyncio, "sleep", sleep)
     assert asyncio.run(ui.wait_for_gps(["drone_01", "drone_02"]))
     assert len(waits) == 2
+
+
+def test_landing_points_come_from_the_plans_and_from_the_map_without_repeats(tmp_path):
+    from dataclasses import replace as copy_with
+
+    ui = fleet_ui(tmp_path)
+    plan = copy_with(copter_plan(), landing_points=[(41.2755, 1.9875, 10.0)])
+    ui.assign_plans([plan, copter_plan()])
+    assert ui.landing_points() == [(41.2755, 1.9875)]
+    ui.placing_landing = True
+    ui.map_click(SimpleClick(41.2755, 1.9875))  # the same place: counted once
+    ui.map_click(SimpleClick(41.2760, 1.9880))
+    assert ui.landing_points() == [(41.2755, 1.9875), (41.276, 1.988)]
+    assert len(ui.fleet.vehicles["drone_01"].trajectory.points) == 3  # the click drew no route
+    assert round(ui.nearest_landing_m((41.2755, 1.9876))) == 8
+    assert len(ui.landing_markers()) == 2
+
+
+def test_loading_a_plan_without_landing_points_asks_for_them(tmp_path):
+    from types import SimpleNamespace
+
+    ui = fleet_ui(tmp_path)
+    dialogs = []
+    ui.page = SimpleNamespace(show_dialog=dialogs.append, pop_dialog=lambda: None)
+    ui.assign_plans([copter_plan(), copter_plan()])
+    ui.ask_landing()
+    assert len(dialogs) == 1
+    ui.added_landing = [(41.2755, 1.9875)]
+    ui.ask_landing()
+    assert len(dialogs) == 1
+
+
+def test_the_card_shows_the_nearest_landing_point_only_when_there_is_one(tmp_path):
+    from safeflight.ui.screen import telemetry
+
+    ui = fleet_ui(tmp_path)
+    session = ui.fleet.vehicles["drone_01"]
+    data = telemetry(session) | {"position": (41.2755, 1.9876), "time_left": None, "needed": None}
+    labels = lambda: [r.controls[0].value for r in ui.tile_rows(data, session)]  # noqa: E731
+    assert "Aterrizaje más cercano" not in labels()
+    ui.added_landing = [(41.2755, 1.9875)]
+    assert "Aterrizaje más cercano" in labels()
+
+
+class SimpleClick:
+    def __init__(self, lat, lon):
+        from types import SimpleNamespace
+
+        self.coordinates = SimpleNamespace(latitude=lat, longitude=lon)

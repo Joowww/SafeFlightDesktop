@@ -963,6 +963,9 @@ class FleetApp(ScreenMixin):
         self.assign_path(e)
 
     def map_click(self, e):
+        if getattr(self, "placing_landing", False):
+            self.add_landing(e.coordinates.latitude, e.coordinates.longitude)
+            return
         if not self.draw.value:
             return
         p = e.coordinates
@@ -1769,6 +1772,7 @@ class FleetApp(ScreenMixin):
                         paths.append(
                             fm.PolylineMarker(coordinates=points, color=color, stroke_width=4)
                         )
+                markers.extend(self.landing_markers())
                 self.markers.markers, self.paths.polylines = markers, paths
                 for key, external in self.adapter.external.items():
                     position = external["position"]

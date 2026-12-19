@@ -193,6 +193,9 @@ class MissionPlan:
     issues: list[Issue] = field(default_factory=list)
     geofence_count: int = 0
     rally_count: int = 0
+    # Emergency landing points: the plan's rally points [lat, lon, alt]. Shown on the map only;
+    # they are never sent to the autopilot (see mission_upload).
+    landing_points: list[tuple[float, float, float]] = field(default_factory=list)
 
     @property
     def errors(self) -> list[Issue]:
@@ -322,14 +325,39 @@ def parse_plan_bytes(data: bytes, source_name: str = "") -> MissionPlan:
 
     fence = doc.get("geoFence") or {}
     plan.geofence_count = len(fence.get("polygons") or []) + len(fence.get("circles") or [])
-    plan.rally_count = len((doc.get("rallyPoints") or {}).get("points") or [])
-    if plan.geofence_count or plan.rally_count:
-        warning(
-            t(
-                "Incluye geovalla o puntos de rally: se muestran como recuento pero no se validan todavía."
-            )
-        )
+    _parse_landing_points(plan, doc, error, warning)
+    plan.rally_count = len(plan.landing_points)
+    if plan.geofence_count:
+        warning(t("Incluye geovalla: se muestra como recuento pero no se valida todavía."))
     return plan
+
+
+LANDING_FAR_M = 2000.0  # a landing point farther than this from home is probably a typo
+
+
+def _parse_landing_points(plan, doc, error, warning):
+    rally = doc.get("rallyPoints") or {}
+    points = rally.get("points") if isinstance(rally, dict) else None
+    if points is None:
+        return
+    if not isinstance(points, list):
+        error(t("Los puntos de aterrizaje (rallyPoints) no son una lista."))
+        return
+    for n, raw in enumerate(points, start=1):
+        values = [_num(v) for v in raw[:3]] if isinstance(raw, list) and len(raw) >= 3 else []
+        if len(values) != 3 or None in values or not valid_coordinates(values[0], values[1]):
+            error(t("Punto de aterrizaje {n} no válido: {raw}.", n=n, raw=raw))
+            continue
+        lat, lon, alt = values
+        plan.landing_points.append((lat, lon, alt))
+        if plan.home and distance_m(plan.home[:2], (lat, lon)) > LANDING_FAR_M:
+            warning(
+                t(
+                    "El punto de aterrizaje {n} está a más de {far:.0f} m de la casa: revisa que sea el sitio correcto.",
+                    n=n,
+                    far=LANDING_FAR_M,
+                )
+            )
 
 
 def _check_vehicle(plan, mission, error, warning):

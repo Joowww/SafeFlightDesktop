@@ -23,7 +23,7 @@ import flet_map as fm
 
 from safeflight.config.app_paths import user_config_dir
 from safeflight.config.connection_profiles import builtin_default, redact_url
-from safeflight.config.map_view import distance_m
+from safeflight.config.map_view import distance_m, valid_coordinates
 from safeflight.fleet import simulator
 from safeflight.fleet.fleet import Fleet, VehicleConfig
 from safeflight.i18n import t
@@ -727,6 +727,13 @@ class ScreenMixin:
                             ),
                             button(t("VOLAR TODOS"), self.fly_all, bgcolor=OK, color="#06210f"),
                             ft.TextButton(t("Volver todos (RTL)"), on_click=self.return_all),
+                            ft.TextButton(
+                                t("Puntos de aterrizaje"),
+                                on_click=self.toggle_landing,
+                                tooltip=t(
+                                    "Marca en el mapa dónde puede bajar un dron si se queda sin batería. Solo se muestran aquí: no se envían al dron."
+                                ),
+                            ),
                         ],
                     ),
                 ),
@@ -1718,6 +1725,7 @@ class ScreenMixin:
         self.render_cards()
         self.page.update()
         await self.show_plan_on_map(plans[0])
+        self.ask_landing()
 
     async def load_drone_plan(self, key):
         try:
@@ -1732,6 +1740,7 @@ class ScreenMixin:
         self.render_cards()
         self.page.update()
         await self.show_plan_on_map(plans[0])
+        self.ask_landing()
 
     async def show_plan_on_map(self, plan):
         view = mplan.fit_view(plan)
@@ -1789,6 +1798,84 @@ class ScreenMixin:
             if k in self.drone_plans
         )
         self.load_selected()
+
+    # -- landing points ------------------------------------------------------------------
+    def landing_points(self) -> list[tuple[float, float]]:
+        """Those of the loaded plans and those marked here, each once."""
+        plans = [getattr(self, "mission_plan", None), *getattr(self, "drone_plans", {}).values()]
+        found = [(p[0], p[1]) for plan in plans if plan for p in plan.landing_points]
+        unique: list[tuple[float, float]] = []
+        for point in [*found, *getattr(self, "added_landing", [])]:
+            if all(distance_m(point, other) > 1.0 for other in unique):
+                unique.append(point)
+        return unique
+
+    def nearest_landing_m(self, position) -> float | None:
+        points = self.landing_points()
+        if position is None or not points:
+            return None
+        return min(distance_m(position, point) for point in points)
+
+    def ask_landing(self):
+        """After loading plans without any landing point, offer to mark them on the map."""
+        if self.landing_points():
+            return
+
+        def mark(e):
+            self.page.pop_dialog()
+            self.toggle_landing(on=True)
+
+        self.page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(t("Este plan no tiene puntos de aterrizaje")),
+                content=ft.Text(
+                    t(
+                        "Sirven para saber dónde puede bajar un dron si se queda sin batería o tiene que aterrizar lejos de casa. ¿Quieres marcarlos ahora en el mapa?"
+                    ),
+                    size=13,
+                ),
+                actions=[
+                    ft.TextButton(t("Ahora no"), on_click=lambda e: self.page.pop_dialog()),
+                    ft.TextButton(t("Marcarlos en el mapa"), on_click=mark),
+                ],
+            )
+        )
+
+    def toggle_landing(self, e=None, on=None):
+        self.placing_landing = not getattr(self, "placing_landing", False) if on is None else on
+        if self.placing_landing:
+            self.show(
+                t(
+                    "Pulsa en el mapa donde pueda aterrizar un dron. Para terminar, vuelve a pulsar «Puntos de aterrizaje»."
+                )
+            )
+        else:
+            self.show(t("Puntos de aterrizaje: {n}", n=len(self.landing_points())))
+
+    def add_landing(self, lat, lon):
+        if not valid_coordinates(lat, lon):
+            return
+        self.added_landing = [*getattr(self, "added_landing", []), (lat, lon)]
+        self.show(t("Punto de aterrizaje H{n} añadido", n=len(self.landing_points())))
+
+    def landing_markers(self) -> list:
+        return [
+            fm.Marker(
+                coordinates=fm.MapLatitudeLongitude(lat, lon),
+                width=64,
+                height=26,
+                content=ft.Container(
+                    bgcolor="#D90E1116",
+                    border=ft.Border.all(1.5, TEXT),
+                    border_radius=999,
+                    padding=ft.Padding.symmetric(horizontal=7, vertical=2),
+                    tooltip=t("Punto de aterrizaje"),
+                    content=ft.Text(f"H{n}", size=12, weight=ft.FontWeight.BOLD, color=TEXT),
+                ),
+            )
+            for n, (lat, lon) in enumerate(self.landing_points(), start=1)
+        ]
 
     # -- refresh -------------------------------------------------------------------------
     def marker(self, index, key, data):
@@ -1889,6 +1976,11 @@ class ScreenMixin:
             row(t("Modo"), data["mode"] or "—"),
             row(t("Enlace"), *link),
             row(t("Distancia a casa"), number(data["home"], " m", 0)),
+            *(
+                [row(t("Aterrizaje más cercano"), number(nearest, " m", 0))]
+                if (nearest := self.nearest_landing_m(data.get("position"))) is not None
+                else []
+            ),
             row(t("Tiempo de vuelo"), clock(data.get("flight_time"))),
             row("GPS", "—" if data["sats"] is None else f"{data['sats']} sat"),
             row(t("Vel. vertical"), "—" if data["climb"] is None else f"{data['climb']:+.1f} m/s"),
