@@ -16,6 +16,7 @@ from safeflight.link.keyboard_controller import KeyboardController
 from safeflight.link.protocols import mavlink_constants
 from safeflight.mission import fence, flown_plans, mission_upload
 from safeflight.mission import mission_plan as mp
+from safeflight.mission.trajectory import Trajectory
 from safeflight.mission.trajectory_controller import TrajectoryController
 from safeflight.safety import command_guard as cg
 from safeflight.safety import physical_checks
@@ -56,6 +57,7 @@ class DroneManager:
         self.kb_controller = None
         self.trajectory_controller = None
         self.current_mode = self.MODE_IDLE
+        self.landing_target = None  # (lat, lon) of a landing point the drone is flying to
         self.selected_control_mode = self.CONTROL_TRAJECTORY
         self.home_location = None
         self.guard = cg.CommandGuard()
@@ -690,6 +692,43 @@ class DroneManager:
             self.current_mode = self.MODE_IDLE
         return ok
 
+    def return_speed(self):
+        """The speed of the autopilot's own RTL in m/s, or the last one requested when unknown."""
+        parameters = self.parameter_snapshot()
+        try:
+            speed = fc.converted(parameters, "RTL_SPEED_MS", "RTL_SPEED") or fc.converted(
+                parameters, "WP_SPD", "WPNAV_SPEED"
+            )
+        except ValueError:
+            speed = None
+        return speed if speed and math.isfinite(speed) and speed > 0 else self.requested_speed_mps
+
+    def land_at(self, lat, lon, alt, speed):
+        """Fly to a landing point in GUIDED and land there: tick() sends LAND on arrival.
+
+        This is not the autopilot's RTL, which always goes home. If the session stops being
+        authorised on the way, the route stops as any other does and only LAND/RTL remain."""
+        if self.guard.state != cg.AUTHORIZED:
+            return self._fail(t("Vuelo al punto de aterrizaje bloqueado: sesión no autorizada"))
+        vehicle = self.link.vehicle if self.link else None
+        if vehicle is None or not self.trajectory_controller:
+            return self._fail(t("Sin vehículo"))
+        if (vehicle.mode is None or vehicle.mode.name != "GUIDED") and not self.set_vehicle_mode(
+            "GUIDED"
+        ):
+            return False
+        route = Trajectory(t("Punto de aterrizaje"))
+        route.add_point(lat, lon, alt)
+        previous = self.trajectory_controller.speed
+        self.trajectory_controller.speed = speed
+        try:
+            ok = self.set_mode_trajectory(route)
+        finally:
+            self.trajectory_controller.speed = previous
+        if ok:
+            self.landing_target = (lat, lon)
+        return ok
+
     # ------------------------------------------------------------ controllers
     def select_control_mode(self, control_mode):
         if control_mode not in (self.CONTROL_KEYBOARD, self.CONTROL_TRAJECTORY):
@@ -798,6 +837,7 @@ class DroneManager:
         """Bucle principal de lógica de control."""
         self.guard.tick()
         if self.guard.state != cg.AUTHORIZED:
+            self.landing_target = None
             if self.current_mode in (self.MODE_MANUAL_KEYBOARD, self.MODE_FOLLOW_TRAJECTORY):
                 self._stop_controllers_silently()
                 self.current_mode = self.MODE_IDLE
@@ -811,8 +851,11 @@ class DroneManager:
                 if getattr(self.trajectory_controller, "finished", False):
                     print("Trayectoria finalizada. Quedando en GUIDED_STATIONARY.")
                     self.current_mode = self.MODE_GUIDED_STATIONARY
+                    if self.landing_target is not None:
+                        self.land()
 
     def stop_active_controller(self):
+        self.landing_target = None
         if self.kb_controller:
             self.kb_controller.stop()
         if self.trajectory_controller:

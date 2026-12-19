@@ -3,14 +3,18 @@
 from types import SimpleNamespace
 
 from safeflight.link.battery import (
+    HERE,
+    HOME,
     LAND,
     NORMAL,
+    POINT,
     RETURN,
     WARNING,
     ChargeEstimate,
     ReturnLadder,
     TimeLeft,
     cell_count,
+    choose_return,
     rest_percent,
     return_seconds,
     seconds_left,
@@ -140,14 +144,20 @@ def test_without_the_way_home_it_only_warns_and_lands():
     assert ReturnLadder().update(True, None, 60) is None
 
 
-def ladder_ui(real):
+def ladder_ui(real, landing=()):
     ui = object.__new__(FleetApp)
-    ui.ladders, sent, shown = {}, [], []
-    ui.fleet = SimpleNamespace(log=lambda *a: None)
+    ui.ladders, ui.last_data, sent, shown = {}, {}, [], []
+    manager = SimpleNamespace(landing_target=None, parameter_snapshot=lambda: dict(SPEEDS))
+    session = SimpleNamespace(config=SimpleNamespace(real=real, name="Dron 1"), manager=manager)
+    ui.fleet = SimpleNamespace(
+        log=lambda *a: None, vehicles={"drone_01": session}, active_id="drone_01"
+    )
     ui.alt_panel = SimpleNamespace(visible=False)
-    ui.dispatch = lambda kind, key: sent.append((kind, key))
+    ui.dispatch = lambda kind, key, point=None: sent.append(
+        (kind, key) + ((point,) if point else ())
+    )
     ui.show = shown.append
-    session = SimpleNamespace(config=SimpleNamespace(real=real))
+    ui.landing_points = lambda: list(landing)
     return ui, session, sent, shown
 
 
@@ -173,3 +183,92 @@ def test_a_drone_already_coming_back_is_left_alone():
         "Dron 1",
     )
     assert sent == []
+
+
+HERE_ = (41.2750, 1.9870)
+NEAR = (41.2752, 1.9870)  # about 22 m north
+FAR = (41.2840, 1.9870)  # about 1 km north
+
+
+def flying(**extra):
+    return {"armed": True, "mode": "AUTO", "position": HERE_, "alt": 10.0} | extra
+
+
+def test_a_landing_flight_takes_the_height_and_speed_it_is_given():
+    # Already at 10 m, 100 m at no more than 2 m/s, 10 m down at 0.5 m/s.
+    assert return_seconds(SPEEDS, 100, 10, fly_alt_m=10, max_speed=2) == 50 + 20
+
+
+def test_the_return_goes_home_while_the_battery_reaches_it():
+    points = [("H1", NEAR, 30)]
+    assert choose_return(200, 60, points).kind == HOME
+    assert choose_return(None, 60, points).kind == HOME  # battery unknown: the autopilot's RTL
+    assert choose_return(200, None, points).kind == HOME  # way home unknown: the same
+    choice = choose_return(70, 60, points)
+    assert (choice.kind, choice.name) == (POINT, "H1")
+    assert choose_return(40, 60, points).kind == HERE  # 30 s + 20 s margin do not fit in 40 s
+
+
+def test_the_quickest_landing_point_in_reach_is_chosen():
+    points = [("H1", FAR, 300), ("H2", NEAR, 30), ("H3", NEAR, 25)]
+    assert choose_return(60, 500, points).name == "H3"
+    assert choose_return(60, 500, [("H1", NEAR, None)]).kind == HERE  # its time is unknown
+
+
+def test_nearly_out_of_battery_it_never_heads_home():
+    points = [("H1", NEAR, 30)]
+    assert choose_return(55, 10, points, home=False).name == "H1"
+    assert choose_return(None, 10, points, home=False).kind == HERE
+
+
+def test_rtl_goes_to_a_landing_point_only_when_home_is_out_of_reach():
+    ui, _, sent, shown = ladder_ui(False, [NEAR])
+    ui.last_data["drone_01"] = flying(time_left=300, needed=60)
+    ui.smart_return("drone_01")
+    assert sent == [("RTL", "drone_01")]
+    ui.last_data["drone_01"] = flying(time_left=70, needed=200)
+    ui.smart_return("drone_01")
+    assert sent[-1][:2] == ("LANDAT", "drone_01") and sent[-1][2][:2] == NEAR
+    assert "va a H1" in shown[-1]
+    ui.last_data["drone_01"] = flying(time_left=10, needed=200)
+    ui.smart_return("drone_01")
+    assert sent[-1] == ("LAND", "drone_01")
+
+
+def test_the_last_battery_step_heads_for_a_landing_point_in_reach():
+    ui, session, sent, _ = ladder_ui(False, [NEAR])
+    ui.ladders["drone_01"] = ReturnLadder()
+    ui.ladders["drone_01"].stage = RETURN
+    ui.watch_battery("drone_01", session, flying(mode="RTL", time_left=55, needed=200), "Dron 1")
+    assert sent[-1][:2] == ("LANDAT", "drone_01")
+
+
+def test_the_landing_flight_climbs_to_the_rtl_height_within_the_ceiling():
+    ui, session, _, _ = ladder_ui(False, [NEAR])
+    ((name, point, seconds),) = ui.landing_options(session, flying(alt=4.0))
+    assert name == "H1" and point[2] == 10.0  # RTL_ALT 15 m, capped at the 10 m ceiling
+    assert seconds is not None
+    assert ui.landing_options(session, {"position": None, "alt": 4.0}) == []
+
+
+def test_the_selector_goes_back_home_after_each_use():
+    ui, _, sent, _ = ladder_ui(False, [NEAR])
+    asked = []
+    ui.ask_return_to = lambda key, target: asked.append(target)
+    ui.return_choice = SimpleNamespace(value="H1")
+    ui.return_pressed()
+    assert asked == ["H1"] and ui.return_choice.value == HOME
+    ui.last_data["drone_01"] = flying(time_left=300, needed=60)
+    ui.return_pressed()
+    assert sent == [("RTL", "drone_01")]
+
+
+def test_the_last_battery_step_lets_a_drone_that_reaches_home_carry_on():
+    ui, session, sent, shown = ladder_ui(False, [NEAR])
+    ui.ladders["drone_01"] = ReturnLadder()
+    ui.ladders["drone_01"].stage = RETURN
+    ui.watch_battery("drone_01", session, flying(mode="RTL", time_left=55, needed=20), "Dron 1")
+    assert sent == [] and "vuelve a casa" in shown[-1]
+    ui.ladders["drone_01"].stage = RETURN
+    ui.watch_battery("drone_01", session, flying(mode="RTL", time_left=55, needed=None), "Dron 1")
+    assert sent[-1][:2] == ("LANDAT", "drone_01")  # way home unknown: only the point is checked

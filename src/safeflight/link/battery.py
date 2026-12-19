@@ -6,6 +6,7 @@ LiPo and a typical discharge curve.
 """
 
 import math
+from dataclasses import dataclass
 from itertools import pairwise
 
 from safeflight.link.flight_conditions import converted, finite
@@ -120,9 +121,10 @@ class TimeLeft:
         return seconds_left(percent, capacity_mah, self.current)
 
 
-def return_seconds(parameters, distance_m, alt_m):
+def return_seconds(parameters, distance_m, alt_m, fly_alt_m=None, max_speed=None):
     """Time an RTL takes from here: up to the RTL height, home, and down at landing speed.
-    None when a distance or one of the autopilot's speeds is unknown."""
+    With fly_alt_m it is a flight to a landing point at that height instead, at no more than
+    max_speed. None when a distance or one of the autopilot's speeds is unknown."""
     try:
         rtl_alt = converted(parameters, "RTL_ALT_M", "RTL_ALT")
         cruise = converted(parameters, "RTL_SPEED_MS", "RTL_SPEED") or converted(
@@ -132,6 +134,10 @@ def return_seconds(parameters, distance_m, alt_m):
         down = converted(parameters, "LAND_SPD_MS", "LAND_SPEED")
     except ValueError:
         return None
+    if fly_alt_m is not None:
+        rtl_alt = fly_alt_m
+    if cruise is not None and max_speed is not None:
+        cruise = min(cruise, max_speed)
     values = (distance_m, alt_m, rtl_alt, cruise, up, down)
     if not all(finite(v) for v in values) or min(cruise, up, down) <= 0:
         return None
@@ -176,3 +182,35 @@ class ReturnLadder:
             return None
         self.stage = stage
         return stage
+
+
+HOME, POINT, HERE = "HOME", "POINT", "HERE"
+
+
+@dataclass(frozen=True)
+class ReturnChoice:
+    kind: str  # HOME, POINT or HERE
+    name: str | None = None
+    point: tuple | None = None
+    seconds: float | None = None
+
+
+def fits(time_left, seconds):
+    """The flight there and its landing end before the reserve, with RETURN_MARGIN_S to spare."""
+    return finite(time_left) and finite(seconds) and seconds + RETURN_MARGIN_S <= time_left
+
+
+def choose_return(time_left, home_s, points, home=True):
+    """Where a return should go: home while the battery reaches it, else the quickest landing point
+    it reaches, else land here. points: [(name, point, seconds)].
+
+    Home also when the battery time or the way home is unknown: then nothing says home is out of
+    reach, and the autopilot's own RTL is the best known flight. With home=False (the battery is
+    nearly out) home is left out and an unknown battery time means landing here."""
+    if home and (not finite(time_left) or not finite(home_s) or fits(time_left, home_s)):
+        return ReturnChoice(HOME, seconds=home_s)
+    reachable = [p for p in points if fits(time_left, p[2])]
+    if reachable:
+        name, point, seconds = min(reachable, key=lambda p: p[2])
+        return ReturnChoice(POINT, name, point, seconds)
+    return ReturnChoice(HERE)

@@ -39,6 +39,7 @@ from safeflight.ui.screen import (
     ACCENT,
     COLORS,
     GLASS,
+    LANDING_MAX_SPEED_MPS,
     MAX_VEHICLES,
     ScreenMixin,
     telemetry,
@@ -822,14 +823,14 @@ class FleetApp(ScreenMixin):
         )
         refresh()
 
-    def dispatch(self, kind, key=None):
+    def dispatch(self, kind, key=None, point=None):
         s = (
             self.fleet.vehicles[key] if key else self.selected()
         )  # Capture synchronously, before scheduling a worker.
-        if s.config.vehicle_id in self.pending and kind not in ("LAND", "RTL"):
+        if s.config.vehicle_id in self.pending and kind not in ("LAND", "RTL", "LANDAT"):
             self.show(s.config.vehicle_id + t(" · espera la confirmación de la orden pendiente"))
             return
-        if kind in ("LAND", "RTL"):
+        if kind in ("LAND", "RTL", "LANDAT"):
             s.stop_event.set()
         elif kind in ("TAKEOFF", "MISSION"):
             s.stop_event.clear()
@@ -841,10 +842,10 @@ class FleetApp(ScreenMixin):
         self.pending[s.config.vehicle_id] = kind
         self.fleet.log(s.config.vehicle_id, "PENDING", dict(command=kind, altitude=altitude))
         self.page.run_task(
-            self.command, kind, s.config.vehicle_id, s.connection_id, altitude, s.trajectory
+            self.command, kind, s.config.vehicle_id, s.connection_id, altitude, s.trajectory, point
         )
 
-    async def command(self, kind, key, token, altitude, trajectory):
+    async def command(self, kind, key, token, altitude, trajectory, point=None):
         s = self.fleet.vehicles[key]
         manager = s.manager
         try:
@@ -876,6 +877,16 @@ class FleetApp(ScreenMixin):
                         return manager.land()
                     if kind == "RTL":
                         return manager.return_to_launch()
+                    if kind == "LANDAT":
+                        # Flying to the point needs an authorised session; if it cannot go
+                        # there it comes down where it is, never somewhere unchecked.
+                        speed = min(LANDING_MAX_SPEED_MPS, manager.return_speed())
+                        if manager.land_at(*point, speed):
+                            return True
+                        reason = manager.last_error
+                        manager.land()
+                        manager.last_error = reason + t(" · aterriza donde está")
+                        return False
                     if kind == "GUIDED":
                         return manager.set_vehicle_mode("GUIDED")
                     if kind == "ARM" and manager.guard.request(cg.ARM):
@@ -889,7 +900,7 @@ class FleetApp(ScreenMixin):
             self.show(
                 key
                 + " · "
-                + kind
+                + (t("aterrizaje en el punto") if kind == "LANDAT" else kind)
                 + (t(" confirmado / enviado") if ok else " rechazado: " + manager.last_error)
             )
             return bool(ok)

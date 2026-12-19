@@ -90,6 +90,7 @@ def test_no_control_command_leaves_the_application_in_monitor_mode():
         assert manager.arm_and_takeoff_safe(3.0) is False
         assert manager.land() is False
         assert manager.return_to_launch() is False
+        assert manager.land_at(41.0, 2.0, 5.0, 2.0) is False
         assert manager.set_mode_infantil() is False
         traj = Trajectory("t")
         traj.points = []

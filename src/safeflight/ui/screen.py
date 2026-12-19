@@ -30,14 +30,18 @@ from safeflight.i18n import t
 from safeflight.link import flight_conditions as fc
 from safeflight.link.battery import (
     DISAGREEMENT,
+    HOME,
     LAND,
     NORMAL,
+    POINT,
     RETURN,
     WARNING,
     ChargeEstimate,
     ReturnLadder,
     TimeLeft,
     cell_count,
+    choose_return,
+    fits,
     return_point,
     return_seconds,
 )
@@ -59,6 +63,7 @@ MAX_VEHICLES = 6
 READY_TIMEOUT_S = 90  # a simulator just started needs GPS and EKF before it can arm
 MAX_FROM_HOME_M = 50  # between a simulated drone and its plan's take-off place
 ALT_SAMPLES = 120  # one per second: the last two minutes
+LANDING_MAX_SPEED_MPS = 5.0  # the command guard refuses faster speed requests
 
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
 PAD, HEADER, GAP = 20, 52, 14
@@ -464,7 +469,17 @@ class ScreenMixin:
             icon=ft.Icons.ARROW_UPWARD,
             width=150,
         )
-        self.rtl_button = button("RTL", lambda e: self.dispatch("RTL"), icon=ft.Icons.HOME)
+        self.rtl_button = button("RTL", self.return_pressed, icon=ft.Icons.HOME)
+        self.return_choice = ft.Dropdown(
+            value=HOME,
+            dense=True,
+            width=170,
+            options=[ft.DropdownOption(key=HOME, text=t("Destino: Casa"))],
+            tooltip=t(
+                "A dónde va el RTL. Casa: vuelve a casa si la batería llega; si no, al punto de aterrizaje más cercano que alcance, o aterriza donde está."
+            ),
+            visible=False,
+        )
         self.mission_button = button(
             t("MISIÓN"), lambda e: self.dispatch("PATH"), icon=ft.Icons.PLAY_ARROW
         )
@@ -485,6 +500,7 @@ class ScreenMixin:
                     self.follow_button,
                     self.flight_button,
                     self.rtl_button,
+                    self.return_choice,
                     self.mission_button,
                     button(
                         t("FLOTA"),
@@ -523,6 +539,7 @@ class ScreenMixin:
         self.charges: dict[str, ChargeEstimate] = {}
         self.times_left: dict[str, TimeLeft] = {}
         self.ladders: dict[str, ReturnLadder] = {}
+        self.last_data: dict[str, dict] = {}
         self.alt_history: dict[str, deque] = {}
         self.time_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
@@ -1683,7 +1700,7 @@ class ScreenMixin:
         """RTL for every simulated drone in the air."""
         flying = [k for k in self.simulated() if telemetry(self.fleet.vehicles[k])["armed"] is True]
         for key in flying:
-            self.dispatch("RTL", key)
+            self.smart_return(key)
         if not flying:
             self.show(t("Ningún simulado en vuelo"))
 
@@ -1869,6 +1886,145 @@ class ScreenMixin:
             return
         self.added_landing = [*getattr(self, "added_landing", []), (lat, lon)]
         self.show(t("Punto de aterrizaje H{n} añadido", n=len(self.landing_points())))
+
+    def landing_options(self, session, data) -> list[tuple[str, tuple, float | None]]:
+        """(name, (lat, lon, alt), seconds) for every landing point, from where the drone is now.
+        It flies there at its height, or climbs first to the RTL height (at most the take-off
+        ceiling), and never faster than the command guard allows."""
+        position, alt = data.get("position"), data.get("alt")
+        if position is None or alt is None:
+            return []
+        parameters = session.manager.parameter_snapshot()
+        try:
+            rtl = fc.converted(parameters, "RTL_ALT_M", "RTL_ALT")
+        except ValueError:
+            rtl = None
+        ceiling = cg.MAX_TAKEOFF_ALT_M if rtl is None else min(rtl, cg.MAX_TAKEOFF_ALT_M)
+        fly = max(alt, ceiling)
+        return [
+            (
+                f"H{n}",
+                (lat, lon, fly),
+                return_seconds(
+                    parameters,
+                    distance_m(position, (lat, lon)),
+                    alt,
+                    fly,
+                    LANDING_MAX_SPEED_MPS,
+                ),
+            )
+            for n, (lat, lon) in enumerate(self.landing_points(), start=1)
+        ]
+
+    def render_return_choice(self, flying):
+        names = [HOME] + [f"H{n}" for n in range(1, len(self.landing_points()) + 1)]
+        if [o.key for o in self.return_choice.options] != names:
+            self.return_choice.options = [
+                ft.DropdownOption(key=HOME, text=t("Destino: Casa")),
+                *(ft.DropdownOption(key=n, text=t("Destino: {name}", name=n)) for n in names[1:]),
+            ]
+            if self.return_choice.value not in names:
+                self.return_choice.value = HOME
+        self.return_choice.visible = flying and len(names) > 1
+
+    def return_pressed(self, e=None):
+        """RTL: home, or where the selector says. The selector goes back to home after each use."""
+        key = self.fleet.active_id
+        if key is None:
+            return
+        target = self.return_choice.value or HOME
+        self.return_choice.value = HOME
+        if target == HOME:
+            self.smart_return(key)
+        else:
+            self.ask_return_to(key, target)
+
+    def smart_return(self, key, data=None, name=None, home=True):
+        """Home while the battery reaches it, else the quickest landing point in reach, else
+        land here. With home=False home is left out (its way back is unknown)."""
+        session = self.fleet.vehicles[key]
+        data = data or self.last_data.get(key) or {}
+        name = name or session.config.name or key
+        options = self.landing_options(session, data) if data else []
+        needed, time_left = data.get("needed"), data.get("time_left")
+        choice = choose_return(time_left, needed, options, home=home)
+        self.fleet.log(
+            key,
+            "RETURN",
+            dict(choice=choice.kind, point=choice.name, time_left=time_left, needed=needed),
+        )
+        if choice.kind == HOME:
+            if data.get("mode") != "RTL":
+                self.dispatch("RTL", key)
+            self.show(t("{name}: vuelve a casa (RTL)", name=name))
+        elif choice.kind == POINT:
+            self.dispatch("LANDAT", key, point=choice.point)
+            self.show(
+                t(
+                    "{name}: la batería no llega a casa; va a {point} y aterriza allí",
+                    name=name,
+                    point=choice.name,
+                )
+            )
+        else:
+            self.dispatch("LAND", key)
+            self.show(
+                t(
+                    "{name}: la batería no llega a casa ni a ningún punto de aterrizaje; aterriza donde está (LAND)",
+                    name=name,
+                )
+            )
+
+    def ask_return_to(self, key, target):
+        """The operator chose a landing point: say how far it is and whether the battery reaches it."""
+        session = self.fleet.vehicles[key]
+        data = self.last_data.get(key) or {}
+        option = next((o for o in self.landing_options(session, data) if o[0] == target), None)
+        if option is None:
+            self.show(t("No se sabe dónde está el dron: no se puede ir a {point}", point=target))
+            return
+        _, point, seconds = option
+        far = distance_m(data["position"], point[:2])
+        time_left = data.get("time_left")
+        if time_left is None or seconds is None:
+            battery = t("No se sabe si la batería llega.")
+        elif fits(time_left, seconds):
+            battery = t("La batería llega.")
+        else:
+            battery = t("Con la batería que queda puede no llegar.")
+        when = "—" if seconds is None else f"{seconds:.0f} s"
+
+        def go(e):
+            self.page.pop_dialog()
+            self.fleet.log(key, "RETURN", dict(choice=POINT, point=target, chosen=True))
+            self.dispatch("LANDAT", key, point=point)
+            self.show(
+                t(
+                    "{name}: va a {point} y aterriza allí",
+                    name=session.config.name or key,
+                    point=target,
+                )
+            )
+
+        self.page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(t("¿Volver a {point} en vez de a casa?", point=target)),
+                content=ft.Text(
+                    t(
+                        "{far:.0f} m, unos {when} hasta aterrizar. {battery}",
+                        far=far,
+                        when=when,
+                        battery=battery,
+                    ),
+                    size=13,
+                ),
+                actions=[
+                    ft.TextButton(t("Cancelar"), on_click=lambda e: self.page.pop_dialog()),
+                    ft.TextButton(t("Ir a {point}", point=target), on_click=go),
+                ],
+            )
+        )
 
     def landing_markers(self) -> list:
         return [
@@ -2207,12 +2363,24 @@ class ScreenMixin:
             self.show(t("{name}: batería justa, aterriza donde está (LAND)", name=name))
         elif stage == RETURN:
             if data["mode"] not in ("RTL", "LAND"):
-                self.dispatch("RTL", key)
-            self.show(t("{name}: batería justa para volver, vuelve solo (RTL)", name=name))
-        elif stage == LAND:
+                self.smart_return(key, data, name)
+            else:
+                self.show(t("{name}: batería justa para volver, vuelve solo (RTL)", name=name))
+        elif stage == LAND and session.config.real:
             if data["mode"] != "LAND":
                 self.dispatch("LAND", key)
             self.show(t("{name}: batería casi agotada, aterriza donde está (LAND)", name=name))
+        elif stage == LAND:
+            if data["mode"] == "LAND":
+                self.show(t("{name}: batería casi agotada, aterriza donde está (LAND)", name=name))
+            elif session.manager.landing_target is not None:
+                self.show(
+                    t("{name}: batería casi agotada, sigue hacia el punto de aterrizaje", name=name)
+                )
+            else:
+                # Home or a landing point still in reach is better than coming down anywhere;
+                # without the way home only a landing point can be checked.
+                self.smart_return(key, data, name, home=fc.finite(data.get("needed")))
         self.alt_panel.visible = True
 
     def battery_watch_key(self, keys):
@@ -2373,6 +2541,7 @@ class ScreenMixin:
             data = self.with_flight_time(key, self.with_charge(key, session, telemetry(session)))
             altitudes[key] = data["alt"] if data["fresh"] else None
             times[key] = (data["time_left"], data["needed"])
+            self.last_data[key] = data
             self.watch_battery(key, session, data, t("Dron {i}", i=index + 1))
             connected += bool(data["fresh"])
             video = session.config.video_source
@@ -2496,4 +2665,5 @@ class ScreenMixin:
             style.color = "#2a1700" if flying else "#06210f"
         self.flight_button.disabled = key in self.pending and not flying
         self.rtl_button.visible = flying
+        self.render_return_choice(flying)
         self.mission_button.visible = flying and bool(session.trajectory.points)
