@@ -219,11 +219,30 @@ def test_a_wrong_landing_point_rejects_the_plan(point):
     assert "aterrizaje 1" in messages(plan, mp.ERROR) and not plan.landing_points
 
 
-def test_a_landing_point_far_from_home_is_a_warning():
+def test_a_landing_point_too_far_from_the_route_rejects_the_plan():
     doc = copter_plan()
-    doc["rallyPoints"]["points"] = [[41.30, 1.987, 10]]
+    doc["rallyPoints"]["points"] = [[41.2755, 1.9875, 10], [41.30, 1.987, 10]]
     plan = parse(doc)
-    assert not plan.errors and "más de 2000 m" in messages(plan, mp.WARNING)
+    assert "Punto de aterrizaje 2: está a 2.8 km de la ruta; el máximo es 1 km." in messages(
+        plan, mp.ERROR
+    )
+    assert plan.rejection_kind == mp.SAFETY
+    assert plan.landing_points == [(41.2755, 1.9875, 10.0)]
+
+
+def test_the_landing_limit_is_one_constant(monkeypatch):
+    doc = copter_plan()
+    doc["rallyPoints"]["points"] = [[41.2755, 1.9875, 10]]
+    assert not parse(doc).errors
+    monkeypatch.setattr(mp, "LANDING_MAX_FROM_ROUTE_M", 5.0)
+    assert "el máximo es 5 m" in messages(parse(doc), mp.ERROR)
+
+
+def test_the_route_distance_counts_from_the_middle_of_a_leg():
+    route = [(41.0, 2.0), (41.0, 2.01)]
+    assert mp.route_distance_m((41.0, 2.005), route) < 0.01
+    assert mp.route_distance_m((41.001, 2.005), route) == pytest.approx(111.2, abs=0.5)
+    assert mp.route_distance_m((41.0, 2.0), []) is None
 
 
 def test_parsing_does_not_modify_input():

@@ -605,6 +605,17 @@ def test_landing_points_come_from_the_plans_and_from_the_map_without_repeats(tmp
     assert len(ui.landing_markers()) == 2
 
 
+def test_a_landing_point_far_from_every_route_is_not_added(tmp_path):
+    ui = fleet_ui(tmp_path)
+    shown = []
+    ui.show = shown.append
+    ui.assign_plans([copter_plan(), copter_plan()])
+    ui.add_landing(41.30, 1.987)
+    assert ui.landing_points() == [] and "no añadido" in shown[-1] and "máximo es 1 km" in shown[-1]
+    ui.add_landing(41.2755, 1.9875)
+    assert ui.landing_points() == [(41.2755, 1.9875)]
+
+
 def test_loading_a_plan_without_landing_points_asks_for_them(tmp_path):
     from types import SimpleNamespace
 

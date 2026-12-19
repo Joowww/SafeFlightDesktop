@@ -332,7 +332,55 @@ def parse_plan_bytes(data: bytes, source_name: str = "") -> MissionPlan:
     return plan
 
 
-LANDING_FAR_M = 2000.0  # a landing point farther than this from home is probably a typo
+LANDING_MAX_FROM_ROUTE_M = 1000.0  # how far a landing point may be from the route
+
+
+def _meters(value: float) -> str:
+    return f"{round(value / 1000, 1):g} km" if value >= 1000 else f"{value:.0f} m"
+
+
+def route_distance_m(point, route) -> float | None:
+    """Horizontal distance from point to the nearest stretch of route [(lat, lon), ...]; None without a route."""
+    if not route:
+        return None
+    lat0 = math.radians(point[0])
+
+    def local(p):
+        return (
+            math.radians(p[1] - point[1]) * math.cos(lat0) * 6371000.0,
+            math.radians(p[0] - point[0]) * 6371000.0,
+        )
+
+    pts = [local(p) for p in route]
+    legs = list(itertools.pairwise(pts)) or [(pts[0], pts[0])]
+
+    def to_leg(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length2 = dx * dx + dy * dy
+        k = 0.0 if length2 == 0 else max(0.0, min(1.0, -(a[0] * dx + a[1] * dy) / length2))
+        return math.hypot(a[0] + k * dx, a[1] + k * dy)
+
+    return min(to_leg(a, b) for a, b in legs)
+
+
+def landing_too_far(point, routes) -> str | None:
+    """Why a landing point is too far from every route, or None when it is close enough (or there is none)."""
+    far = min(
+        (d for d in (route_distance_m(point, r) for r in routes) if d is not None), default=None
+    )
+    if far is None or far <= LANDING_MAX_FROM_ROUTE_M:
+        return None
+    return t(
+        "está a {far} de la ruta; el máximo es {limit}",
+        far=_meters(far),
+        limit=_meters(LANDING_MAX_FROM_ROUTE_M),
+    )
+
+
+def plan_route(plan) -> list[tuple[float, float]]:
+    """Home and the waypoints, in order, as (lat, lon)."""
+    home = [plan.home[:2]] if plan.home else []
+    return home + [i.position for i in plan.waypoints]
 
 
 def _parse_landing_points(plan, doc, error, warning):
@@ -343,21 +391,18 @@ def _parse_landing_points(plan, doc, error, warning):
     if not isinstance(points, list):
         error(t("Los puntos de aterrizaje (rallyPoints) no son una lista."))
         return
+    routes = [plan_route(plan)]
     for n, raw in enumerate(points, start=1):
         values = [_num(v) for v in raw[:3]] if isinstance(raw, list) and len(raw) >= 3 else []
         if len(values) != 3 or None in values or not valid_coordinates(values[0], values[1]):
             error(t("Punto de aterrizaje {n} no válido: {raw}.", n=n, raw=raw))
             continue
         lat, lon, alt = values
+        reason = landing_too_far((lat, lon), routes)
+        if reason:
+            error(t("Punto de aterrizaje {n}: {reason}.", n=n, reason=reason), category=SAFETY)
+            continue
         plan.landing_points.append((lat, lon, alt))
-        if plan.home and distance_m(plan.home[:2], (lat, lon)) > LANDING_FAR_M:
-            warning(
-                t(
-                    "El punto de aterrizaje {n} está a más de {far:.0f} m de la casa: revisa que sea el sitio correcto.",
-                    n=n,
-                    far=LANDING_FAR_M,
-                )
-            )
 
 
 def _check_vehicle(plan, mission, error, warning):

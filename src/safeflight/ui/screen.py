@@ -1853,8 +1853,19 @@ class ScreenMixin:
         else:
             self.show(t("Puntos de aterrizaje: {n}", n=len(self.landing_points())))
 
+    def landing_routes(self) -> list[list[tuple[float, float]]]:
+        """Every route the drones will fly: the loaded plans and the routes on the map."""
+        plans = [getattr(self, "mission_plan", None), *getattr(self, "drone_plans", {}).values()]
+        routes = [mplan.plan_route(plan) for plan in plans if plan]
+        routes += [[(p.x, p.y) for p in s.trajectory.points] for s in self.fleet.vehicles.values()]
+        return [r for r in routes if r]
+
     def add_landing(self, lat, lon):
         if not valid_coordinates(lat, lon):
+            return
+        reason = mplan.landing_too_far((lat, lon), self.landing_routes())
+        if reason:
+            self.show(t("Punto de aterrizaje no añadido: {reason}.", reason=reason))
             return
         self.added_landing = [*getattr(self, "added_landing", []), (lat, lon)]
         self.show(t("Punto de aterrizaje H{n} añadido", n=len(self.landing_points())))
