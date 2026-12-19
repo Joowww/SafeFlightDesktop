@@ -827,10 +827,16 @@ class FleetApp(ScreenMixin):
         s = (
             self.fleet.vehicles[key] if key else self.selected()
         )  # Capture synchronously, before scheduling a worker.
-        if s.config.vehicle_id in self.pending and kind not in ("LAND", "RTL", "LANDAT"):
+        if s.config.vehicle_id in self.pending and kind not in (
+            "LAND",
+            "RTL",
+            "LANDAT",
+            "HOLD",
+            "RESUME",
+        ):
             self.show(s.config.vehicle_id + t(" · espera la confirmación de la orden pendiente"))
             return
-        if kind in ("LAND", "RTL", "LANDAT"):
+        if kind in ("LAND", "RTL", "LANDAT", "HOLD"):
             s.stop_event.set()
         elif kind in ("TAKEOFF", "MISSION"):
             s.stop_event.clear()
@@ -877,6 +883,10 @@ class FleetApp(ScreenMixin):
                         return manager.land()
                     if kind == "RTL":
                         return manager.return_to_launch()
+                    if kind == "HOLD":
+                        return manager.hold()
+                    if kind == "RESUME":
+                        return manager.resume()
                     if kind == "LANDAT":
                         # Flying to the point needs an authorised session; if it cannot go
                         # there it comes down where it is, never somewhere unchecked.
@@ -897,10 +907,16 @@ class FleetApp(ScreenMixin):
                     return False
 
             ok = await asyncio.to_thread(execute)
+            if ok and kind in ("HOLD", "RESUME"):
+                return True  # the separation message already says what happened
             self.show(
                 key
                 + " · "
-                + (t("aterrizaje en el punto") if kind == "LANDAT" else kind)
+                + {
+                    "LANDAT": t("aterrizaje en el punto"),
+                    "HOLD": t("espera en el sitio"),
+                    "RESUME": t("sigue"),
+                }.get(kind, kind)
                 + (t(" confirmado / enviado") if ok else " rechazado: " + manager.last_error)
             )
             return bool(ok)

@@ -58,6 +58,7 @@ class DroneManager:
         self.trajectory_controller = None
         self.current_mode = self.MODE_IDLE
         self.landing_target = None  # (lat, lon) of a landing point the drone is flying to
+        self.held = None  # what a drone stopped to let another by was doing: AUTO, PATH or GUIDED
         self.selected_control_mode = self.CONTROL_TRAJECTORY
         self.home_location = None
         self.guard = cg.CommandGuard()
@@ -703,6 +704,60 @@ class DroneManager:
             speed = None
         return speed if speed and math.isfinite(speed) and speed > 0 else self.requested_speed_mps
 
+    def hold(self):
+        """Stop where it is to let another drone go by; resume() carries on with what it was doing.
+
+        A mission (AUTO) waits in GUIDED and goes back to AUTO, where ArduCopter carries on from the
+        same item; a route drawn here waits at its current point."""
+        if self.guard.state != cg.AUTHORIZED:
+            return self._fail(t("No se puede detener: sesión no autorizada"))
+        vehicle = self.link.vehicle if self.link else None
+        if vehicle is None or vehicle.mode is None or not self.trajectory_controller:
+            return self._fail(t("Sin vehículo"))
+        mode = vehicle.mode.name
+        if mode == "AUTO":
+            was = "AUTO"
+            if not self.set_vehicle_mode("GUIDED"):
+                return False
+        elif mode == "GUIDED":
+            was = "PATH" if self.current_mode == self.MODE_FOLLOW_TRAJECTORY else "GUIDED"
+            if self.kb_controller:
+                self.kb_controller.stop()
+            self.trajectory_controller.is_active = False
+        else:
+            return self._fail(t("Modo {mode}: SafeFlight no lo detiene", mode=mode))
+        self.current_mode = self.MODE_GUIDED_STATIONARY
+        if not self.trajectory_controller.hold_current_position():
+            return self._fail(t("No se pudo pedir que se quede en el sitio"))
+        self.held = was
+        return True
+
+    def resume(self):
+        """Carry on after hold(); nothing to do if the operator gave another order meanwhile."""
+        was, self.held = self.held, None
+        vehicle = self.link.vehicle if self.link else None
+        if was is None or vehicle is None or vehicle.mode is None or vehicle.mode.name != "GUIDED":
+            return True
+        if self.guard.state != cg.AUTHORIZED:
+            return self._fail(t("No se puede seguir: sesión no autorizada"))
+        if was == "AUTO":
+            decision = self.guard.request(cg.AUTO)
+            if not decision:
+                return self._fail(decision.reason)
+            vehicle.mode = VehicleMode("AUTO")
+            if not self._wait(
+                lambda: vehicle.mode is not None and vehicle.mode.name == "AUTO",
+                self.MODE_CHANGE_TIMEOUT_S,
+                lambda: False,
+            ):
+                return self._fail(t("El autopiloto no confirmó el modo AUTO"))
+            self.current_mode = self.MODE_IDLE
+        elif was == "PATH":
+            if not self.trajectory_controller.start():
+                return self._fail(t("No se pudo seguir la ruta"))
+            self.current_mode = self.MODE_FOLLOW_TRAJECTORY
+        return True
+
     def land_at(self, lat, lon, alt, speed):
         """Fly to a landing point in GUIDED and land there: tick() sends LAND on arrival.
 
@@ -856,6 +911,7 @@ class DroneManager:
 
     def stop_active_controller(self):
         self.landing_target = None
+        self.held = None
         if self.kb_controller:
             self.kb_controller.stop()
         if self.trajectory_controller:

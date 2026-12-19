@@ -46,6 +46,7 @@ from safeflight.link.battery import (
     return_seconds,
 )
 from safeflight.link.isolated_connection import Endpoint
+from safeflight.mission import live_separation as ls
 from safeflight.mission import mission_plan as mplan
 from safeflight.mission import separation
 from safeflight.mission import sitl_result as sitl
@@ -198,6 +199,7 @@ def telemetry(session):
         sats=None,
         heading=None,
         position=None,
+        velocity=None,
     )
     if vehicle is None:
         return data
@@ -218,6 +220,8 @@ def telemetry(session):
         velocity = getattr(vehicle, "velocity", None)
         if velocity and len(velocity) == 3 and velocity[2] is not None:
             data["climb"] = -velocity[2]  # NED: down is positive
+        if velocity and len(velocity) == 3 and None not in velocity[:2]:
+            data["velocity"] = (velocity[0], velocity[1])  # north, east
         home = session.manager.home_location
         observed = session.manager.home_observed
         if data["position"] and home is not None and home.lat is not None and home.lon is not None:
@@ -540,6 +544,7 @@ class ScreenMixin:
         self.times_left: dict[str, TimeLeft] = {}
         self.ladders: dict[str, ReturnLadder] = {}
         self.last_data: dict[str, dict] = {}
+        self.live_separation = ls.LiveSeparation()
         self.alt_history: dict[str, deque] = {}
         self.time_history: dict[str, deque] = {}
         self.alt_sampled_at = 0.0
@@ -2134,7 +2139,21 @@ class ScreenMixin:
             and abs(charge - data["battery"]) > DISAGREEMENT
         )
         # In order of importance: a low tile shows only the first ones.
+        waits_for = getattr(self, "live_separation", None) and self.live_separation.waiting.get(
+            session.config.vehicle_id
+        )
         rows: list[ft.Control] = [
+            *(
+                [
+                    row(
+                        t("Separación"),
+                        t("espera a {name}", name=self.vehicle_name(waits_for)),
+                        WARN,
+                    )
+                ]
+                if waits_for
+                else []
+            ),
             row(t("Batería"), battery, battery_color),
             *([row(t("% según el dron"), f"{data['battery']}%", WARN)] if disagrees else []),
             row(t("Tiempo de batería"), time_left_text(data)),
@@ -2383,6 +2402,83 @@ class ScreenMixin:
                 self.smart_return(key, data, name, home=fc.finite(data.get("needed")))
         self.alt_panel.visible = True
 
+    def vehicle_name(self, key):
+        session = self.fleet.vehicles.get(key)
+        return (session.config.name if session else None) or key
+
+    def watch_separation(self, keys):
+        """Simulated drones in the air that would come too close: the one that makes way waits
+        in place until the other has gone by (see mission/live_separation.py)."""
+        tracks = []
+        for key in keys:
+            session = self.fleet.vehicles[key]
+            data = self.last_data.get(key) or {}
+            if session.config.real or not data.get("fresh") or data.get("armed") is not True:
+                continue
+            if data.get("position") is None or data.get("alt") is None:
+                continue
+            north, east = data.get("velocity") or (0.0, 0.0)
+            tracks.append(
+                ls.Track(
+                    key,
+                    *data["position"],
+                    data["alt"],
+                    north,
+                    east,
+                    data.get("climb") or 0.0,
+                    data.get("mode"),
+                    session.manager.landing_target is not None,
+                )
+            )
+        for action in self.live_separation.update(tracks, keys):
+            name, other = self.vehicle_name(action.key), self.vehicle_name(action.other)
+            self.fleet.log(
+                action.key,
+                "SEPARATION",
+                dict(
+                    action=action.kind, other=action.other, distance_m=round(action.distance_m, 1)
+                ),
+            )
+            if action.kind == ls.HOLD:
+                self.dispatch("HOLD", action.key)
+                self.show(
+                    t(
+                        "{name} se para y espera: {other} pasa a {far:.0f} m",
+                        name=name,
+                        other=other,
+                        far=action.distance_m,
+                    )
+                )
+            elif action.kind == ls.RESUME:
+                self.dispatch("RESUME", action.key)
+                self.show(t("{name} sigue: {other} ya ha pasado", name=name, other=other))
+            elif action.kind == ls.BLOCKED:
+                self.show(
+                    t(
+                        "{name} y {other} vienen de frente y se han parado los dos: mueve uno (otra altura o a casa)",
+                        name=name,
+                        other=other,
+                    )
+                )
+            elif {action.key, action.other} & set(self.live_separation.waiting):
+                self.show(
+                    t(
+                        "{name} y {other} siguen acercándose ({far:.0f} m) aunque uno se ha parado: decide tú",
+                        name=name,
+                        other=other,
+                        far=action.distance_m,
+                    )
+                )
+            else:
+                self.show(
+                    t(
+                        "{name} y {other} se acercan ({far:.0f} m) y SafeFlight no puede parar a ninguno: decide tú",
+                        name=name,
+                        other=other,
+                        far=action.distance_m,
+                    )
+                )
+
     def battery_watch_key(self, keys):
         """The drone the battery chart follows: the selected one if it is warned, else the first."""
         warned = [k for k in keys if self.ladders.get(k, ReturnLadder()).stage != NORMAL]
@@ -2579,6 +2675,7 @@ class ScreenMixin:
         self.stat_connected.value = str(connected)
         self.stat_video.value = str(with_video)
         self.sample_altitudes(altitudes, times)
+        self.watch_separation(keys)
         if self.alt_panel.visible:
             self.render_alt_chart(keys)
         everyone = connected == count
