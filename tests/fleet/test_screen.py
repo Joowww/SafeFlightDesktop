@@ -93,10 +93,11 @@ def test_only_one_real_drone_and_its_link_must_be_a_mavlink_string(tmp_path):
 
 def test_the_real_drone_link_survives_save_and_load(tmp_path):
     fleet = Fleet(default_configs(), log_dir=tmp_path)
-    fleet.add(real_drone())
+    fleet.add(replace(real_drone(), camera="imx708_wide"))
     fleet.save(tmp_path / "fleet.json")
     loaded = Fleet.load(tmp_path / "fleet.json", log_dir=tmp_path)
     assert loaded.vehicles["drone_03"].config.link == "udpin:0.0.0.0:14550"
+    assert loaded.vehicles["drone_03"].config.camera == "imx708_wide"
     assert loaded.vehicles["drone_03"].config.real
     assert not loaded.vehicles["drone_01"].config.real
 
@@ -415,7 +416,10 @@ def test_each_flight_is_recorded_as_chosen_and_ends_in_a_mosaic(tmp_path, monkey
         publish_rtsp=False,
     )
     ui = object.__new__(FleetApp)
-    ui.fleet = SimpleNamespace(active_id="drone_01", vehicles={})
+    config = SimpleNamespace(real=False, camera="", name="Dron 1")
+    ui.fleet = SimpleNamespace(
+        active_id="drone_01", vehicles={"drone_01": SimpleNamespace(config=config)}
+    )
     ui.cameras, ui.videos, ui.flight_recordings, ui.video_modes = {"drone_01": camera}, {}, {}, {}
     ui.open_cameras = set()
     shown, tasks = [], []
@@ -443,6 +447,45 @@ def test_each_flight_is_recorded_as_chosen_and_ends_in_a_mosaic(tmp_path, monkey
     ui.video_modes["drone_01"] = OFF
     ui.watch_recording("drone_01", None, {"armed": True})
     assert not ui.flight_recordings
+
+
+def test_a_real_camera_of_unknown_lens_gets_one_mosaic_per_lens(tmp_path):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    pytest.importorskip("cv2")
+    from safeflight.camera import flight_recording as fr
+    from safeflight.camera.live_camera import CameraPose
+    from safeflight.ui.fleet_app import FleetApp
+
+    ui = object.__new__(FleetApp)
+    config = SimpleNamespace(real=True, camera="")
+    ui.fleet = SimpleNamespace(vehicles={"drone_01": SimpleNamespace(config=config)})
+    assert [lens.hfov_deg for lens in ui.lenses("drone_01")] == [66.0, 102.0]
+
+    clock = iter(range(100))
+    recording = fr.FlightRecording(
+        tmp_path / "r",
+        "drone_01",
+        fr.QUICK_MOSAIC,
+        clock=lambda: next(clock),
+        lenses=ui.lenses("drone_01"),
+    )
+    picture = np.full((1080, 1920, 3), 120, np.uint8)
+    for step in range(3):
+        pose = CameraPose(41.2756 + step * 8 / 111_320, 1.9866, 10.0, 0.0)
+        recording.add(picture, pose, picture)
+    recording.close()
+    assert recording.photos.size == (1280, 720)  # 1080p kept at the recording's width
+    assert len(recording.photos.poses) == 3  # 8 m apart: more than the 66° lens spacing
+    mosaics = recording.build_mosaics()
+    assert [m["lens"] for m in mosaics] == ["IMX708 normal", "IMX708 gran angular"]
+    replay = fr.read_recording(tmp_path / "r")
+    assert [lens for lens, _ in replay.mosaic_images] == ["IMX708 normal", "IMX708 gran angular"]
+
+    config.camera = "imx708_wide"
+    assert [lens.hfov_deg for lens in ui.lenses("drone_01")] == [102.0]
 
 
 def one_click_ui(tmp_path, configs, decision):

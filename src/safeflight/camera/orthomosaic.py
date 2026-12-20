@@ -14,7 +14,7 @@ import json
 import math
 import os
 import threading
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -42,6 +42,28 @@ def ground_distance_m(a: CameraPose, b: CameraPose) -> float:
     return math.hypot(dx, dy)
 
 
+@dataclass(frozen=True)
+class Lens:
+    """A camera's horizontal field of view; the picture size comes from the pictures."""
+
+    key: str
+    label: str
+    hfov_deg: float
+
+
+VIRTUAL_LENS = Lens("virtual", "Cámara virtual", CAMERA.hfov_deg)
+# Raspberry Pi Camera Module 3 and Camera Module 3 Wide (Sony IMX708), horizontal field of
+# view from the Raspberry Pi camera hardware specifications.
+REAL_LENSES = {
+    "imx708": Lens("imx708", "IMX708 normal", 66.0),
+    "imx708_wide": Lens("imx708_wide", "IMX708 gran angular", 102.0),
+}
+
+
+def spec(lens: Lens, width_px: int, height_px: int) -> CameraSpec:
+    return CameraSpec(width_px=width_px, height_px=height_px, hfov_deg=lens.hfov_deg)
+
+
 def photo_spacing_m(alt_m: float, overlap: float, cam: CameraSpec = CAMERA) -> float:
     """Distance between photos for the given overlap along the short side of the picture."""
     hfov = math.radians(cam.hfov_deg)
@@ -52,10 +74,14 @@ def photo_spacing_m(alt_m: float, overlap: float, cam: CameraSpec = CAMERA) -> f
 class PhotoLog:
     """Photos of one flight in one folder, with their poses."""
 
-    def __init__(self, folder: Path, vehicle_id: str, overlap: float = 0.7):
+    def __init__(
+        self, folder: Path, vehicle_id: str, overlap: float = 0.7, lens: Lens = VIRTUAL_LENS
+    ):
         if not 0 <= overlap < 1:
             raise ValueError("overlap must be in [0, 1)")
         self.folder, self.vehicle_id, self.overlap = folder, vehicle_id, overlap
+        self.lens = lens
+        self.size = (CAMERA.width_px, CAMERA.height_px)  # of the first photo kept
         self.poses: list[CameraPose] = []
         self.lock = threading.Lock()
         folder.mkdir(parents=True, exist_ok=True)
@@ -70,8 +96,15 @@ class PhotoLog:
         if pose.alt_m < MIN_ALT_M:
             return False
         with self.lock:
+            if not self.poses:
+                self.size = (frame.shape[1], frame.shape[0])
+            elif (frame.shape[1], frame.shape[0]) != self.size:
+                frame = cv2.resize(frame, self.size)
             last = self.poses[-1] if self.poses else None
-            if last and ground_distance_m(last, pose) < photo_spacing_m(pose.alt_m, self.overlap):
+            cam = spec(self.lens, *self.size)
+            if last and ground_distance_m(last, pose) < photo_spacing_m(
+                pose.alt_m, self.overlap, cam
+            ):
                 return False
             self.poses.append(pose)
             index = len(self.poses)
@@ -88,9 +121,9 @@ class PhotoLog:
                 {
                     "vehicle_id": self.vehicle_id,
                     "camera": {
-                        "width_px": CAMERA.width_px,
-                        "height_px": CAMERA.height_px,
-                        "hfov_deg": CAMERA.hfov_deg,
+                        "width_px": self.size[0],
+                        "height_px": self.size[1],
+                        "hfov_deg": self.lens.hfov_deg,
                     },
                     "altitude": "relative to Home",
                     "photos": [{"file": n, **asdict(p)} for n, p in zip(names, poses, strict=True)],
@@ -106,12 +139,15 @@ class PhotoLog:
         (self.folder / "geo.txt").write_text("\n".join(lines) + "\n")
 
 
-def build_mosaic(folder: Path, cam: CameraSpec = CAMERA) -> Path:
-    """Places every photo of the folder on its ground footprint; returns mosaic.png.
+def build_mosaic(folder: Path, cam: CameraSpec | None = None, name: str = "mosaic") -> Path:
+    """Places every photo of the folder on its ground footprint; returns ``<name>.png``.
 
-    Writes next to it ``mosaic.pgw`` (world file, EPSG:3857) and ``mosaic.json``
-    (bounds in EPSG:3857 and in latitude/longitude). Later photos cover earlier ones."""
+    Writes next to it ``<name>.pgw`` (world file, EPSG:3857) and ``<name>.json``
+    (bounds in EPSG:3857 and in latitude/longitude). Later photos cover earlier ones.
+    Without ``cam``, the camera written with the photos is used."""
     index = json.loads((folder / "poses.json").read_text())
+    if cam is None:
+        cam = CameraSpec(**index["camera"]) if "camera" in index else CAMERA
     photos = index["photos"]
     if not photos:
         raise ValueError("no photos to build a mosaic from")
@@ -149,13 +185,13 @@ def build_mosaic(folder: Path, cam: CameraSpec = CAMERA) -> Path:
         # The outer pixel is blended with the black border: dropping it avoids dark seams.
         mask = cv2.erode(mask, np.ones((3, 3), np.uint8)) > 0
         canvas[y0:y1, x0:x1][mask] = warped[mask]
-    out = folder / "mosaic.png"
+    out = folder / f"{name}.png"
     cv2.imwrite(str(out), canvas)
     # World file: pixel size, rotations, centre of the upper-left pixel.
-    (folder / "mosaic.pgw").write_text(
+    (folder / f"{name}.pgw").write_text(
         f"{pixel:.6f}\n0\n0\n{-pixel:.6f}\n{minx + pixel / 2:.3f}\n{maxy - pixel / 2:.3f}\n"
     )
-    (folder / "mosaic.json").write_text(
+    (folder / f"{name}.json").write_text(
         json.dumps(
             {
                 "photos": len(photos),

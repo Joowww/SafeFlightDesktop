@@ -8,7 +8,9 @@ A recording is a folder under the photos folder (camera/orthomosaic.py ``photos_
 - ``track.jsonl``: one line per frame, ``{"frame", "t", "lat", "lon", "alt_m", "yaw_deg"}``,
   with ``t`` in seconds from the first frame and no position when the drone did not report one;
 - ``recording.json``: vehicle, start time, frames, duration and the orthomosaic mode;
-- with the quick orthomosaic, the photos and the mosaic of camera/orthomosaic.py.
+- with the quick orthomosaic, the photos of camera/orthomosaic.py and one mosaic per lens:
+  ``mosaic.png``, or ``mosaic-<lens>.png`` for each lens when the camera's is not known, so
+  the one whose photos fit together tells which lens the camera has.
 
 The frames are kept at the rate they arrive, up to ``fps``; the video plays at that rate,
 so its clock and the track's agree within one frame.
@@ -27,7 +29,14 @@ import cv2
 import numpy as np
 
 from safeflight.camera.live_camera import CameraPose
-from safeflight.camera.orthomosaic import PhotoLog, photos_dir
+from safeflight.camera.orthomosaic import (
+    VIRTUAL_LENS,
+    Lens,
+    PhotoLog,
+    build_mosaic,
+    photos_dir,
+    spec,
+)
 
 VIDEO, TRACK, INFO, FRAMES = "video.avi", "track.jsonl", "recording.json", "frames"
 JPEG_QUALITY = 85
@@ -35,6 +44,13 @@ MAX_WIDTH_PX = 1280  # bigger frames (a 1080p camera) are kept at this width
 FPS = 5
 # What happens with the pictures besides the video, chosen before the flight.
 NO_MOSAIC, QUICK_MOSAIC = "none", "quick"
+
+
+def shrink(picture: np.ndarray) -> np.ndarray:
+    if picture.shape[1] <= MAX_WIDTH_PX:
+        return picture
+    scale = MAX_WIDTH_PX / picture.shape[1]
+    return cv2.resize(picture, (MAX_WIDTH_PX, round(picture.shape[0] * scale)))
 
 
 class FlightRecording:
@@ -47,11 +63,18 @@ class FlightRecording:
         mosaic: str = NO_MOSAIC,
         fps: int = FPS,
         clock=time.monotonic,
+        lenses: tuple[Lens, ...] = (VIRTUAL_LENS,),
     ):
         self.folder, self.vehicle_id, self.mosaic, self.fps = folder, vehicle_id, mosaic, fps
         self.clock = clock
         folder.mkdir(parents=True, exist_ok=True)
-        self.photos = PhotoLog(folder, vehicle_id) if mosaic == QUICK_MOSAIC else None
+        self.lenses = lenses
+        # Photos spaced for the narrowest lens overlap enough for every other one.
+        narrowest = min(lenses, key=lambda lens: lens.hfov_deg)
+        self.photos = (
+            PhotoLog(folder, vehicle_id, lens=narrowest) if mosaic == QUICK_MOSAIC else None
+        )
+        self.mosaics: list[dict] = []
         self.started = datetime.now(UTC)
         self.lock = threading.Lock()
         (folder / FRAMES).mkdir(exist_ok=True)
@@ -64,10 +87,15 @@ class FlightRecording:
 
     @classmethod
     def new(
-        cls, vehicle_id: str, mosaic: str = NO_MOSAIC, root: Path | None = None
+        cls,
+        vehicle_id: str,
+        mosaic: str = NO_MOSAIC,
+        root: Path | None = None,
+        lenses: tuple[Lens, ...] = (VIRTUAL_LENS,),
     ) -> FlightRecording:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-        return cls((root or photos_dir()) / f"{vehicle_id}-{stamp}", vehicle_id, mosaic)
+        folder = (root or photos_dir()) / f"{vehicle_id}-{stamp}"
+        return cls(folder, vehicle_id, mosaic, lenses=lenses)
 
     def add(
         self, frame: np.ndarray, pose: CameraPose | None, photo: np.ndarray | None = None
@@ -80,9 +108,7 @@ class FlightRecording:
                 return False
             if self.first_at is None:
                 self.first_at = now
-            if frame.shape[1] > MAX_WIDTH_PX:
-                scale = MAX_WIDTH_PX / frame.shape[1]
-                frame = cv2.resize(frame, (MAX_WIDTH_PX, round(frame.shape[0] * scale)))
+            frame = shrink(frame)
             cv2.imwrite(
                 str(self.folder / FRAMES / f"{self.frames:06d}.jpg"),
                 frame,
@@ -96,7 +122,7 @@ class FlightRecording:
             self.frames += 1
             self.last_at = now
         if self.photos is not None and pose is not None and photo is not None:
-            self.photos.offer(pose, photo)
+            self.photos.offer(pose, shrink(photo))
         return True
 
     def close(self) -> Path:
@@ -121,11 +147,24 @@ class FlightRecording:
                     "fps": self.fps,
                     "mosaic": self.mosaic,
                     "photos": 0 if self.photos is None else len(self.photos.poses),
+                    "mosaics": self.mosaics,
                 },
                 indent=2,
             )
             + "\n"
         )
+
+    def build_mosaics(self) -> list[dict]:
+        """One mosaic per lens from the photos kept; none without photos."""
+        if self.photos is None or not self.photos.poses:
+            return []
+        width, height = self.photos.size
+        for lens in self.lenses:
+            name = "mosaic" if len(self.lenses) == 1 else f"mosaic-{lens.key}"
+            build_mosaic(self.folder, spec(lens, width, height), name)
+            self.mosaics.append({"file": f"{name}.png", "lens": lens.label})
+        self._write_info()
+        return self.mosaics
 
 
 def frame_path(folder: Path, index: int) -> Path:
@@ -174,8 +213,17 @@ class Recording:
 
     @property
     def mosaic_image(self) -> Path | None:
-        path = self.folder / "mosaic.png"
-        return path if path.exists() else None
+        images = self.mosaic_images
+        return images[0][1] if images else None
+
+    @property
+    def mosaic_images(self) -> list[tuple[str, Path]]:
+        """(lens, image) of each mosaic built from this flight."""
+        info = json.loads((self.folder / INFO).read_text(encoding="utf-8"))
+        found = [(m["lens"], self.folder / m["file"]) for m in info.get("mosaics", [])]
+        if not found and (self.folder / "mosaic.png").exists():
+            found = [("", self.folder / "mosaic.png")]
+        return [(lens, path) for lens, path in found if path.exists()]
 
     def pose_at(self, frame: int) -> dict | None:
         """Where the drone was at that frame; the last known position when it did not say."""

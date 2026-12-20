@@ -988,4 +988,7 @@
 "Grabar el vídeo del vuelo" = "Record the flight video"
 "Grabar y ortomosaico rápido (del vídeo)" = "Record and quick orthomosaic (from the video)"
 "Ortomosaico del vuelo" = "Flight orthomosaic"
-" · sin ortomosaico: falta el ángulo de visión de esta cámara" = " · no orthomosaic: this camera's field of view is unknown"
+"Cámara IMX708 normal (66°)" = "IMX708 standard camera (66°)"
+"Cámara IMX708 gran angular (102°)" = "IMX708 wide camera (102°)"
+"No sé qué cámara: ortomosaico con las dos" = "Camera not known: orthomosaic with both"
+" (uno por lente: el que encaje es la de la cámara)" = " (one per lens: the one that fits is the camera's)"

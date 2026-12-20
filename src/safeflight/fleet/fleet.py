@@ -35,6 +35,8 @@ class VehicleConfig:
     validated_ceiling_m: float | None = None
     # MAVLink connection string of a real drone (e.g. through the MK32 hotspot); empty = SITL.
     link: str = ""
+    # Lens of a real drone's camera (camera/orthomosaic.py REAL_LENSES); empty = not known.
+    camera: str = ""
 
     @property
     def real(self):
@@ -481,6 +483,7 @@ class Fleet:
                 raw.get("requested_speed_mps", 1.0),
                 raw.get("validated_ceiling_m"),
                 raw.get("link", ""),
+                raw.get("camera", ""),
             )
             fleet.add(config)
             fleet.set_trajectory(

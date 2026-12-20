@@ -64,9 +64,9 @@ class ReplayView:
         self.time_text = ft.Text("0:00 / 0:00", color=MUTED)
         self.pose_text = ft.Text("", color=MUTED)
         self.folder_text = ft.Text("", size=12, color=MUTED, selectable=True)
-        self.mosaic = ft.Image(src=b"", fit=ft.BoxFit.CONTAIN, height=320)
+        self.mosaics = ft.Row(wrap=True, spacing=16)
         self.mosaic_box = ft.Column(
-            [ft.Text(t("Ortomosaico del vuelo"), color=TEXT), self.mosaic], visible=False
+            [ft.Text(t("Ortomosaico del vuelo"), color=TEXT), self.mosaics], visible=False
         )
         self.player = ft.Column(
             visible=False,
@@ -137,9 +137,17 @@ class ReplayView:
             if path
             else []
         )
-        mosaic = recording.mosaic_image
-        self.mosaic_box.visible = mosaic is not None
-        self.mosaic.src = mosaic.read_bytes() if mosaic else b""
+        images = recording.mosaic_images
+        self.mosaic_box.visible = bool(images)
+        self.mosaics.controls = [
+            ft.Column(
+                [
+                    ft.Text(lens, color=MUTED, visible=bool(lens)),
+                    ft.Image(src=image.read_bytes(), fit=ft.BoxFit.CONTAIN, height=320),
+                ]
+            )
+            for lens, image in images
+        ]
         self.folder_text.value = t("Carpeta: {folder}", folder=folder)
         self.player.visible = True
         self.show_frame(0)

@@ -141,7 +141,7 @@ class FleetVideo:
                     shown_at = time.monotonic()
                     recording = self.recording
                     if recording is not None:
-                        recording.add(picture, self.pose() if self.pose else None)
+                        recording.add(picture, self.pose() if self.pose else None, picture)
                     self._publish(Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB)))
         finally:
             capture.release()

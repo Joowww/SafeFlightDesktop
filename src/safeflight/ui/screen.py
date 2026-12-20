@@ -66,6 +66,12 @@ MAX_FROM_HOME_M = 50  # between a simulated drone and its plan's take-off place
 ALT_SAMPLES = 120  # one per second: the last two minutes
 LANDING_MAX_SPEED_MPS = 5.0  # the command guard refuses faster speed requests
 OFF, RECORD, QUICK = "off", "record", "quick"
+# Lens of a real drone's camera, for the quick mosaic (camera/orthomosaic.py REAL_LENSES).
+LENS_CHOICES = (
+    ("imx708", t("Cámara IMX708 normal (66°)")),
+    ("imx708_wide", t("Cámara IMX708 gran angular (102°)")),
+    ("", t("No sé qué cámara: ortomosaico con las dos")),
+)
 VIDEO_MODES = (
     (OFF, t("Solo ver, sin grabar")),
     (RECORD, t("Grabar el vídeo del vuelo")),
@@ -466,6 +472,15 @@ class ScreenMixin:
                     tooltip=t(
                         "Necesita preparar la Raspberry para que guarde las fotos originales"
                     ),
+                ),
+                ft.PopupMenuItem(),
+                *(
+                    ft.PopupMenuItem(
+                        content=text,
+                        data="lens:" + lens,
+                        on_click=lambda e, k=lens: self.choose_lens(k),
+                    )
+                    for lens, text in LENS_CHOICES
                 ),
                 ft.PopupMenuItem(),
                 ft.PopupMenuItem(
@@ -2329,8 +2344,36 @@ class ScreenMixin:
             else {OFF: t("SIN GRABAR"), RECORD: t("GRABAR")}.get(mode, t("GRABAR + ORTO"))
         )
         self.record_menu.content.bgcolor = "#CCB91C1C" if recording else "#8C000000"
+        config = self.fleet.vehicles[key].config if key in self.fleet.vehicles else None
+        real = bool(config and config.real)
         for item in self.record_menu.items:
-            item.checked = item.data == mode if item.data else None
+            if not item.data:
+                continue
+            if item.data.startswith("lens:"):
+                item.visible = real  # the virtual camera's lens is known
+                item.checked = real and item.data == "lens:" + config.camera
+            else:
+                item.checked = item.data == mode
+
+    def lenses(self, key):
+        """Lenses the quick mosaic is built for: the virtual camera's, the real camera's
+        chosen one, or both IMX708 lenses while it is not known."""
+        from safeflight.camera.orthomosaic import REAL_LENSES, VIRTUAL_LENS
+
+        config = self.fleet.vehicles[key].config
+        if not config.real:
+            return (VIRTUAL_LENS,)
+        chosen = REAL_LENSES.get(config.camera)
+        return (chosen,) if chosen else tuple(REAL_LENSES.values())
+
+    def choose_lens(self, lens):
+        key = self.fleet.active_id
+        session = self.fleet.vehicles[key]
+        session.config = replace(session.config, camera=lens)
+        self.fleet.save()
+        self.show(f"{self.vehicle_name(key)}: {dict(LENS_CHOICES)[lens]}")
+        self.render_record_menu(key)
+        self.page.update()
 
     def recorder(self, key):
         """What records this drone's flights: its virtual camera, or the real camera's stream
@@ -2351,16 +2394,11 @@ class ScreenMixin:
         if data.get("armed") is True and recording is None and self.video_mode(key) != OFF:
             if camera is None:
                 return  # no picture (a real drone's camera closed): it starts once opened
-            # The quick mosaic needs the camera's field of view: known for the virtual camera only.
-            quick = self.video_mode(key) == QUICK and self.virtual_camera(key) is camera
-            mosaic = fr.QUICK_MOSAIC if quick else fr.NO_MOSAIC
-            recording = self.flight_recordings[key] = fr.FlightRecording.new(key, mosaic)
-            note = (
-                t(" · sin ortomosaico: falta el ángulo de visión de esta cámara")
-                if self.video_mode(key) == QUICK and not quick
-                else ""
+            mosaic = fr.QUICK_MOSAIC if self.video_mode(key) == QUICK else fr.NO_MOSAIC
+            recording = self.flight_recordings[key] = fr.FlightRecording.new(
+                key, mosaic, lenses=self.lenses(key)
             )
-            self.show(t("{name}: grabando el vuelo", name=self.vehicle_name(key)) + note)
+            self.show(t("{name}: grabando el vuelo", name=self.vehicle_name(key)))
         if recording is None:
             return
         if data.get("armed") is False:
@@ -2373,9 +2411,7 @@ class ScreenMixin:
             camera.recording = recording  # the camera was (re)opened during the flight
 
     async def finish_recording(self, key, recording):
-        from safeflight.camera.orthomosaic import build_mosaic
-
-        folder = await asyncio.to_thread(recording.close)
+        await asyncio.to_thread(recording.close)
         name = self.vehicle_name(key)
         if recording.frames == 0:
             self.show(t("{name}: la grabación no tiene imágenes", name=name))
@@ -2386,8 +2422,10 @@ class ScreenMixin:
         photos = recording.photos
         if photos is not None and photos.poses:
             try:
-                await asyncio.to_thread(build_mosaic, folder)
+                mosaics = await asyncio.to_thread(recording.build_mosaics)
                 message += t(" y ortomosaico de {n} fotos", n=len(photos.poses))
+                if len(mosaics) > 1:
+                    message += t(" (uno por lente: el que encaje es la de la cámara)")
             except Exception as exc:
                 message += t(" · sin ortomosaico: {error}", error=exc)
         elif photos is not None:
