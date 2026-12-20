@@ -14,8 +14,9 @@ told to hold where it is:
   warning is given.
 
 The drone that waits carries on once the other is RESUME_M away, nothing is predicted to come
-close, and the other is moving away (or is CLEAR_M away). While the other hovers nearby the
-waiting drone keeps waiting, so it does not stop and start again and again: the operator decides.
+close, and the other is moving away (or is CLEAR_M away and not coming towards it). While the
+other hovers nearby the waiting drone keeps waiting, so it does not stop and start again and
+again: the operator decides.
 
 This is a straight-line forecast from the telemetry, not collision avoidance: wind, turns and
 the link delay are not modelled.
@@ -30,7 +31,8 @@ from safeflight.mission.separation import HORIZONTAL_M, VERTICAL_M
 LOOKAHEAD_S = 6.0  # how far ahead the straight-line forecast looks
 STEP_S = 0.5
 RESUME_M = 10.0  # the waiting drone carries on beyond this, when the other is moving away
-CLEAR_M = 30.0  # ...or beyond this, whatever the other does
+CLEAR_M = 30.0  # ...or beyond this, unless the other is still coming towards it
+CLOSING_MPS = 0.5  # the other "comes towards it" above this speed along the line between them
 AIRBORNE_M = 1.0  # below this the drone is taking off or landing at its own home
 EARTH_M = 6371000.0
 
@@ -97,6 +99,14 @@ def moving_away(waiting, other):
     north, east, _ = _offset(waiting, other)
     vn, ve = other.north - waiting.north, other.east - waiting.east
     return north * vn + east * ve > 0
+
+
+def closing(waiting, other):
+    """The other comes towards the waiting drone faster than CLOSING_MPS."""
+    north, east, _ = _offset(waiting, other)
+    far = math.hypot(north, east)
+    vn, ve = other.north - waiting.north, other.east - waiting.east
+    return far > 0 and -(north * vn + east * ve) / far > CLOSING_MPS
 
 
 def still(track):
@@ -167,4 +177,6 @@ class LiveSeparation:
         if any(meets(me, t) is not None for t in by_key.values() if t.key != me.key):
             return False
         far = distance_m(me, them)
-        return far >= CLEAR_M or (far >= RESUME_M and moving_away(me, them))
+        if far >= CLEAR_M and not closing(me, them):
+            return True
+        return far >= RESUME_M and moving_away(me, them)

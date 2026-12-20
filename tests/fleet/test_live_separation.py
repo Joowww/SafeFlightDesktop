@@ -67,6 +67,15 @@ def test_head_on_both_stop_and_the_operator_is_told():
     assert watch.update(stopped, ORDER) == []  # nobody moves until the operator does
 
 
+def test_a_waiting_drone_does_not_carry_on_while_the_other_still_comes_at_it():
+    watch = ls.LiveSeparation()
+    far_head_on = [at("drone_01", vn=3), at("drone_02", north=33, vn=-3)]
+    assert [(a.kind, a.key) for a in watch.update(far_head_on, ORDER)] == [(ls.HOLD, "drone_02")]
+    braking = [at("drone_01", north=1.5, vn=3), at("drone_02", north=32, vn=-1)]
+    assert [a.kind for a in watch.update(braking, ORDER)] != [ls.RESUME]  # 30.5 m, still coming
+    assert watch.waiting.get("drone_02") == "drone_01"
+
+
 def test_a_drone_coming_back_never_waits():
     (action,) = ls.LiveSeparation().update(crossing(mode_2="RTL"), ORDER)
     assert action.key == "drone_01"

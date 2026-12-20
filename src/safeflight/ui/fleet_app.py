@@ -934,6 +934,9 @@ class FleetApp(ScreenMixin):
             ok = await asyncio.to_thread(execute)
             if ok and kind in ("HOLD", "RESUME"):
                 return True  # the separation message already says what happened
+            if kind == "HOLD":
+                # Not stopped: forget the wait, so the next refresh asks again.
+                self.live_separation.waiting.pop(key, None)
             self.show(
                 key
                 + " · "
