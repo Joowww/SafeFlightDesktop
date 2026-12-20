@@ -1,7 +1,10 @@
 """Per-vehicle video as still pictures for the fleet view.
 
 ``sim:<label>`` draws labelled SIMULADO pictures for demos and tests. An RTSP address is read
-here only in the browser, which cannot play it; the window uses its player (ui/LiveVideo.py).
+here in the browser, which cannot play it, and in the window when the flight is recorded: the
+stream is then read once, and the same pictures are shown and recorded, so recording does not
+add a second video stream to the radio link. Otherwise the window uses its player
+(ui/LiveVideo.py), which plays smoother.
 Frozen/old pictures are labelled and never presented as current telemetry.
 Identical pictures may be a static scene, not a proven network fault; their
 status explicitly says 'possible freeze'."""
@@ -31,6 +34,9 @@ class FleetVideo:
         self.last_frame_at = None
         self.last_change_at = None
         self.digest = None
+        # While a flight is recorded (camera/flight_recording.py): where the drone is, per frame.
+        self.recording = None
+        self.pose = None
         self.thread = threading.Thread(target=self._run, daemon=True, name="video-" + vehicle_id)
 
     def start(self):
@@ -133,6 +139,9 @@ class FleetVideo:
                 ok, picture = capture.retrieve()
                 if ok:
                     shown_at = time.monotonic()
+                    recording = self.recording
+                    if recording is not None:
+                        recording.add(picture, self.pose() if self.pose else None)
                     self._publish(Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB)))
         finally:
             capture.release()

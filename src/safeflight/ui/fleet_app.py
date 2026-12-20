@@ -42,6 +42,7 @@ from safeflight.ui.screen import (
     GLASS,
     LANDING_MAX_SPEED_MPS,
     MAX_VEHICLES,
+    OFF,
     ScreenMixin,
     telemetry,
     vehicle_color,
@@ -434,7 +435,9 @@ class FleetApp(ScreenMixin):
         )
 
     def attach_video(self, key, source):
-        """'sim:' sources are drawn by FleetVideo; RTSP sources use the native player.
+        """'sim:' sources are drawn by FleetVideo; RTSP sources use the native player, except
+        a real drone's camera while its flights are recorded: then FleetVideo reads the stream
+        once and the same pictures are shown and recorded.
 
         A card's native player, once created, is never removed (that would break the
         client's player engine, see ui/LiveVideo.py): for a synthetic source it is paused
@@ -454,7 +457,7 @@ class FleetApp(ScreenMixin):
                 self._update_control(image_layer)
                 return
         web = bool(getattr(self.page, "web", False))
-        if source.startswith(("rtsp://", "rtsps://")) and not web:
+        if source.startswith(("rtsp://", "rtsps://")) and not web and not self.reads_video(key):
             image_layer.visible = False
             live = self.live.get(key)
             if live is None:
@@ -475,17 +478,29 @@ class FleetApp(ScreenMixin):
             image_layer.visible = True
             self._update_control(image_layer)
             if source:  # a real drone without a camera shows no picture, never a synthetic one
-                self.videos[key] = FleetVideo(key, source).start()
+                video = self.videos[key] = FleetVideo(key, source)
+                video.pose = self.pose_reader(key)
+                video.start()
 
-    def start_virtual_camera(self, key):
-        """Starts the SITL drone's virtual camera and returns the RTSP address it uses."""
-        from safeflight.camera.live_camera import LiveCamera, rtsp_url, session_pose
+    def reads_video(self, key) -> bool:
+        """Whether SafeFlight itself reads this drone's camera: a real drone whose flights
+        are recorded."""
+        return self.fleet.vehicles[key].config.real and self.video_mode(key) != OFF
+
+    def pose_reader(self, key):
+        from safeflight.camera.live_camera import session_pose
 
         def read(k=key):
             session = self.fleet.vehicles.get(k)
             return telemetry(session) if session else {}
 
-        camera = LiveCamera(key, session_pose(read)).start()
+        return session_pose(read)
+
+    def start_virtual_camera(self, key):
+        """Starts the SITL drone's virtual camera and returns the RTSP address it uses."""
+        from safeflight.camera.live_camera import LiveCamera, rtsp_url
+
+        camera = LiveCamera(key, self.pose_reader(key)).start()
         if getattr(self.page, "web", False):
             self.videos[key] = camera
         else:

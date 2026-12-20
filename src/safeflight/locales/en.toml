@@ -988,3 +988,4 @@
 "Grabar el vídeo del vuelo" = "Record the flight video"
 "Grabar y ortomosaico rápido (del vídeo)" = "Record and quick orthomosaic (from the video)"
 "Ortomosaico del vuelo" = "Flight orthomosaic"
+" · sin ortomosaico: falta el ángulo de visión de esta cámara" = " · no orthomosaic: this camera's field of view is unknown"

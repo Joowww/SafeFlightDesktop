@@ -417,6 +417,7 @@ def test_each_flight_is_recorded_as_chosen_and_ends_in_a_mosaic(tmp_path, monkey
     ui = object.__new__(FleetApp)
     ui.fleet = SimpleNamespace(active_id="drone_01", vehicles={})
     ui.cameras, ui.videos, ui.flight_recordings, ui.video_modes = {"drone_01": camera}, {}, {}, {}
+    ui.open_cameras = set()
     shown, tasks = [], []
     ui.show = shown.append
     ui.page = SimpleNamespace(run_task=lambda f, *a: tasks.append(f(*a)))

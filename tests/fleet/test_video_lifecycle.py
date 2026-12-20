@@ -171,3 +171,79 @@ def test_a_real_camera_is_shown_only_while_the_operator_has_it_open(tmp_path, mo
     asyncio.run(ui.toggle_camera())
     assert "drone_03" not in ui.videos and camera in closed
     assert ui.camera_button.tooltip == "Abrir cámara" and not ui.camera_button.disabled
+
+
+def test_a_recorded_real_camera_is_read_once_and_the_same_pictures_recorded(tmp_path, monkeypatch):
+    """Recording a real drone's camera must not open a second stream over the radio: the
+    stream SafeFlight reads is shown and recorded; only watching it uses the smooth player."""
+    import time
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pytest
+
+    cv2 = pytest.importorskip("cv2")
+    from safeflight.camera import flight_recording as fr
+    from safeflight.camera.live_camera import CameraPose
+    from safeflight.fleet.fleet import Fleet, default_configs
+    from safeflight.ui import fleet_app as module
+    from safeflight.ui.screen import OFF
+
+    opened = []
+
+    class Capture:
+        def __init__(self, source, *args):
+            opened.append(source)
+            self.left = 3
+
+        def grab(self):
+            time.sleep(0.11)  # a camera's pace, slower than the 10 pictures/s shown
+            self.left -= 1
+            return self.left >= 0
+
+        def retrieve(self):
+            return True, np.full((360, 640, 3), 80, np.uint8)
+
+        def release(self):
+            pass
+
+    configs = default_configs()
+    configs[0] = replace(
+        configs[0],
+        link="udpout:192.168.144.12:19856",
+        video_source="rtsp://192.168.144.25:8554/main.264",
+    )
+    fleet = Fleet(configs, log_dir=tmp_path / "logs")
+    monkeypatch.setattr(fleet, "start", lambda: None)
+    page = SimpleNamespace(
+        web=False, window=SimpleNamespace(), add=lambda *a: None, run_task=lambda *a: None
+    )
+    ui = module.FleetApp(page, fleet)
+    key = configs[0].vehicle_id
+    ui.open_cameras.add(key)
+
+    ui.video_modes[key] = OFF
+    ui.attach_video(key, configs[0].video_source)
+    assert key in ui.live and key not in ui.videos  # only watched: the smooth player
+
+    ui.video_modes.pop(key)  # recorded, the default
+    video = FleetVideo(key, configs[0].video_source)
+    video.start = lambda: video
+    monkeypatch.setattr(module, "FleetVideo", lambda *a: video)
+    ui.attach_video(key, configs[0].video_source)
+    assert ui.videos[key] is video and ui.recorder(key) is video
+    assert not ui.live[key].playing_source  # the player is paused, not a second reader
+
+    video.pose = lambda: CameraPose(41.2756, 1.9866, 12.0, 0.0)
+    clock = iter(range(100))
+    video.recording = fr.FlightRecording(
+        tmp_path / "r", key, fr.NO_MOSAIC, clock=lambda: next(clock)
+    )
+    monkeypatch.setattr(cv2, "VideoCapture", Capture)
+    video._read_camera()
+    video.recording.close()
+    replay = fr.read_recording(tmp_path / "r")
+    assert opened == [configs[0].video_source]  # one connection for both
+    assert replay.frames == video.frame_count == 3
+    assert replay.pose_at(2)["alt_m"] == 12.0

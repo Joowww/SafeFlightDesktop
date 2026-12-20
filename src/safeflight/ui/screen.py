@@ -316,6 +316,7 @@ class ScreenMixin:
     photo_view: Any
     render_photos: Any
     replay_view: Any
+    reads_video: Any
     return_status: Any
     revoke: Any
     select_id: Any
@@ -2307,7 +2308,10 @@ class ScreenMixin:
 
     def choose_video_mode(self, mode):
         key = self.fleet.active_id
+        reads = self.reads_video(key)
         self.video_modes[key] = mode
+        if reads != self.reads_video(key) and key not in self.flight_recordings:
+            self.follow_video_mode(key)
         text = dict(VIDEO_MODES)[mode]
         later = t(" (desde el próximo vuelo)") if key in self.flight_recordings else ""
         self.show(f"{self.vehicle_name(key)}: {text}{later}")
@@ -2328,18 +2332,35 @@ class ScreenMixin:
         for item in self.record_menu.items:
             item.checked = item.data == mode if item.data else None
 
+    def recorder(self, key):
+        """What records this drone's flights: its virtual camera, or the real camera's stream
+        when SafeFlight reads it (see attach_video); None while there is no picture."""
+        from safeflight.fleet.fleet_video import FleetVideo
+
+        video = self.videos.get(key)
+        if isinstance(video, FleetVideo) and not video.source.startswith("sim:"):
+            return video
+        return self.virtual_camera(key)
+
     def watch_recording(self, key, session, data):
         """Records each flight of a drone while it is armed, as chosen before take-off."""
         from safeflight.camera import flight_recording as fr
 
         recording = self.flight_recordings.get(key)
-        camera = self.virtual_camera(key)
+        camera = self.recorder(key)
         if data.get("armed") is True and recording is None and self.video_mode(key) != OFF:
             if camera is None:
-                return  # the real drone's camera: see the pending source in the summary
-            mosaic = fr.QUICK_MOSAIC if self.video_mode(key) == QUICK else fr.NO_MOSAIC
+                return  # no picture (a real drone's camera closed): it starts once opened
+            # The quick mosaic needs the camera's field of view: known for the virtual camera only.
+            quick = self.video_mode(key) == QUICK and self.virtual_camera(key) is camera
+            mosaic = fr.QUICK_MOSAIC if quick else fr.NO_MOSAIC
             recording = self.flight_recordings[key] = fr.FlightRecording.new(key, mosaic)
-            self.show(t("{name}: grabando el vuelo", name=self.vehicle_name(key)))
+            note = (
+                t(" · sin ortomosaico: falta el ángulo de visión de esta cámara")
+                if self.video_mode(key) == QUICK and not quick
+                else ""
+            )
+            self.show(t("{name}: grabando el vuelo", name=self.vehicle_name(key)) + note)
         if recording is None:
             return
         if data.get("armed") is False:
@@ -2347,8 +2368,9 @@ class ScreenMixin:
             if camera is not None and camera.recording is recording:
                 camera.recording = None
             self.page.run_task(self.finish_recording, key, recording)
+            self.follow_video_mode(key)  # the mode may have changed during the flight
         elif camera is not None and camera.recording is not recording:
-            camera.recording = recording  # the camera was restarted during the flight
+            camera.recording = recording  # the camera was (re)opened during the flight
 
     async def finish_recording(self, key, recording):
         from safeflight.camera.orthomosaic import build_mosaic
@@ -2388,6 +2410,22 @@ class ScreenMixin:
         finally:
             self.camera_button.disabled = False
         self.render_camera_button(key)
+        self.page.update()
+
+    def follow_video_mode(self, key):
+        """A real camera is played smoothly when not recorded, and read by SafeFlight when it
+        is: reopens it if it is shown the other way."""
+        if key not in self.open_cameras:
+            return
+        read = self.recorder(key) is not None
+        if read != self.reads_video(key):
+            self.page.run_task(self.reopen_camera, key)
+
+    async def reopen_camera(self, key):
+        video = self.videos.get(key)
+        if video is not None:
+            await asyncio.to_thread(video.close)  # waits for the camera being read
+        self.attach_video(key, self.fleet.vehicles[key].config.video_source)
         self.page.update()
 
     def render_camera_button(self, key):
