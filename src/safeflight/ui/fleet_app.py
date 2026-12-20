@@ -35,6 +35,7 @@ from safeflight.supervisor.mission import read_snapshot_file
 from safeflight.supervisor.observation import document_relation, parse_observation
 from safeflight.ui.connection_profiles_panel import ConnectionProfilesPanel
 from safeflight.ui.live_video import LiveVideo
+from safeflight.ui.replay_view import ReplayView
 from safeflight.ui.screen import (
     ACCENT,
     COLORS,
@@ -103,6 +104,9 @@ class FleetApp(ScreenMixin):
         )
         self.photo_status = ft.Text(
             t("OFFLINE · sin fotografías importadas. AGL local no disponible."), selectable=True
+        )
+        self.replay_view = ReplayView(
+            lambda *task: self.page.run_task(*task), names=lambda key: self.vehicle_name(key)
         )
         self.photo_view = ft.Column(
             expand=True,

@@ -379,7 +379,7 @@ def test_camera_tabs_survive_refreshes_so_a_click_is_not_lost():
     ui = object.__new__(FleetApp)
     ui.camera_tabs = ft.Row()
     ui.drone_tabs = {}
-    ui.diag_button = ui.ar_button = ui.photo_button = ft.Container()
+    ui.diag_button = ui.ar_button = ui.record_menu = ft.Container()
     ui.render_camera_tabs(["drone_01", "drone_02"], "drone_01")
     first = ui.camera_tabs.controls[3]
     ui.render_camera_tabs(["drone_01", "drone_02"], "drone_02")
@@ -391,15 +391,17 @@ def test_camera_tabs_survive_refreshes_so_a_click_is_not_lost():
     assert ui.drone_tabs["drone_01"].border == ft.Border.all(1, vehicle_color(0))
 
 
-def test_photos_of_the_virtual_camera_end_in_a_mosaic(tmp_path, monkeypatch):
+def test_each_flight_is_recorded_as_chosen_and_ends_in_a_mosaic(tmp_path, monkeypatch):
     import asyncio
+    from types import SimpleNamespace
 
-    import flet as ft
     from PIL import Image
 
     pytest.importorskip("cv2")
+    from safeflight.camera import flight_recording as fr
     from safeflight.camera import live_camera as lc
     from safeflight.ui.fleet_app import FleetApp
+    from safeflight.ui.screen import OFF, QUICK
 
     def fetch(**kwargs):
         return Image.new("RGB", (kwargs["width_px"], kwargs["height_px"]), (90, 140, 60))
@@ -413,24 +415,33 @@ def test_photos_of_the_virtual_camera_end_in_a_mosaic(tmp_path, monkeypatch):
         publish_rtsp=False,
     )
     ui = object.__new__(FleetApp)
-    ui.fleet = type("F", (), {"active_id": "drone_01"})()
-    ui.cameras, ui.videos, ui.photo_logs = {"drone_01": camera}, {}, {}
-    ui.photo_button = ft.Container()
-    shown = []
+    ui.fleet = SimpleNamespace(active_id="drone_01", vehicles={})
+    ui.cameras, ui.videos, ui.flight_recordings, ui.video_modes = {"drone_01": camera}, {}, {}, {}
+    shown, tasks = [], []
     ui.show = shown.append
+    ui.page = SimpleNamespace(run_task=lambda f, *a: tasks.append(f(*a)))
+    ui.video_modes["drone_01"] = QUICK
 
-    asyncio.run(ui.toggle_photos())
-    assert camera.photos is ui.photo_logs["drone_01"]
+    ui.watch_recording("drone_01", None, {"armed": False})
+    assert not ui.flight_recordings  # nothing before take-off
+    ui.watch_recording("drone_01", None, {"armed": True})
+    recording = ui.flight_recordings["drone_01"]
+    assert camera.recording is recording and "grabando" in shown[-1]
     for _ in range(3):
+        recording.last_at = None  # frames as if 1/fps apart
         camera._frame()
         where["lat"] += 10 / 111_320
-    asyncio.run(ui.toggle_photos())
-    assert camera.photos is None and not ui.photo_logs
-    assert "3" in shown[-1] and (next(tmp_path.iterdir()) / "mosaic.png").exists()
+    ui.watch_recording("drone_01", None, {"armed": False})
+    asyncio.run(tasks.pop())
+    assert camera.recording is None and not ui.flight_recordings
+    assert "vuelo grabado" in shown[-1] and "3 fotos" in shown[-1]
+    folder = next(tmp_path.iterdir())
+    assert (folder / "mosaic.png").exists() and (folder / fr.VIDEO).exists()
+    assert fr.read_recording(folder).frames == 3
 
-    ui.cameras = {}
-    asyncio.run(ui.toggle_photos())
-    assert "cámara virtual" in shown[-1]
+    ui.video_modes["drone_01"] = OFF
+    ui.watch_recording("drone_01", None, {"armed": True})
+    assert not ui.flight_recordings
 
 
 def one_click_ui(tmp_path, configs, decision):

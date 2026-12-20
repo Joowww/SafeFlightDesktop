@@ -6,6 +6,7 @@ from PIL import Image
 
 pytest.importorskip("cv2")
 
+from safeflight.camera import flight_recording as fr
 from safeflight.camera import live_camera as lc
 from safeflight.camera import orthomosaic as om
 
@@ -82,9 +83,12 @@ def test_a_camera_that_records_hands_clean_frames_to_the_log(tmp_path):
         cache=lc.OrthoCache(fetch=gradient_fetch, size_px=256),
         publish_rtsp=False,
     )
-    camera.photos = om.PhotoLog(tmp_path / "f", "drone_01")
+    camera.recording = fr.FlightRecording(tmp_path / "f", "drone_01", fr.QUICK_MOSAIC)
     labelled = camera._frame()
-    photo = np.array(Image.open(camera.photos.folder / "photo-001.png").convert("RGB"))
+    photo = np.array(Image.open(tmp_path / "f" / "photo-001.png").convert("RGB"))
+    recorded = np.array(Image.open(fr.frame_path(tmp_path / "f", 0)).convert("RGB"))
+    # The video keeps the labels (JPEG, so only close to the screen picture).
+    assert np.abs(recorded.astype(int) - labelled[:, :, ::-1]).mean() < 4
     # The saved photo has no text: it is the plain render, unlike the frame on screen.
     assert not np.array_equal(photo, labelled[:, :, ::-1])
     assert np.array_equal(photo, lc.render(pose(), camera.cache)[:, :, ::-1])

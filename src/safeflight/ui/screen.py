@@ -65,6 +65,12 @@ READY_TIMEOUT_S = 90  # a simulator just started needs GPS and EKF before it can
 MAX_FROM_HOME_M = 50  # between a simulated drone and its plan's take-off place
 ALT_SAMPLES = 120  # one per second: the last two minutes
 LANDING_MAX_SPEED_MPS = 5.0  # the command guard refuses faster speed requests
+OFF, RECORD, QUICK = "off", "record", "quick"
+VIDEO_MODES = (
+    (OFF, t("Solo ver, sin grabar")),
+    (RECORD, t("Grabar el vídeo del vuelo")),
+    (QUICK, t("Grabar y ortomosaico rápido (del vídeo)")),
+)
 
 CAM_W, CAM_H, CAM_RIGHT, CAM_BOTTOM = 380, 214, 20, 96
 PAD, HEADER, GAP = 20, 52, 14
@@ -309,6 +315,7 @@ class ScreenMixin:
     photo_labels: Any
     photo_view: Any
     render_photos: Any
+    replay_view: Any
     return_status: Any
     revoke: Any
     select_id: Any
@@ -425,16 +432,46 @@ class ScreenMixin:
             tooltip=t("Mostrar Home y puntos de misión sobre el vídeo"),
             content=ft.Text("AR", size=11, weight=ft.FontWeight.BOLD),
         )
-        # Survey photos of the virtual camera and their mosaic (camera/orthomosaic.py).
-        self.photo_logs: dict[str, Any] = {}
-        self.photo_button = ft.Container(
-            bgcolor="#8C000000",
-            border_radius=6,
-            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
-            on_click=lambda e: self.page.run_task(self.toggle_photos),
-            height=34,
-            tooltip=t("Tomar fotos cenitales y montar el ortomosaico"),
-            content=ft.Icon(ft.Icons.PHOTO_CAMERA_OUTLINED, size=14, color=TEXT),
+        # What the camera does in flight, chosen before it: watch only, record the video, or
+        # record it and build a mosaic from it (camera/flight_recording.py).
+        self.video_modes: dict[str, str] = {}
+        self.flight_recordings: dict[str, Any] = {}
+        self.record_menu = ft.PopupMenuButton(
+            content=ft.Container(
+                bgcolor="#8C000000",
+                border_radius=6,
+                padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                height=34,
+                content=ft.Row(
+                    [
+                        ft.Icon(ft.Icons.FIBER_MANUAL_RECORD, size=12, color=BAD),
+                        ft.Text("", size=11, weight=ft.FontWeight.BOLD),
+                    ],
+                    spacing=4,
+                    tight=True,
+                ),
+            ),
+            tooltip=t("Qué hace la cámara durante el vuelo"),
+            items=[
+                ft.PopupMenuItem(
+                    content=text, data=mode, on_click=lambda e, m=mode: self.choose_video_mode(m)
+                )
+                for mode, text in VIDEO_MODES
+            ]
+            + [
+                ft.PopupMenuItem(
+                    content=t("Grabar y ortomosaico bueno (fotos de la Raspberry)"),
+                    disabled=True,
+                    tooltip=t(
+                        "Necesita preparar la Raspberry para que guarde las fotos originales"
+                    ),
+                ),
+                ft.PopupMenuItem(),
+                ft.PopupMenuItem(
+                    content=t("Ver vuelos grabados"),
+                    on_click=lambda e: self.show_screen("recordings"),
+                ),
+            ],
         )
         self.video_diag_panel = ft.Container(
             left=10,
@@ -611,6 +648,7 @@ class ScreenMixin:
                     self.photo_view,
                     self.mission_view,
                     self.observation_view,
+                    self.replay_view.control,
                 ],
             ),
         )
@@ -855,6 +893,10 @@ class ScreenMixin:
                             ft.TextButton(
                                 t("Fotografías virtuales"),
                                 on_click=lambda e: self.show_screen("photos"),
+                            ),
+                            ft.TextButton(
+                                t("Vuelos grabados"),
+                                on_click=lambda e: self.show_screen("recordings"),
                             ),
                         ],
                     ),
@@ -1241,6 +1283,7 @@ class ScreenMixin:
             "photos": t("Fotografías virtuales"),
             "mission": t("Misión del Supervisor"),
             "observation": t("Replay / observación"),
+            "recordings": t("Vuelos grabados"),
         }
         self.view = name if name in ("map", "fleet") else "extra"
         self.setup_layer.visible = False
@@ -1251,6 +1294,11 @@ class ScreenMixin:
         self.photo_view.visible = name == "photos"
         self.mission_view.visible = name == "mission"
         self.observation_view.visible = name == "observation"
+        self.replay_view.control.visible = name == "recordings"
+        if name == "recordings":
+            self.replay_view.refresh()
+        else:
+            self.replay_view.stop()
         self.layout_screen()
         self.page.update()
 
@@ -1444,9 +1492,12 @@ class ScreenMixin:
             self.charges,
             self.times_left,
             self.armed_since,
-            self.photo_logs,
+            self.video_modes,
         ):
             kept.pop(key, None)
+        recording = self.flight_recordings.pop(key, None)
+        if recording is not None:
+            recording.close()  # what was recorded until the drone left the fleet is kept
         self.photo_cards.controls = [
             card
             for card in self.photo_cards.controls
@@ -2223,7 +2274,7 @@ class ScreenMixin:
             self.camera_tabs.controls = [
                 self.diag_button,
                 self.ar_button,
-                self.photo_button,
+                self.record_menu,
                 *self.drone_tabs.values(),
             ]
         for i, (k, tab) in enumerate(self.drone_tabs.items()):
@@ -2251,37 +2302,75 @@ class ScreenMixin:
                 return camera
         return None
 
-    async def toggle_photos(self):
-        """Starts or stops the survey photos of the selected drone; on stop, builds the mosaic."""
-        from safeflight.camera.orthomosaic import PhotoLog, build_mosaic
+    def video_mode(self, key) -> str:
+        return self.video_modes.get(key, RECORD)
 
+    def choose_video_mode(self, mode):
         key = self.fleet.active_id
-        log = self.photo_logs.pop(key, None)
-        if log is None:
-            camera = self.virtual_camera(key)
-            if camera is None:
-                self.show(t("Las fotos cenitales necesitan la cámara virtual del dron"))
-                return
-            camera.photos = self.photo_logs[key] = PhotoLog.new(key)
-            self.photo_button.bgcolor = ACCENT
-            self.show(t("{key}: tomando fotos en {folder}", key=key, folder=camera.photos.folder))
-            return
-        camera = self.virtual_camera(key)
-        if camera is not None and camera.photos is log:
-            camera.photos = None
-        self.photo_button.bgcolor = "#8C000000"
-        if not log.poses:
-            self.show(t("{key}: ninguna foto; el dron debe volar a {m:g} m o más", key=key, m=5))
-            return
-        self.show(t("{key}: montando el ortomosaico de {n} fotos…", key=key, n=len(log.poses)))
-        try:
-            mosaic = await asyncio.to_thread(build_mosaic, log.folder)
-        except Exception as exc:
-            self.show(t("{key}: no se pudo montar el ortomosaico: {error}", key=key, error=exc))
-            return
-        self.show(
-            t("{key}: ortomosaico de {n} fotos en {path}", key=key, n=len(log.poses), path=mosaic)
+        self.video_modes[key] = mode
+        text = dict(VIDEO_MODES)[mode]
+        later = t(" (desde el próximo vuelo)") if key in self.flight_recordings else ""
+        self.show(f"{self.vehicle_name(key)}: {text}{later}")
+        self.render_record_menu(key)
+        self.page.update()
+
+    def render_record_menu(self, key):
+        recording = key in self.flight_recordings
+        mode = self.video_mode(key)
+        dot, label = self.record_menu.content.content.controls
+        dot.visible = recording
+        label.value = (
+            "REC"
+            if recording
+            else {OFF: t("SIN GRABAR"), RECORD: t("GRABAR")}.get(mode, t("GRABAR + ORTO"))
         )
+        self.record_menu.content.bgcolor = "#CCB91C1C" if recording else "#8C000000"
+        for item in self.record_menu.items:
+            item.checked = item.data == mode if item.data else None
+
+    def watch_recording(self, key, session, data):
+        """Records each flight of a drone while it is armed, as chosen before take-off."""
+        from safeflight.camera import flight_recording as fr
+
+        recording = self.flight_recordings.get(key)
+        camera = self.virtual_camera(key)
+        if data.get("armed") is True and recording is None and self.video_mode(key) != OFF:
+            if camera is None:
+                return  # the real drone's camera: see the pending source in the summary
+            mosaic = fr.QUICK_MOSAIC if self.video_mode(key) == QUICK else fr.NO_MOSAIC
+            recording = self.flight_recordings[key] = fr.FlightRecording.new(key, mosaic)
+            self.show(t("{name}: grabando el vuelo", name=self.vehicle_name(key)))
+        if recording is None:
+            return
+        if data.get("armed") is False:
+            del self.flight_recordings[key]
+            if camera is not None and camera.recording is recording:
+                camera.recording = None
+            self.page.run_task(self.finish_recording, key, recording)
+        elif camera is not None and camera.recording is not recording:
+            camera.recording = recording  # the camera was restarted during the flight
+
+    async def finish_recording(self, key, recording):
+        from safeflight.camera.orthomosaic import build_mosaic
+
+        folder = await asyncio.to_thread(recording.close)
+        name = self.vehicle_name(key)
+        if recording.frames == 0:
+            self.show(t("{name}: la grabación no tiene imágenes", name=name))
+            return
+        message = t(
+            "{name}: vuelo grabado ({s:.0f} s)", name=name, s=recording.last_at - recording.first_at
+        )
+        photos = recording.photos
+        if photos is not None and photos.poses:
+            try:
+                await asyncio.to_thread(build_mosaic, folder)
+                message += t(" y ortomosaico de {n} fotos", n=len(photos.poses))
+            except Exception as exc:
+                message += t(" · sin ortomosaico: {error}", error=exc)
+        elif photos is not None:
+            message += t(" · sin ortomosaico: el dron debe volar a {m:g} m o más", m=5)
+        self.show(message + t(" · en «Vuelos grabados»"))
 
     async def toggle_camera(self):
         """Shows or stops the selected real drone's camera. It only concerns this screen:
@@ -2638,6 +2727,7 @@ class ScreenMixin:
             altitudes[key] = data["alt"] if data["fresh"] else None
             times[key] = (data["time_left"], data["needed"])
             self.last_data[key] = data
+            self.watch_recording(key, session, data)
             self.watch_battery(key, session, data, t("Dron {i}", i=index + 1))
             connected += bool(data["fresh"])
             video = session.config.video_source
@@ -2706,7 +2796,7 @@ class ScreenMixin:
         self.camera_chips.controls = self.chips(data)
         self.diag_button.bgcolor = ACCENT if self.video_diag_panel.visible else "#8C000000"
         self.ar_button.bgcolor = ACCENT if self.ar_canvas.visible else "#8C000000"
-        self.photo_button.bgcolor = ACCENT if key in self.photo_logs else "#8C000000"
+        self.render_record_menu(key)
         if self.ar_canvas.visible and session.config.video_source.startswith("nadir:"):
             # The AR camera model looks ahead; the virtual camera looks straight down.
             self.ar_canvas.shapes = ar_overlay.notice(

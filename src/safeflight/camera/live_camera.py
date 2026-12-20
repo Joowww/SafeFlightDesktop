@@ -234,8 +234,8 @@ class LiveCamera(FleetVideo):
         self.publish_rtsp = publish_rtsp
         self.process: subprocess.Popen | None = None
         self.next_start = 0.0
-        # Set while recording survey photos (camera/orthomosaic.py PhotoLog).
-        self.photos: Any = None
+        # Set while the flight is recorded (camera/flight_recording.py FlightRecording).
+        self.recording: Any = None
         self.error = ""
         self.status = t("CÁMARA VIRTUAL")
 
@@ -244,11 +244,10 @@ class LiveCamera(FleetVideo):
         if pose is None:
             frame = np.full((CAMERA.height_px, CAMERA.width_px, 3), 40, np.uint8)
             return label(frame, [self.vehicle_id + t(" · SIN POSICIÓN"), t("CÁMARA VIRTUAL")])
+        clean = None
         try:
-            frame = render(pose, self.cache)
+            frame = clean = render(pose, self.cache)
             self.error = ""
-            if self.photos is not None:
-                self.photos.offer(pose, frame)
         except Exception as exc:
             self.error = str(exc)
             frame = np.full((CAMERA.height_px, CAMERA.width_px, 3), 40, np.uint8)
@@ -260,7 +259,12 @@ class LiveCamera(FleetVideo):
         ]
         if self.error:
             lines.append(t("SIN MAPA: ") + self.error[:60])
-        return label(frame, lines)
+        shown = label(frame, lines)
+        recording = self.recording
+        if recording is not None:
+            # The video keeps the labels that say it is synthetic; the mosaic gets the clean picture.
+            recording.add(shown, pose, clean)
+        return shown
 
     def _send(self, frame: np.ndarray) -> None:
         if not self.publish_rtsp:
