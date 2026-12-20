@@ -67,6 +67,26 @@ def route(plan, start, rtl_alt_m):
     return points
 
 
+def path_route(start, points):
+    """A route drawn on the map, flown in GUIDED: take-off where the drone is to the first
+    point's height, then each point at its own height. It ends hovering at the last one."""
+    if not points:
+        return []
+    here, alt = start, points[0][2]
+    found = [(*start, 0.0, alt)]
+    for lat, lon, height in points:
+        north = (lat - here[0]) * EARTH_M
+        east = (lon - here[1]) * EARTH_M * math.cos(math.radians(lat))
+        steps = max(1, math.ceil(math.hypot(north, east) / STEP_M))
+        for part in (i / steps for i in range(steps + 1)):
+            level = alt + (height - alt) * part
+            found.append(
+                (here[0] + (lat - here[0]) * part, here[1] + (lon - here[1]) * part, level, level)
+            )
+        here, alt = (lat, lon), height
+    return found
+
+
 def closest(first, second):
     """Nearest horizontal pass (metres, point) where the heights are also too close."""
     best = None

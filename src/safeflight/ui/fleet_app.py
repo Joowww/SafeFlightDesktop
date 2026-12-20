@@ -842,7 +842,7 @@ class FleetApp(ScreenMixin):
         )
         refresh()
 
-    def dispatch(self, kind, key=None, point=None):
+    def dispatch(self, kind, key=None, point=None, altitude=None):
         s = (
             self.fleet.vehicles[key] if key else self.selected()
         )  # Capture synchronously, before scheduling a worker.
@@ -860,7 +860,8 @@ class FleetApp(ScreenMixin):
         elif kind in ("TAKEOFF", "MISSION"):
             s.stop_event.clear()
         try:
-            altitude = float(self.altitude.value) if kind == "TAKEOFF" else 3.0
+            if altitude is None:
+                altitude = float(self.altitude.value) if kind == "TAKEOFF" else 3.0
         except ValueError:
             self.show(t("Altura inválida"))
             return
@@ -886,11 +887,16 @@ class FleetApp(ScreenMixin):
                             altitude, stop_event=s.stop_event, closing_checker=lambda: self.closed
                         )
                     if kind == "MISSION":
-                        plan = self.plan_for(key)
-                        if (
-                            plan is not None
-                            and manager.mission_sha256 != plan.sha256
-                            and not manager.upload_mission(plan)
+                        # Only the .plan that is still the drone's route; never one replaced
+                        # by a route drawn on the map.
+                        plan = self.active_plan(key)
+                        if plan is None:
+                            manager.last_error = t(
+                                "La ruta del dron ya no es la del .plan: vuela la ruta dibujada"
+                            )
+                            return False
+                        if manager.mission_sha256 != plan.sha256 and not manager.upload_mission(
+                            plan
                         ):
                             return False
                         return manager.start_mission(

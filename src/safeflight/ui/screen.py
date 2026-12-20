@@ -131,6 +131,13 @@ def split_plan(plan, count):
     return [points[i * size : (i + 1) * size] for i in range(count)]
 
 
+def same_points(first, second) -> bool:
+    return len(first) == len(second) and all(
+        abs(a[0] - b[0]) < 1e-7 and abs(a[1] - b[1]) < 1e-7 and abs(a[2] - b[2]) < 1e-3
+        for a, b in zip(first, second, strict=True)
+    )
+
+
 def glass(content, **kwargs):
     return ft.Container(
         content=content,
@@ -537,9 +544,7 @@ class ScreenMixin:
             ),
             visible=False,
         )
-        self.mission_button = button(
-            t("MISIÓN"), lambda e: self.dispatch("PATH"), icon=ft.Icons.PLAY_ARROW
-        )
+        self.mission_button = button(t("MISIÓN"), self.mission_pressed, icon=ft.Icons.PLAY_ARROW)
         self.selected_pill = ft.Row(spacing=14, tight=True)
         self.follow_button = icon_button(
             ft.Icons.MY_LOCATION,
@@ -1119,14 +1124,12 @@ class ScreenMixin:
             bgcolor=PANEL2 if connected else ACCENT,
             color=TEXT if connected else "#ffffff",
         )
-        plan = self.drone_plans.get(key)
-        actions = [
-            self.card_buttons[key],
-            ft.TextButton(
-                t("Plan: {name}", name=plan.source_name) if plan else t("Cargar su plan"),
-                on_click=lambda e, k=key: self.page.run_task(self.load_drone_plan, k),
-            ),
-        ]
+        self.card_routes[key] = ft.TextButton(
+            self.route_text(key),
+            tooltip=t("Cargar otro .plan para este dron"),
+            on_click=lambda e, k=key: self.page.run_task(self.load_drone_plan, k),
+        )
+        actions = [self.card_buttons[key], self.card_routes[key]]
         if len(self.fleet.vehicles) > 1:
             actions.append(
                 ft.TextButton(t("Quitar"), on_click=lambda e, k=key: self.remove_vehicle(k))
@@ -1181,6 +1184,7 @@ class ScreenMixin:
 
     def render_cards(self):
         self.card_fields, self.card_heartbeats, self.card_buttons = {}, {}, {}
+        self.card_routes = {}
         cards: list[ft.Control] = [
             self.build_card(i, k, s) for i, (k, s) in enumerate(self.fleet.vehicles.items())
         ]
@@ -1355,14 +1359,53 @@ class ScreenMixin:
             self.dispatch("TAKEOFF")
 
     def fly_mission(self, e=None):
-        """One click in the simulator: authorise, upload the plan if it is not there, and fly."""
+        """One click in the simulator: authorise and fly the drone's route, its .plan in AUTO
+        or the route drawn on the map in GUIDED."""
         s = self.selected()
+        key = s.config.vehicle_id
         if s.config.real:
             self.show(t("Arrancar misiones solo está permitido en el simulador"))
-        elif self.plan_for(s.config.vehicle_id) is None:
-            self.show(t("Carga antes el .plan de la misión"))
+        elif self.active_plan(key) is None and not self.drawn_route(key):
+            self.show(t("Carga antes el .plan de la misión o dibuja una ruta"))
+        elif self.active_plan(key) is None:
+            self.page.run_task(self.fly_drawn, key)
         elif s.manager.guard.state == cg.AUTHORIZED or self.authorize_simulator():
             self.dispatch("MISSION")
+
+    async def fly_drawn(self, key, crossing_accepted=False):
+        """Take-off to the first point's height, then the drawn route in GUIDED."""
+        session = self.fleet.vehicles[key]
+        points = self.drawn_route(key)
+        state = telemetry(session)
+        if not points:
+            return False
+        if state["armed"] is not False or key in self.pending:
+            self.show(key + t(" ya está volando o tiene una orden pendiente"))
+            return False
+        if not crossing_accepted:
+            near = await asyncio.to_thread(self.crossings, key, state)
+            if near:
+                self.warn_crossing(near, lambda: self.page.run_task(self.fly_drawn, key, True))
+                return False
+        until = time.monotonic() + READY_TIMEOUT_S
+        while session.manager.guard.state != cg.AUTHORIZED:
+            if self.closed or time.monotonic() > until:
+                self.show(key + t(" no se pudo autorizar"))
+                return False
+            if not self.authorize_simulator(session):
+                await asyncio.sleep(1)
+        height = points[0][2]
+        self.dispatch("TAKEOFF", key, altitude=height)
+        until = time.monotonic() + READY_TIMEOUT_S + 60
+        while key in self.pending:
+            if self.closed or time.monotonic() > until:
+                return False
+            await asyncio.sleep(0.5)
+        state = telemetry(session)
+        if state["armed"] is not True or (state["alt"] or 0) < 0.8 * height:
+            return False  # the take-off said why
+        self.dispatch("PATH", key)
+        return True
 
     def config_from_card(self, key):
         session = self.fleet.vehicles[key]
@@ -1645,19 +1688,55 @@ class ScreenMixin:
         self.page.update()
 
     def plan_for(self, key):
-        """The drone's own plan or, without one, the last one loaded for the fleet."""
+        """The drone's own plan or, without one, the last one loaded for the fleet; it is
+        only flown while it is still the drone's route (active_plan)."""
         return self.drone_plans.get(key) or self.mission_plan
+
+    def active_plan(self, key):
+        """The .plan this drone flies: only while its route on the map is still that plan's.
+        A route drawn or changed on the map replaces it, and is flown point by point."""
+        plan = self.plan_for(key)
+        if plan is None:
+            return None
+        try:
+            expected = split_plan(plan, 1)[0]
+        except ValueError:
+            return None
+        current = [(p.x, p.y, p.z) for p in self.fleet.vehicles[key].trajectory.points]
+        return plan if same_points(current, expected) else None
+
+    def drawn_route(self, key):
+        """The points drawn for this drone when no .plan is in force; empty otherwise."""
+        if self.active_plan(key) is not None:
+            return []
+        return [(p.x, p.y, p.z) for p in self.fleet.vehicles[key].trajectory.points]
+
+    def route_text(self, key):
+        """What the drone's card says it will fly."""
+        plan, drawn = self.active_plan(key), self.drawn_route(key)
+        if plan is not None:
+            return t("Plan: {name}", name=plan.source_name)
+        if drawn:
+            return t("Ruta del mapa: {n} puntos", n=len(drawn))
+        return t("Cargar su plan")
+
+    def render_plan_label(self):
+        """Fleet panel: what each drone with its own plan will fly now."""
+        if self.drone_plans and len(self.fleet.vehicles) > 1:
+            self.plan_label.value = "\n".join(
+                f"{k}: {self.route_text(k)}" for k in self.fleet.vehicles if k in self.drone_plans
+            )
 
     async def fly_all(self, e=None, crossing_accepted=False):
         """One click: every simulated drone flies its own plan at the same time."""
         keys = self.simulated()
-        missing = [k for k in keys if k not in self.drone_plans]
+        missing = [k for k in keys if self.active_plan(k) is None and not self.drawn_route(k)]
         states = {k: telemetry(self.fleet.vehicles[k]) for k in keys}
         if not keys:
             self.show(t("Arrancar misiones solo está permitido en el simulador"))
             return
         if missing:
-            self.show(t("Falta el .plan de: ") + ", ".join(missing))
+            self.show(t("Falta el .plan o una ruta dibujada de: ") + ", ".join(missing))
             return
         for key, state in states.items():
             if not state["fresh"]:
@@ -1672,7 +1751,8 @@ class ScreenMixin:
             return
         for key in keys:
             state = states[key] = telemetry(self.fleet.vehicles[key])
-            home = self.drone_plans[key].home
+            plan = self.active_plan(key)
+            home = plan.home if plan else None
             if (
                 state["position"]
                 and home
@@ -1686,9 +1766,14 @@ class ScreenMixin:
             routes = {k: self.route_of(k, states[k]) for k in keys}
             near = await asyncio.to_thread(separation.conflicts, routes)
             if near:
-                self.warn_crossing(near)
+                self.warn_crossing(near, lambda: self.page.run_task(self.fly_all, None, True))
                 return
-        results = await asyncio.gather(*(self.fly_own_plan(k) for k in keys))
+        results = await asyncio.gather(
+            *(
+                self.fly_own_plan(k) if self.active_plan(k) else self.fly_drawn(k, True)
+                for k in keys
+            )
+        )
         self.show(t("{n} de {count} drones en vuelo", n=sum(results), count=len(keys)))
 
     async def wait_for_gps(self, keys):
@@ -1701,7 +1786,11 @@ class ScreenMixin:
         return True
 
     def route_of(self, key, state):
-        plan = self.drone_plans[key]
+        """Where this drone will fly from where it is: its .plan, or its drawn route."""
+        plan = self.active_plan(key)
+        if plan is None:
+            start = state["position"] or (0.0, 0.0)
+            return separation.path_route(start, self.drawn_route(key))
         try:
             parameters = self.fleet.vehicles[key].manager.parameter_snapshot()
             rtl = fc.converted(parameters, "RTL_ALT_M", "RTL_ALT")
@@ -1710,7 +1799,31 @@ class ScreenMixin:
         start = state["position"] or (plan.home or (0.0, 0.0))[:2]
         return separation.route(plan, start, separation.RTL_ALT_M if rtl is None else rtl)
 
-    def warn_crossing(self, near):
+    def crossings(self, key, state):
+        """Where this drone's route comes too close to the drones flying now: their routes
+        if they fly one, where they are if they hover."""
+        routes = {key: self.route_of(key, state)}
+        for other, session in self.fleet.vehicles.items():
+            data = telemetry(session)
+            if other == key or data["armed"] is not True or data["position"] is None:
+                continue
+            route = self.route_of(other, data) if session.trajectory.points else []
+            alt = data["alt"] or 0.0
+            routes[other] = route or [(*data["position"], alt, alt)]
+        return [c for c in separation.conflicts(routes) if key in (c.first, c.second)]
+
+    def mission_pressed(self, e=None, crossing_accepted=False):
+        """MISIÓN in flight: the drawn route, after checking it against the drones in the air."""
+        session = self.selected()
+        key = session.config.vehicle_id
+        if not crossing_accepted:
+            near = self.crossings(key, telemetry(session))
+            if near:
+                self.warn_crossing(near, lambda: self.mission_pressed(None, True))
+                return
+        self.dispatch("PATH")
+
+    def warn_crossing(self, near, go):
         names = {k: t("Dron {i}", i=i + 1) for i, k in enumerate(self.fleet.vehicles)}
         lines = [
             t(
@@ -1724,20 +1837,20 @@ class ScreenMixin:
 
         def fly(e):
             self.page.pop_dialog()
-            self.page.run_task(self.fly_all, None, True)
+            go()
 
-        self.show(t("Los planes se cruzan: ") + "; ".join(lines))
+        self.show(t("Las rutas se cruzan: ") + "; ".join(lines))
         self.page.show_dialog(
             ft.AlertDialog(
                 modal=True,
-                title=ft.Text(t("Los planes se cruzan")),
+                title=ft.Text(t("Las rutas se cruzan")),
                 content=ft.Column(
                     tight=True,
                     controls=[
                         *(ft.Text(line, weight=ft.FontWeight.BOLD) for line in lines),
                         ft.Text(
                             t(
-                                "Con menos de {h:g} m entre rutas y {v:g} m de altura, dos drones podrían chocar si pasan a la vez. SafeFlight no los esquiva. Lo más seguro es cambiar los planes.",
+                                "Con menos de {h:g} m entre rutas y {v:g} m de altura, dos drones podrían chocar si pasan a la vez. Con drones simulados SafeFlight hace esperar a uno de los dos, pero lo más seguro es cambiar las rutas.",
                                 h=separation.HORIZONTAL_M,
                                 v=separation.VERTICAL_M,
                             ),
@@ -1886,6 +1999,7 @@ class ScreenMixin:
             for k in self.fleet.vehicles
             if k in self.drone_plans
         )
+        self.render_plan_label()
         self.load_selected()
 
     # -- landing points ------------------------------------------------------------------
@@ -2698,9 +2812,13 @@ class ScreenMixin:
     async def upload_plan(self, e=None):
         """Whole loaded .plan to the selected drone; a real one only takes a plan already flown."""
         s = self.selected()
-        plan = self.plan_for(s.config.vehicle_id)
+        plan = self.active_plan(s.config.vehicle_id)
         if plan is None:
-            self.show(t("Carga antes el .plan de la misión"))
+            self.show(
+                t("La ruta de este dron está dibujada en el mapa: carga otra vez el .plan")
+                if self.plan_for(s.config.vehicle_id)
+                else t("Carga antes el .plan de la misión")
+            )
             return
         key, token, manager = s.config.vehicle_id, s.connection_id, s.manager
         if self.pending.get(key):
@@ -2817,6 +2935,10 @@ class ScreenMixin:
                 self.tile_borders[key].border = ft.Border.all(
                     2, vehicle_color(index) if data["fresh"] else LINE
                 )
+            route = getattr(self, "card_routes", {}).get(key)
+            if route is not None and self.setup_layer.visible:
+                route.content = self.route_text(key)  # a route drawn replaces the .plan
+                self.render_plan_label()
             heartbeat = self.card_heartbeats.get(key)
             if heartbeat is not None and self.setup_layer.visible:
                 heartbeat.value = (

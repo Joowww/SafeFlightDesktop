@@ -496,6 +496,8 @@ def one_click_ui(tmp_path, configs, decision):
     fleet.authorize = lambda *a, **k: calls.append("authorize") or decision
     ui = object.__new__(FleetApp)
     ui.fleet, ui.mission_plan, ui.drone_plans = fleet, copter_plan(), {}
+    for key in fleet.vehicles:  # the route of every drone is the plan's, as after loading it
+        fleet.set_trajectory(key, split_plan(ui.mission_plan, 1)[0])
     ui.show = lambda message: None
     ui.dispatch = calls.append
     ui.open_auth = lambda e, takeoff=False: calls.append("checklist")
@@ -574,13 +576,15 @@ def test_all_fly_only_when_every_drone_is_ready_with_its_plan(tmp_path, monkeypa
     asyncio.run(ui.fly_all())
     assert "drone_02" in ui.shown[-1] and not flown
     ui.drone_plans["drone_02"] = copter_plan()
+    for key, given in ui.drone_plans.items():
+        ui.fleet.set_trajectory(key, split_plan(given, 1)[0])
     for wrong in ({"fresh": False}, {"armed": True}, {"position": (41.0, 2.0)}):
         monkeypatch.setattr(screen, "telemetry", lambda s, wrong=wrong: state | wrong)
         asyncio.run(ui.fly_all())
     assert not flown
     monkeypatch.setattr(screen, "telemetry", lambda s: state)
     warned = []
-    ui.warn_crossing = warned.extend
+    ui.warn_crossing = lambda near, go: warned.extend(near)
     asyncio.run(ui.fly_all())  # the same plan twice: they would collide
     assert warned and not flown
     asyncio.run(ui.fly_all(crossing_accepted=True))
