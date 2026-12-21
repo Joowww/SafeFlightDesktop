@@ -174,7 +174,7 @@ class FleetApp(ScreenMixin):
             on_change=lambda e: None,
         )
         self.altitude = ft.TextField(
-            label=t("Altura TAKEOFF / punto del mapa (1–10 m)"),
+            label=t("Altura TAKEOFF / punto del mapa (1–{c:g} m)", c=fleet.site.ceiling_m),
             value="3",
             dense=True,
             on_change=lambda e: self.field_to_slider(self.altitude_slider, e.control.value),
@@ -382,8 +382,8 @@ class FleetApp(ScreenMixin):
         )
         self.altitude_slider = ft.Slider(
             min=1,
-            max=10,
-            divisions=9,
+            max=fleet.site.ceiling_m,
+            divisions=max(1, int(fleet.site.ceiling_m) - 1),
             value=3,
             label="{value} m",
             on_change=lambda e: self.slider_to_field(self.altitude, e.control.value, 0),
@@ -875,8 +875,9 @@ class FleetApp(ScreenMixin):
         s = self.fleet.vehicles[key]
         manager = s.manager
         try:
-            if kind == "TAKEOFF" and not math_finite_altitude(altitude):
-                raise ValueError(t("Altura 1–10 m requerida"))
+            ceiling = self.fleet.site.ceiling_m
+            if kind == "TAKEOFF" and not math_finite_altitude(altitude, ceiling):
+                raise ValueError(t("Altura 1–{c:g} m requerida", c=ceiling))
 
             def execute():
                 with s.operation_lock:
@@ -1112,7 +1113,9 @@ class FleetApp(ScreenMixin):
     def ask_point_altitude(self, lat, lon):
         """Variable altitude: each clicked point asks for its own height."""
         value = ft.TextField(
-            label=t("Altura de este punto (1–10 m)"), value=self.altitude.value, autofocus=True
+            label=t("Altura de este punto (1–{c:g} m)", c=self.fleet.site.ceiling_m),
+            value=self.altitude.value,
+            autofocus=True,
         )
 
         def accept(e=None):
@@ -1988,10 +1991,10 @@ class FleetApp(ScreenMixin):
             await self.page.window.destroy()
 
 
-def math_finite_altitude(value):
+def math_finite_altitude(value, ceiling=10):
     import math
 
-    return math.isfinite(value) and 1 <= value <= 10
+    return math.isfinite(value) and 1 <= value <= ceiling
 
 
 def observation_number(value, unit=""):

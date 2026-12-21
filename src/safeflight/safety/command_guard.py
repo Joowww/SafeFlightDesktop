@@ -250,6 +250,8 @@ class CommandGuard:
         self._transport_check: Callable[[], str] = lambda: ""
         self.flight_check: Callable[[str, str | None], str] = lambda kind, mode: ""
         self.validated_altitude_limit_m = None
+        # Ceiling of the place being flown (safety/site_profile.py); the DroneLab one unless set.
+        self.site_ceiling_m = MAX_TAKEOFF_ALT_M
         # Reason to refuse a mission for a real drone. Closed until the link manager sets it.
         self.mission_check: Callable[[list[tuple]], str] = lambda items: t(
             "Este vehículo no admite misiones"
@@ -638,7 +640,7 @@ class CommandGuard:
             return None, t("La misión solo se sube con el vehículo desarmado")
         if not mission:
             return None, t("Misión vacía")
-        limit = min(MAX_TAKEOFF_ALT_M, self.validated_altitude_limit_m or MAX_TAKEOFF_ALT_M)
+        limit = min(self.site_ceiling_m, self.validated_altitude_limit_m or self.site_ceiling_m)
         if any(item[-1] > limit for item in mission[1:]):
             return None, t("La misión supera el techo de {limit:g} m", limit=limit)
         target = (session.system_id, session.component_id)
@@ -712,13 +714,13 @@ class CommandGuard:
                 and altitude > self.validated_altitude_limit_m
             ):
                 return None, t("TAKEOFF supera techo relativo validado")
-            if altitude is None or not MIN_TAKEOFF_ALT_M <= altitude <= MAX_TAKEOFF_ALT_M:
+            if altitude is None or not MIN_TAKEOFF_ALT_M <= altitude <= self.site_ceiling_m:
                 return (
                     None,
                     t(
                         "Altura fuera de rango ({MIN_TAKEOFF_ALT_M:g}-{MAX_TAKEOFF_ALT_M:g} m)",
                         MIN_TAKEOFF_ALT_M=MIN_TAKEOFF_ALT_M,
-                        MAX_TAKEOFF_ALT_M=MAX_TAKEOFF_ALT_M,
+                        MAX_TAKEOFF_ALT_M=self.site_ceiling_m,
                     ),
                 )
             if not snap.armed:

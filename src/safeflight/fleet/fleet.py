@@ -22,6 +22,7 @@ from safeflight.link.isolated_connection import Endpoint, IsolatedConnection
 from safeflight.mission.trajectory import Trajectory
 from safeflight.safety import command_guard as cg
 from safeflight.safety.physical_checks import Check, physical_checks
+from safeflight.safety.site_profile import SiteProfile
 
 
 @dataclass(frozen=True)
@@ -77,12 +78,35 @@ class Fleet:
     def __init__(self, configs=(), log_dir=None):
         self.vehicles = {}
         self.active_id = None
+        self.site = SiteProfile()
         self.lock = threading.RLock()
         self._stop = threading.Event()
         self.log_dir = Path(log_dir or user_log_dir() / "fleet") / time.strftime("%Y%m%d-%H%M%S")
         self._log_lock = threading.Lock()
         for config in configs:
             self.add(config)
+
+    def set_site(self, site):
+        """Changes where the fleet flies. Refused while a vehicle is armed; a GUIDED route that
+        no longer fits under the new ceiling is refused too, so nothing stays above it."""
+        site.validate()
+        with self.lock:
+            for session in self.vehicles.values():
+                if session.manager.snapshot().armed:
+                    raise ValueError(t("No se cambia el sitio con un vehículo armado"))
+                if any(p.z > site.ceiling_m for p in session.trajectory.points):
+                    raise ValueError(
+                        t(
+                            "La trayectoria de {name} pasa del techo de {c:g} m",
+                            name=session.config.name,
+                            c=site.ceiling_m,
+                        )
+                    )
+            self.site = site
+            for session in self.vehicles.values():
+                session.manager.guard.site_ceiling_m = site.ceiling_m
+            for key in self.vehicles:
+                self.log(key, "SITE", site.to_dict())
 
     def log(self, vehicle_id, event, detail):
         with self._log_lock:
@@ -124,6 +148,7 @@ class Fleet:
                 ):
                     raise ValueError(t("Cada vehículo requiere un destino y socket exclusivos"))
             self.vehicles[config.vehicle_id] = VehicleSession(config)
+            self.vehicles[config.vehicle_id].manager.guard.site_ceiling_m = self.site.ceiling_m
             self.active_id = self.active_id or config.vehicle_id
 
     def remove(self, vehicle_id):
@@ -201,6 +226,7 @@ class Fleet:
         manager.guard._log = lambda text: self.log(session.config.vehicle_id, "COMMAND", text)
         manager.guard.flight_check = lambda kind, mode: self.flight_reason(session, kind, mode)
         manager.guard.validated_altitude_limit_m = session.config.validated_ceiling_m
+        manager.guard.site_ceiling_m = self.site.ceiling_m
         ok = manager.setup_drone(
             connection_string=session.config.link, heartbeat_timeout=30, connect_timeout=90
         )
@@ -260,6 +286,7 @@ class Fleet:
             manager.guard.bind_route(token, (session.config.system_id, 1), route_error)
             manager.guard.flight_check = lambda kind, mode: self.flight_reason(session, kind, mode)
             manager.guard.validated_altitude_limit_m = session.config.validated_ceiling_m
+            manager.guard.site_ceiling_m = self.site.ceiling_m
             manager.connection_factory = lambda *a, **kw: IsolatedConnection(
                 session.config.endpoint,
                 session.config.system_id,
@@ -363,9 +390,15 @@ class Fleet:
         trajectory = Trajectory(vehicle_id + " GUIDED")
         for lat, lon, alt in points:
             if not all(math.isfinite(x) for x in (lat, lon, alt)) or not (
-                -90 <= lat <= 90 and -180 <= lon <= 180 and 1 <= alt <= 10
+                -90 <= lat <= 90 and -180 <= lon <= 180 and 1 <= alt <= self.site.ceiling_m
             ):
-                raise ValueError(t("Waypoint inválido (altura 1–10 m)"))
+                raise ValueError(
+                    t(
+                        "Waypoint inválido: altura 1–{c:g} m en {site}",
+                        c=self.site.ceiling_m,
+                        site=self.site.label(),
+                    )
+                )
             trajectory.add_point(lat, lon, alt)
         session.trajectory = trajectory
         self.log(vehicle_id, "TRAJECTORY", trajectory.to_dict())
@@ -455,6 +488,7 @@ class Fleet:
         path.parent.mkdir(parents=True, exist_ok=True)
         data = dict(
             schema=1,
+            site=self.site.to_dict(),
             vehicles=[
                 asdict(s.config) | {"trajectory": s.trajectory.to_dict()}
                 for s in self.vehicles.values()
@@ -473,6 +507,7 @@ class Fleet:
         if data.get("schema") != 1:
             raise ValueError(t("Versión de configuración de flota desconocida"))
         fleet = cls(**kwargs)
+        fleet.site = SiteProfile.from_dict(data.get("site"))
         for raw in data["vehicles"]:
             config = VehicleConfig(
                 raw["vehicle_id"],

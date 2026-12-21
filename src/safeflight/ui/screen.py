@@ -51,6 +51,7 @@ from safeflight.mission import mission_plan as mplan
 from safeflight.mission import separation
 from safeflight.mission import sitl_result as sitl
 from safeflight.safety import command_guard as cg
+from safeflight.safety import site_profile as sp
 from safeflight.safety import sitl_trust
 from safeflight.video import ar_overlay
 from safeflight.video import ar_projection as arp
@@ -725,6 +726,27 @@ class ScreenMixin:
         self.start_button = button(
             t("Arrancar simulados"), self.start_simulators, bgcolor=ACCENT, color="#ffffff"
         )
+        site = self.fleet.site
+        self.site_choice = ft.Dropdown(
+            label=t("Dónde vuelo"),
+            dense=True,
+            value=site.kind,
+            options=[
+                ft.DropdownOption(
+                    key=sp.DRONELAB, text=t("DroneLab · techo {c:g} m", c=sp.DRONELAB_CEILING_M)
+                ),
+                ft.DropdownOption(key=sp.FIELD, text=t("Campo abierto · techo que declaras")),
+            ],
+            on_select=self.choose_site,
+        )
+        self.site_ceiling = ft.TextField(
+            label=t("Techo del sitio (m, máximo {m:g})", m=sp.OPEN_CATEGORY_MAX_M),
+            dense=True,
+            value=f"{site.field_ceiling_m:g}",
+            visible=site.kind == sp.FIELD,
+            on_submit=self.choose_site,
+            on_blur=self.choose_site,
+        )
 
         def stat(label, value):
             return ft.Row(
@@ -754,6 +776,15 @@ class ScreenMixin:
                 box(
                     heading(t("Dron real o simulados")),
                     self.fleet_choice,
+                    self.site_choice,
+                    self.site_ceiling,
+                    ft.Text(
+                        t(
+                            "En campo abierto, mira antes el espacio aéreo (el Planner consulta ENAIRE). Un dron real además necesita su valla por encima de la misión."
+                        ),
+                        size=12,
+                        color=MUTED,
+                    ),
                     ft.Row(
                         wrap=True,
                         controls=[
@@ -1603,6 +1634,33 @@ class ScreenMixin:
         else:
             self.show(t("Carga los planes y pulsa «Arrancar simulados»"))
 
+    def choose_site(self, e=None):
+        """Where the fleet flies: DroneLab (10 m) or an open field with the ceiling declared."""
+        try:
+            ceiling = float(str(self.site_ceiling.value).replace(",", "."))
+            site = sp.SiteProfile(self.site_choice.value, ceiling)
+            changed = site != self.fleet.site
+            if changed:
+                self.fleet.set_site(site)
+                self.fleet.save()
+        except (ValueError, TypeError) as exc:
+            self.site_choice.value = self.fleet.site.kind
+            self.site_ceiling.value = f"{self.fleet.site.field_ceiling_m:g}"
+            self.show(exc)
+            changed = False
+        self.site_ceiling.visible = self.fleet.site.kind == sp.FIELD
+        self.apply_site_limits()
+        if changed:
+            self.show(t("Sitio: {site}", site=self.fleet.site.label()))
+        self.page.update()
+
+    def apply_site_limits(self):
+        """Altitude fields and slider follow the site ceiling."""
+        ceiling = self.fleet.site.ceiling_m
+        self.altitude.label = t("Altura TAKEOFF / punto del mapa (1–{c:g} m)", c=ceiling)
+        self.altitude_slider.max = ceiling
+        self.altitude_slider.divisions = max(1, int(ceiling) - 1)
+
     def fleet_choice_value(self):
         real = any(s.config.real for s in self.fleet.vehicles.values())
         return REAL if real else str(len(self.fleet.vehicles))
@@ -2085,7 +2143,8 @@ class ScreenMixin:
             rtl = fc.converted(parameters, "RTL_ALT_M", "RTL_ALT")
         except ValueError:
             rtl = None
-        ceiling = cg.MAX_TAKEOFF_ALT_M if rtl is None else min(rtl, cg.MAX_TAKEOFF_ALT_M)
+        top = self.fleet.site.ceiling_m
+        ceiling = top if rtl is None else min(rtl, top)
         fly = max(alt, ceiling)
         return [
             (

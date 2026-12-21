@@ -42,7 +42,7 @@ def float32(value):
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
-def mission_items(plan) -> list[tuple]:
+def mission_items(plan, ceiling_m=MAX_TAKEOFF_ALT_M) -> list[tuple]:
     """Items to send, as FIELDS tuples. Item 0 is home: ArduPilot replaces it with its own."""
     if plan.errors:
         raise ValueError(str(plan.errors[0]))
@@ -68,8 +68,10 @@ def mission_items(plan) -> list[tuple]:
                 raise ValueError(
                     str(mp.Issue(mp.ERROR, t("la altitud debe ser relativa al home"), item.seq))
                 )
-            if not 0 <= params[6] <= MAX_TAKEOFF_ALT_M:
-                raise ValueError(str(mp.Issue(mp.ERROR, t("altitud fuera de 0–10 m"), item.seq)))
+            if not 0 <= params[6] <= ceiling_m:
+                raise ValueError(
+                    str(mp.Issue(mp.ERROR, t("altitud fuera de 0–{c:g} m", c=ceiling_m), item.seq))
+                )
             if item.position:
                 x, y = (round(v * 1e7) for v in item.position)
         if item.command == DO_CHANGE_SPEED and not 0 < params[1] <= MAX_SPEED_MPS:

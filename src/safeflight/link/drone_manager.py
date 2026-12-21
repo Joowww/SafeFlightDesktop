@@ -574,7 +574,7 @@ class DroneManager:
         self.last_error = ""
         self.mission_sha256, self.mission_items = None, []
         try:
-            items = mission_upload.mission_items(plan)
+            items = mission_upload.mission_items(plan, self.guard.site_ceiling_m)
             if self.real:
                 reason = self._upload_reason(vehicle, plan, items)
                 if reason:

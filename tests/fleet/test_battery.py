@@ -19,6 +19,7 @@ from safeflight.link.battery import (
     return_seconds,
     seconds_left,
 )
+from safeflight.safety.site_profile import SiteProfile
 from safeflight.ui.fleet_app import FleetApp
 from safeflight.ui.screen import battery_text
 
@@ -150,7 +151,10 @@ def ladder_ui(real, landing=()):
     manager = SimpleNamespace(landing_target=None, parameter_snapshot=lambda: dict(SPEEDS))
     session = SimpleNamespace(config=SimpleNamespace(real=real, name="Dron 1"), manager=manager)
     ui.fleet = SimpleNamespace(
-        log=lambda *a: None, vehicles={"drone_01": session}, active_id="drone_01"
+        log=lambda *a: None,
+        vehicles={"drone_01": session},
+        active_id="drone_01",
+        site=SiteProfile(),
     )
     ui.alt_panel = SimpleNamespace(visible=False)
     ui.dispatch = lambda kind, key, point=None: sent.append(
