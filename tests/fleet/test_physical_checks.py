@@ -16,6 +16,7 @@ VALUES = {
     "BATT_LOW_VOLT": 14.4,
     "BATT_FS_CRT_ACT": 1,
     "BATT_CRT_VOLT": 14.0,
+    "MOT_BAT_VOLT_MAX": 16.8,
 }
 
 
@@ -55,6 +56,14 @@ def test_the_battery_failsafe_needs_an_action_and_a_threshold():
     no_threshold = VALUES | {"BATT_LOW_VOLT": 0, "BATT_CRT_VOLT": 0}
     assert failed(values=no_action) == failed(values=no_threshold) == [5]
     assert failed(values=no_threshold | {"BATT_LOW_MAH": 1000}) == []
+
+
+def test_a_battery_threshold_for_fewer_cells_does_not_pass():
+    assert failed(values=VALUES | {"BATT_LOW_VOLT": 10.5}) == [5]  # ArduPilot's default, for 3S
+    assert failed(values=VALUES | {"BATT_CRT_VOLT": 13.2}) == [5]
+    assert failed(values=VALUES | {"MOT_BAT_VOLT_MAX": 0}) == [5]
+    three = {"MOT_BAT_VOLT_MAX": 12.6, "BATT_LOW_VOLT": 10.8, "BATT_CRT_VOLT": 10.5}
+    assert failed(values=VALUES | three) == []
 
 
 def test_prearm_errors_or_silence_fail():

@@ -834,7 +834,7 @@ class ScreenMixin:
                                 t("Volar la misión"),
                                 on_click=self.fly_mission,
                                 tooltip=t(
-                                    "Autoriza, sube el .plan y lo vuela en AUTO en el simulador seleccionado."
+                                    "Autoriza, sube el .plan y lo vuela en AUTO. Con el dron real pide antes las comprobaciones y tu confirmación."
                                 ),
                             ),
                             button(t("VOLAR TODOS"), self.fly_all, bgcolor=OK, color="#06210f"),
@@ -1391,11 +1391,20 @@ class ScreenMixin:
 
     def fly_mission(self, e=None):
         """One click in the simulator: authorise and fly the drone's route, its .plan in AUTO
-        or the route drawn on the map in GUIDED."""
+        or the route drawn on the map in GUIDED. A real drone only flies its .plan, and its
+        checks and the pilot's confirmation are asked for every time."""
         s = self.selected()
         key = s.config.vehicle_id
         if s.config.real:
-            self.show(t("Arrancar misiones solo está permitido en el simulador"))
+            plan, state = self.active_plan(key), telemetry(s)
+            if plan is None:
+                self.show(t("Un dron real solo vuela un .plan: carga antes el de la misión"))
+            elif not state["fresh"]:
+                self.show(t("Conecta el dron en ☰ antes de despegar"))
+            elif state["armed"] is not False:
+                self.show(key + t(" ya está volando o tiene una orden pendiente"))
+            else:
+                self.open_auth(e, mission=plan)
         elif self.active_plan(key) is None and not self.drawn_route(key):
             self.show(t("Carga antes el .plan de la misión o dibuja una ruta"))
         elif self.active_plan(key) is None:

@@ -761,9 +761,9 @@ class FleetApp(ScreenMixin):
         )
         return bool(decision)
 
-    def open_auth(self, e, takeoff=False):
+    def open_auth(self, e, takeoff=False, mission=None):
         """Simulator: one click. Real drone: the application shows what it has verified and
-        one button confirms what only the pilot can see."""
+        one button confirms what only the pilot can see, and then takes off or flies ``mission``."""
         s = self.selected()
         if not s.config.real:
             self.authorize_simulator()
@@ -785,11 +785,14 @@ class FleetApp(ScreenMixin):
             self.show(key + " · " + decision.reason + (t(" · solo LAND/RTL") if recovery else ""))
             if takeoff and not recovery and self.fleet.active_id == key:
                 self.dispatch("TAKEOFF")
+            elif mission and not recovery and self.fleet.active_id == key:
+                self.dispatch("MISSION")
 
-        accept = ft.Button(
-            t("Confirmo y despegar") if takeoff and not recovery else t("Confirmo y autorizar"),
-            on_click=confirm,
-        )
+        if recovery or not (takeoff or mission):
+            label = t("Confirmo y autorizar")
+        else:
+            label = t("Confirmo y volar la misión") if mission else t("Confirmo y despegar")
+        accept = ft.Button(label, on_click=confirm)
 
         async def check_again(e):
             error.value = ""
@@ -822,6 +825,11 @@ class FleetApp(ScreenMixin):
                 "Tengo el mando en la mano y puedo tomar el control. La zona está despejada y he revisado hélices y batería."
             )
         )
+        if mission and not recovery:
+            statement += "\n" + t(
+                "Al confirmar, el dron arma, despega y vuela «{name}» en AUTO.",
+                name=mission.source_name,
+            )
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
@@ -873,7 +881,7 @@ class FleetApp(ScreenMixin):
 
     async def command(self, kind, key, token, altitude, trajectory, point=None):
         s = self.fleet.vehicles[key]
-        manager = s.manager
+        manager, ok = s.manager, False
         try:
             ceiling = self.fleet.site.ceiling_m
             if kind == "TAKEOFF" and not math_finite_altitude(altitude, ceiling):
@@ -952,6 +960,14 @@ class FleetApp(ScreenMixin):
         except Exception as exc:
             self.show(key + " · " + str(exc))
         finally:
+            if (
+                not ok
+                and s.config.real
+                and kind in ("TAKEOFF", "MISSION")
+                and manager.snapshot().armed is False
+            ):
+                # It did not leave the ground: the next try asks for the pilot's yes again.
+                manager.guard.revoke(t("Despegue o misión sin empezar"))
             if self.pending.get(key) == kind:
                 self.pending.pop(key, None)
         return False

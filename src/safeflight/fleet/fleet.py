@@ -222,6 +222,7 @@ class Fleet:
     def _connect_real(self, session):
         manager = DroneManager()
         manager.real = True
+        manager.ready_check = lambda: self.not_ready(session.config.vehicle_id)
         session.manager, session.connection_id = manager, uuid.uuid4().hex
         manager.guard._log = lambda text: self.log(session.config.vehicle_id, "COMMAND", text)
         manager.guard.flight_check = lambda kind, mode: self.flight_reason(session, kind, mode)
@@ -331,9 +332,9 @@ class Fleet:
         if len(confirmations) != 5:
             return cg.Decision(False, t("Se requieren las cinco confirmaciones SITL"))
         if session.config.real and not recovery_only:
-            failed = [c.label for c in self.physical_checks(vehicle_id) if not c.ok]
-            if failed:
-                return cg.Decision(False, t("Falta: ") + "; ".join(failed))
+            missing = self.not_ready(vehicle_id)
+            if missing:
+                return cg.Decision(False, missing)
         if not recovery_only:
             reason = self.flight_reason(session, "NEW_FLIGHT", None)
             if reason:
@@ -349,6 +350,10 @@ class Fleet:
         if decision and session.manager.link:
             session.manager.link.heartbeat_inhibited = False
         return decision
+
+    def not_ready(self, vehicle_id) -> str:
+        failed = [c.label for c in self.physical_checks(vehicle_id) if not c.ok]
+        return t("Falta: ") + "; ".join(failed) if failed else ""
 
     def physical_checks(self, vehicle_id) -> list[Check]:
         session = self.vehicles[vehicle_id]

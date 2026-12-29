@@ -500,7 +500,9 @@ def one_click_ui(tmp_path, configs, decision):
         fleet.set_trajectory(key, split_plan(ui.mission_plan, 1)[0])
     ui.show = lambda message: None
     ui.dispatch = calls.append
-    ui.open_auth = lambda e, takeoff=False: calls.append("checklist")
+    ui.open_auth = lambda e, takeoff=False, mission=None: calls.append(
+        "checklist to fly" if mission else "checklist"
+    )
     return ui, calls
 
 
@@ -521,7 +523,50 @@ def test_one_click_authorises_and_flies_only_in_the_simulator(tmp_path, monkeypa
     ui, calls = one_click_ui(tmp_path, [real_drone()], yes)
     ui.fly_mission()
     ui.takeoff_or_land()
-    assert calls == ["checklist"]
+    assert calls == ["checklist to fly", "checklist"]  # never without the checks
+    ui, calls = one_click_ui(tmp_path, [real_drone()], yes)
+    ui.mission_plan = None
+    ui.fly_mission()
+    monkeypatch.setattr(screen, "telemetry", lambda s: {"armed": True, "fresh": True})
+    ui, _ = one_click_ui(tmp_path, [real_drone()], yes)
+    ui.fly_mission()
+    assert calls == []
+
+
+@pytest.mark.parametrize(
+    ("kind", "real", "armed", "works", "closed"),
+    [
+        ("MISSION", True, False, False, True),
+        ("TAKEOFF", True, False, False, True),
+        ("MISSION", True, True, False, False),  # in the air LAND must stay at hand
+        ("MISSION", True, True, True, False),
+        ("MISSION", False, False, False, False),
+    ],
+)
+def test_a_real_drone_that_did_not_start_asks_again(
+    tmp_path, kind, real, armed, works, closed, monkeypatch
+):
+    import asyncio
+    from types import SimpleNamespace
+
+    ui = fleet_ui(tmp_path)
+    key = "drone_03" if real else "drone_01"
+    ui.fleet = Fleet([real_drone()] if real else default_configs(), log_dir=tmp_path)
+    s, revoked = ui.fleet.vehicles[key], []
+    s.manager = SimpleNamespace(
+        guard=SimpleNamespace(revoke=revoked.append),
+        snapshot=lambda: SimpleNamespace(armed=armed),
+        last_error="no",
+        mission_sha256="a",
+        arm_and_takeoff_safe=lambda *a, **k: works,
+        start_mission=lambda **k: works,
+    )
+    ui.plan_for = lambda key: SimpleNamespace(sha256="a")
+    ui.active_plan = lambda key: SimpleNamespace(sha256="a")
+    ui.closed = False
+    ok = asyncio.run(ui.command(kind, key, s.connection_id, 3.0, s.trajectory))
+    assert ok is works
+    assert bool(revoked) is closed
 
 
 def fleet_ui(tmp_path, count=2):

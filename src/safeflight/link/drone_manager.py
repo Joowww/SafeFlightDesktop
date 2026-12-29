@@ -8,6 +8,7 @@ import time
 from dotenv import load_dotenv
 from dronekit import VehicleMode
 
+from safeflight.config.map_view import distance_m
 from safeflight.i18n import t
 from safeflight.link import flight_conditions as fc
 from safeflight.link.drone_connection import DroneConnection
@@ -25,6 +26,7 @@ from safeflight.safety import simulation_provenance as sp
 OBSERVED = (*fc.PARAMETERS, *physical_checks.PARAMETERS)
 
 FENCE_MARGIN_M = 2.0
+MAX_FROM_HOME_M = 5.0  # between a real drone and its plan's take-off place
 POLYGON_FENCE = 4  # FENCE_TYPE bit
 
 load_dotenv()
@@ -79,6 +81,8 @@ class DroneManager:
         self.mission_sha256 = None  # plan stored in the autopilot and read back equal
         self.mission_items = []
         self.real = False  # set by the fleet for the physical drone
+        # Reason a real drone is not ready to fly; the fleet sets it with the physical checks.
+        self.ready_check = lambda: t("Faltan las comprobaciones del dron real")
         self.flight_watch = None  # follows an AUTO flight in the simulator
         self._position_rx = {}  # message type -> monotonic reception time
         self.sim_evidence = sp.SimEvidence()  # SITL provenance, collected read-only from the link
@@ -535,9 +539,10 @@ class DroneManager:
         self.current_mode = self.MODE_GUIDED_STATIONARY
         return True
 
-    def _upload_reason(self, vehicle, plan, items):
-        """Why a real drone must not receive this plan; empty when it may."""
-        if flown_plans.find(items, plan.sha256) is None:
+    def _mission_reason(self, vehicle, plan_sha256, items, home=None):
+        """Why a real drone must not keep or fly this plan; empty when it may. ``home`` is
+        where it really stands, when it is about to take off."""
+        if flown_plans.find(items, plan_sha256) is None:
             return t("Vuela antes este mismo .plan entero en el simulador")
         snap = self.snapshot()
         if snap.armed is not False:
@@ -550,7 +555,7 @@ class DroneManager:
         points = [i for i in items[1:] if i[2] in mission_upload.POSITIONED]
         if ceiling is None or max(i[11] for i in points) > ceiling - FENCE_MARGIN_M:
             return t("La misión sube demasiado cerca del techo de la valla del dron")
-        home = (items[0][9] / 1e7, items[0][10] / 1e7)
+        home = home or (items[0][9] / 1e7, items[0][10] / 1e7)
         route = [home, *((i[9] / 1e7, i[10] / 1e7) for i in points if i[9] or i[10])]
         if items[-1][2] == mp.NAV_RETURN_TO_LAUNCH:
             route.append(home)
@@ -576,7 +581,7 @@ class DroneManager:
         try:
             items = mission_upload.mission_items(plan, self.guard.site_ceiling_m)
             if self.real:
-                reason = self._upload_reason(vehicle, plan, items)
+                reason = self._mission_reason(vehicle, plan.sha256, items)
                 if reason:
                     return self._fail(reason)
                 with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
@@ -604,9 +609,37 @@ class DroneManager:
         self.mission_sha256, self.mission_items = plan.sha256, items
         return True
 
+    def _start_reason(self, vehicle):
+        """Why a real drone must not start its stored mission now; empty when it may."""
+        reason = self.ready_check()
+        if reason:
+            return reason
+        here = vehicle.location.global_relative_frame
+        if here.lat is None or here.lon is None:
+            return t("Sin posición del dron")
+        first = self.mission_items[0]
+        distance = distance_m((here.lat, here.lon), (first[9] / 1e7, first[10] / 1e7))
+        if distance > MAX_FROM_HOME_M:
+            return t(
+                "El dron está a {distance:.0f} m de donde despega su plan (máximo {limit:g} m)",
+                distance=distance,
+                limit=MAX_FROM_HOME_M,
+            )
+        return self._mission_reason(
+            vehicle, self.mission_sha256, self.mission_items, (here.lat, here.lon)
+        )
+
     def start_mission(self, *, stop_event=None, closing_checker=None):
         """GUIDED → ARM → AUTO → start, after checking that the stored mission is still the
-        uploaded one. From there the autopilot flies it: LAND and RTL stay available."""
+        uploaded one. From there the autopilot flies it: LAND and RTL stay available.
+
+        A real drone is checked again just before, and the guard lets AUTO out only meanwhile."""
+        try:
+            return self._start_mission(stop_event, closing_checker)
+        finally:
+            self.guard.start_check = self.guard.start_closed
+
+    def _start_mission(self, stop_event, closing_checker):
         vehicle = self.link.vehicle if self.link else None
         if not vehicle or self.identity is None:
             return self._fail(t("Sin vehículo"))
@@ -621,8 +654,9 @@ class DroneManager:
         session = self.guard.session
         if self.guard.state != cg.AUTHORIZED or session is None:
             return self._fail(t("Sesión de control no autorizada (solo monitorización)"))
-        if not session.simulation:
-            return self._fail(t("Arrancar misiones solo está permitido en el simulador"))
+        real = not session.simulation
+        if real and not self.real:
+            return self._fail(t("La misión de este dron no está comprobada para arrancar"))
         if vehicle.armed:
             return self._fail(t("La misión solo arranca desde tierra y desarmado"))
         if not self.mission_items:
@@ -630,11 +664,16 @@ class DroneManager:
         try:
             with mission_upload.MissionTransfer(vehicle, self.identity[:2]) as transfer:
                 changed = mission_upload.differences(self.mission_items, transfer.read())
-        except TimeoutError as exc:
+            if changed:
+                self.mission_sha256, self.mission_items = None, []
+                return self._fail(t("La misión guardada no coincide: ") + "; ".join(changed[:3]))
+            reason = self._start_reason(vehicle) if real else ""
+        except (ValueError, TimeoutError, OSError) as exc:
             return self._fail(str(exc))
-        if changed:
-            self.mission_sha256, self.mission_items = None, []
-            return self._fail(t("La misión guardada no coincide: ") + "; ".join(changed[:3]))
+        if reason:
+            return self._fail(reason)
+        if real:
+            self.guard.start_check = lambda: ""
         self.stop_active_controller()
         if (vehicle.mode is None or vehicle.mode.name != "GUIDED") and not self.set_vehicle_mode(
             "GUIDED", should_stop
@@ -648,6 +687,18 @@ class DroneManager:
         vehicle.armed = True
         if not self._wait(lambda: vehicle.armed, self.ARM_TIMEOUT_S, should_stop):
             return self._fail(t("El autopiloto no confirmó el armado (revisar mensajes PreArm)"))
+        if self._fly_stored_mission(vehicle, should_stop):
+            return True
+        if real and not should_stop():
+            # Still on the ground with the motors on. The autopilot refuses this in the air.
+            reason = self.last_error
+            if self.guard.request(cg.DISARM):
+                vehicle.armed = False
+                self._wait(lambda: not vehicle.armed, 3.0, should_stop)
+            self.last_error = reason
+        return False
+
+    def _fly_stored_mission(self, vehicle, should_stop):
         decision = self.guard.request(cg.AUTO)
         if not decision:
             return self._fail(decision.reason)

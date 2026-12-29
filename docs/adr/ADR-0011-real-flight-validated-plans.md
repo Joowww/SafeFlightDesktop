@@ -13,6 +13,12 @@
 > del vuelo es un fichero local **sin firma**: evita errores, no una falsificación. Es más
 > sencillo que el recibo HMAC que pide esta propuesta. Una vez guardada, el piloto puede
 > lanzarla desde el mando poniendo AUTO.
+>
+> 29/12/2026: SafeFlight también puede **arrancarla** con «Volar la misión». Justo antes repite
+> las comprobaciones de la subida, las del dron (`physical_checks.py`), que la misión guardada sea
+> la misma y que el dron esté a menos de 5 m de donde despega el plan, y pide la confirmación del
+> piloto cada vez. `CommandGuard` solo deja salir AUTO mientras dura ese arranque. Probado en
+> SITL conectado como si fuera el dron real; con el dron real todavía no.
 
 ## Contexto
 SafeFlight Desktop importa y valida `.plan` de QGroundControl, pero con el dron real solo

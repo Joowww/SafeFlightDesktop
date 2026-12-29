@@ -119,3 +119,20 @@ Solo la última fila de éxito («confirmado») indica que la orden se ejecutó.
 
 - Guardar el log de sesión (`%LOCALAPPDATA%\SafeFlight\logs\`) y el `.tlog` de MAVProxy.
 - Anotar resultado y observaciones en el registro de pruebas.
+
+## Arrancar una misión en el dron real
+
+En los dos casos el `.plan` tiene que haber volado entero antes en el simulador, y se guarda en el
+dron con «Subir al dron seleccionado». El piloto tiene el mando en la mano y puede pasar a Loiter.
+
+- **Desde el mando:** el piloto pone el modo AUTO. Hace falta tener AUTO en el interruptor de
+  modos o lanzarla desde el QGroundControl del mando.
+- **Desde SafeFlight:** «Volar la misión». Enseña las comprobaciones y, al confirmar, el dron arma,
+  despega y vuela el `.plan` en AUTO.
+
+Ninguna de las dos se ha probado todavía con el dron real. La primera vez, sin hélices.
+
+**Batería (4S, 5000 mAh), en los parámetros del dron:** `BATT_LOW_VOLT` 14,4 V y
+`BATT_CRT_VOLT` 14,0 V, con `BATT_FS_LOW_ACT` y `BATT_FS_CRT_ACT` en Land. SafeFlight no deja
+arrancar si un umbral es menor de 3,5 V por celda (14 V en 4S); el valor de fábrica, 10,5 V, es
+para 3S. Estos valores son un punto de partida: se ajustan con lo que caiga la tensión en vuelo.

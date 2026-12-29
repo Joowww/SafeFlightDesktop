@@ -99,6 +99,100 @@ def test_anything_missing_leaves_the_real_drone_untouched(case):
     assert vehicle.uploads == 0
 
 
+class FlyingDrone(RealDrone):
+    """Arms, takes AUTO and climbs once the mission is started; ``stuck`` refuses AUTO."""
+
+    def __init__(self, home=(41.2764, 1.9886), stuck=False):
+        super().__init__()
+        here = SimpleNamespace(lat=home[0], lon=home[1], alt=0.0)
+        self.location = SimpleNamespace(global_relative_frame=here)
+        self.armed, self.is_armable, self.stuck = False, True, stuck
+        self._mode = SimpleNamespace(name="GUIDED")
+        self.started = 0
+
+    @property
+    def mode(self):
+        return self._mode
+
+    @mode.setter
+    def mode(self, value):
+        if not self.stuck:
+            self._mode = value
+
+    def send_mavlink(self, msg):
+        if msg.get_type() == "COMMAND_LONG":
+            self.started += msg.command == mav.MAV_CMD_MISSION_START
+            self.location.global_relative_frame.alt = 3.0
+            return None
+        return super().send_mavlink(msg)
+
+
+def ready_to_start(vehicle):
+    loaded = plan()
+    flown(loaded)
+    manager = real_manager(vehicle)
+    assert manager.upload_mission(loaded), manager.last_error
+    g = manager.guard = guard(simulation=False)
+    g.set_snapshot_source(
+        lambda: cg.Snapshot(True, 1, 1, "2", 0.1, vehicle.armed, vehicle.mode.name, 3, 10)
+    )
+    manager.snapshot = g.snapshot
+    manager.ready_check = lambda: ""
+    manager.MODE_CHANGE_TIMEOUT_S = 0.1
+    return manager
+
+
+def test_a_checked_real_drone_flies_its_stored_plan_and_the_guard_closes_again():
+    vehicle = FlyingDrone()
+    manager = ready_to_start(vehicle)
+    assert manager.start_mission(), manager.last_error
+    assert vehicle.armed and vehicle.mode.name == "AUTO" and vehicle.started == 1
+    assert not manager.guard.request(cg.START)  # only while start_mission runs
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["not ready", "no checks", "far", "no position", "near the fence", "fence off", "changed",
+     "not flown", "no session", "not the real one"],
+)  # fmt: skip
+def test_anything_wrong_keeps_the_real_motors_off(case, config_dir):
+    vehicle = FlyingDrone()
+    manager = ready_to_start(vehicle)
+    here = vehicle.location.global_relative_frame
+    if case == "not ready":
+        manager.ready_check = lambda: "battery"
+    elif case == "no checks":
+        manager.ready_check = DroneManager().ready_check
+    elif case == "far":
+        here.lat += 0.0001
+    elif case == "no position":
+        here.lat = None
+    elif case == "near the fence":
+        vehicle.fence = polygon([(41.27639, 1.9880), (41.27639, 1.9892), *SQUARE[2:]])
+    elif case == "fence off":
+        manager.observed_parameters["FENCE_ENABLE"] = 0.0
+    elif case == "changed":
+        vehicle.stored[3] = item_message((3, 3, 16, 0, 1, 0, 0, 0, 0, 1, 1, 5))
+    elif case == "not flown":
+        for record in (config_dir / "flown_plans").iterdir():
+            record.unlink()
+    elif case == "no session":
+        manager.guard.state = cg.MONITOR
+    elif case == "not the real one":
+        manager.real = False
+    assert manager.start_mission() is False
+    assert manager.last_error
+    assert not vehicle.armed and vehicle.started == 0
+
+
+def test_a_drone_that_does_not_take_auto_is_disarmed_on_the_ground():
+    vehicle = FlyingDrone(stuck=True)
+    manager = ready_to_start(vehicle)
+    assert manager.start_mission() is False
+    assert "AUTO" in manager.last_error
+    assert not vehicle.armed and vehicle.started == 0
+
+
 def test_the_permit_lets_out_only_the_checked_items_and_nothing_else():
     items = mu.mission_items(plan())
     g = guard(simulation=False)

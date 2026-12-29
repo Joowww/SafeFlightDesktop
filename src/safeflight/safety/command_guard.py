@@ -55,7 +55,7 @@ YAW = "YAW"
 SPEED = "SPEED"
 MISSION = "MISSION"  # upload; verified simulator only
 UPLOAD = "UPLOAD"  # upload to a disarmed real drone; never arms nor starts
-AUTO = "AUTO"  # fly the stored mission; verified simulator only
+AUTO = "AUTO"  # fly the stored mission; on a real drone only while start_check allows it
 START = "START"
 
 EMERGENCY_KINDS = {LAND, RTL}
@@ -256,6 +256,13 @@ class CommandGuard:
         self.mission_check: Callable[[list[tuple]], str] = lambda items: t(
             "Este vehículo no admite misiones"
         )
+        # Reason not to start the stored mission of a real drone. Closed except while the link
+        # manager starts one it has just checked.
+        self.start_check: Callable[[], str] = self.start_closed
+
+    @staticmethod
+    def start_closed() -> str:
+        return t("La misión de este dron no está comprobada para arrancar")
 
     def bind_route(self, token, system, check):
         """Opt-in fleet isolation. A connection generation owns its authorisation."""
@@ -647,8 +654,9 @@ class CommandGuard:
         return self._same_mission(mission, target, lambda: self.session is session), ""
 
     def _start_predicate(self, kind, session, snap: Snapshot):
-        if not session.simulation:
-            return None, t("Arrancar misiones solo está permitido en el simulador")
+        reason = "" if session.simulation else self.start_check()
+        if reason:
+            return None, reason
         if not snap.armed:
             return None, t("El vehículo no está armado")
         if snap.gps_fix is None or snap.gps_fix < MIN_GPS_FIX:
